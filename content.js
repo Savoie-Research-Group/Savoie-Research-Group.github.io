@@ -1359,8 +1359,12 @@ D.posts=[
   d:'Two ligands that share a layered perovskite may alternate in order, mix at random, or separate. A computational workflow ranks the possible patterns before any experiment, and is tested on two pairs with known crystals.'},
  {id:'cyclic-peptides',c:'purple',t:'Which cyclic peptides deserve an expensive conformer search?',by:'Soumi Haldar',date:'December 2026',l:'A cheap surrogate model that picks likely glucose binders before the expensive sampling is run.',
   d:'On 500 molecules it had never seen, the model finds 10 to 11 good binders in a shortlist of 50. Random picking would find about 4. The post explains how the model was tested and which ideas did not help.'},
- {id:'force-field-finder',c:'green',t:'Force Field Finder',by:'Kaden Hubler',date:'December 2026',l:'47,000 simulation setups you can search, built in a week.',
+ {id:'process-intensification',c:'orange',t:'Can a large language model agent intensify a chemical process?',by:'Bryan Piguave',date:'December 2026',l:'Twelve AI agents each designed a dimethyl ether plant, and their work was checked against a published expert design.',
+  d:'Five of the twelve designs passed review and cost less than the expert design under the same cost model. The typical one costs the same. The post looks closely at three of the plants, and at what the results do and do not show.'},
+ {id:'force-field-finder',m:'fff-theme',c:'green',t:'Force Field Finder',by:'Kaden Hubler',date:'December 2026',l:'47,000 simulation setups you can search, built in a week.',
   d:'An AI agent read 61,440 open-access papers and recorded the molecular dynamics setup used in 47,426 of them. The post covers how the library was built, how accurate it is, and how to ask it questions from a coding agent.'},
+ {id:'weight-space-programming',m:'wsp-theme',c:'purple',t:'Weight-space programming on molecular property models',by:'Kevin Greenman and Brett Savoie',date:'December 2026',l:'Can a language model read, write, and edit the weights of a Chemprop network?',
+  d:'Instead of training a network, a language model is asked to write its numbers directly. In 147 sessions it was a precise editor once it could run the network and a useful source of starting weights when labels are few, but not yet a reliable author of weights for measured properties.'},
  {id:'reactbench',c:'blue',t:'ReactBench',by:'Ericka Miller',date:'December 2026',l:'A first benchmark of ORCA and NWChem for reaction characterization.',
   d:'Four days, two quantum chemistry codes and 22 guesses at a transition state. It opens with the author\u2019s own reflections on working with agents, followed by a tour of the results that an agent drafted.'}];
 // The text shown in the mock-up of the editor

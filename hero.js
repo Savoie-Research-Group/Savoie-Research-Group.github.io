@@ -83,7 +83,7 @@ const cut=(x,f)=>{x.globalCompositeOperation='destination-out';x.globalAlpha=1;f
 // The outer edges of each picture, left, right, top and bottom, over its whole movement. With them a picture fills the height
 // it is given. When its place gets narrower it keeps that size and runs past the sides, up to a point, and only then shrinks.
 const FIT={'Advanced plastics':[-8.1,9.4,-6.4,6.4],'Reaction discovery':[-3.55,3.45,-2.72,2.83],'Battery electrolytes':[-5.1,5.1,-4.55,4.6],Perovskites:[-4.95,4.91,-5.1,5.07],'Organic semiconductors':[-7.82,7.82,-6.46,6.46],
-  'Reaction prediction':[-6.4,6.4,-4.4,4.3],'Structure elucidation':[-6.45,6.45,-3.5,4],'Chemical imputation':[-4.8,4.8,-3.7,3.7],'Cyclic peptides':[-7.9,7.9,-6,6.2],'Agentic planning':[-6.1,6.25,-5,5],'Ligand patterns':[-5,5,-3.4,2.3],'Pocket Chess':[-5,5,-3.4,2.3],'Glucose binder':[-8.2,8.2,-6.2,6.6],'Force Field Finder':[-6,6.1,-4.6,4.2],ReactBench:[-5,5,-3.5,3.3],'Reaction energies':[-7.8,7.8,-4.7,6],'Graph attention':[-4.3,4.3,-4.2,4.2],
+  'Reaction prediction':[-6.4,6.4,-4.4,4.3],'Structure elucidation':[-6.45,6.45,-3.5,4],'Chemical imputation':[-4.8,4.8,-3.7,3.7],'Cyclic peptides':[-7.9,7.9,-6,6.2],'Agentic planning':[-6.1,6.25,-5,5],'Ligand patterns':[-5,5,-3.4,2.3],'Pocket Chess':[-5,5,-3.4,2.3],'Glucose binder':[-8.2,8.2,-6.2,6.6],'Force Field Finder':[-6,6.1,-4.6,4.2],'Process design':[-7.75,7.35,-4.6,6.1],'Network weights':[-7.2,7.2,-4.45,4.45],ReactBench:[-5,5,-3.5,3.3],'Reaction energies':[-7.8,7.8,-4.7,6],'Graph attention':[-4.3,4.3,-4.2,4.2],
   YARP:[-5.75,5.45,-2.75,1.85],EGAT:[-4.35,4.7,-4.5,4.1],RGD1:[-7.8,7.8,-4.7,6],'∆2':[-6.65,6.6,-4.5,3.75]},
  // the same for the wide versions, which narrow pages use as a low band: the repeating ones run off both sides of the page
  FITW={'Ligand patterns':[-10.9,10.9,-2.5,1.4],'Reaction discovery':[-11.4,11,-2.83,2.78],'Organic semiconductors':[-13.7,13.2,-3.81,3.75],Perovskites:[-10,10,-2.8,2.8],'Cyclic peptides':[-10.4,10.9,-5.1,5.1],'Graph attention':[-10.8,10.8,-4.1,4.05],'Reaction energies':[-12.35,12.35,-5.5,4.9],'The group':[-12,12,-3.75,3.75],'By year':[-10,10,-1.9,2.1]},
@@ -178,6 +178,24 @@ function pass(t){const a=[],X=4.4,Z1=3.3,line=(f,n)=>{let p=f(0);for(let i=1;i<=
  const c=t*.1,n=Math.floor(c),f=RM.matches?.8:c-n,s=[[3.3,2.6],[-3.4,2.3],[-3,-2.7],[3.5,-2.4]][n%4],out=1-smooth((f-.93)/.06);let done=0;
  [[11,B,1.3,1],[21,O,-2.1,2.5]].forEach(([m,k,am,w])=>{const g=clamp((f-.06)/.62,0,1)*21,at=i=>{const u=i/m,r=1-smooth(u)*.5-u*.5,e=am*Math.sin(u*Math.PI*w)*(1-u*.4)*.8,l=Math.hypot(...s),v=PASS(s[0]*r-s[1]/l*e,s[1]*r+s[0]/l*e);v[1]+=.18;return v},h=Math.min(m,g),q=Math.floor(h);if(h>=m)done++;for(let i=0;i<=q;i++)a.push(A(at(i),.22*out,k));if(h<m){const p=at(q),b=at(q+1);a.push(A(p.map((v,y)=>lerp(v,b[y],smooth(h-q))),.5*out,k))}});
  const v=PASS(0,0);v[1]+=.25;a.push(A(v,done===2?.66*out+.4*(1-out):done?.52:.4,done?G:K));return a}
+// Process design: methanol comes in, reacts over the bed, and two columns sort what leaves. The plant stays and its structure
+// changes: heat recovered into the feed, a second bed, a side reactor on the recycle.
+const along=(P,f)=>{const l=P.slice(1).map((q,i)=>Math.hypot(q[0]-P[i][0],q[1]-P[i][1]));let d=clamp(f,0,1)*l.reduce((s,v)=>s+v,0);for(let i=0;i<l.length;i++){if(d<=l[i])return[lerp(P[i][0],P[i+1][0],d/l[i]),lerp(P[i][1],P[i+1][1],d/l[i])];d-=l[i]}return P[P.length-1]};
+const FLOW={in:[[-7.4,-3.1],[-5.4,-3.1],[-5.4,3.7],[-2.9,3.7],[-2.9,0]],mid:[[-2.9,0],[-2.9,-3.1],[-.9,-3.1],[-.9,0],[.8,0]],dme:[[.8,0],[.8,4.2],[2.7,4.2]],low:[[.8,0],[.8,-4.2],[2.6,-4.2],[2.6,0],[4.2,0]],water:[[4.2,0],[4.2,-4.2],[7,-4.2]],back:[[4.2,0],[4.2,5.4],[-6.6,5.4],[-6.6,-3.1]]};
+function plant(t){const S=turn('plant',3),a=[];if(!RM.matches&&!S.set&&wt-S.at>7)change(S);const g=RM.matches?1:smooth(clamp((wt-S.t)/.9,0,1)),on=i=>i===S.i?g:i===S.was?1-g:0,run=(P,k,w=.12,o={})=>P.slice(1).forEach((q,i)=>a.push(L([...P[i],-1],[...q,-1],w,k,o)));
+ for(const n in FLOW)run(FLOW[n],K,.1,{line:.8});
+ const vessel=(x,y,w,h,k,e=1)=>{if(e<.06)return;w*=e;h*=e;run([[x-w,y-h],[x+w,y-h],[x+w,y+h],[x-w,y+h],[x-w,y-h]],k,.2)},bed=(x,y,nx,ny,k,e=1)=>{for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)if(e>.1)a.push(A([x+(i-(nx-1)/2)*.46*e,y+(j-(ny-1)/2)*.46*e,.2],.17*e,k))};
+ vessel(-2.9,.2,.85,2.1,K);bed(-2.9,.2,3,7,K);for(const[x,h]of[[.8,3.2],[4.2,3.2]]){vessel(x,0,.75,h,K);for(let i=0;i<6;i++)a.push(L([x-(i%2?.75:.35),-2.6+i*1.04,0],[x+(i%2?.35:.75),-2.6+i*1.04,0],.1,K))}
+ const h=on(0);if(h>.06){const P1=[[-2.9,-2.5],[-4.15,-2.5],[-4.15,-.6],[-5.4,-.6]];run(P1,P,.2*h);for(let i=0;i<5;i++){const[x,y]=along(P1,(t*.22+i/5)%1);a.push(A([x,y,.6],.27*h,P))}a.push(A([-5.4,-.6,.5],.58*h,P))}
+ vessel(-.9,-1.6,.62,1.05,P,on(1));bed(-.9,-1.6,2,4,P,on(1));vessel(-1.4,5.4,1.6,.62,P,on(2));bed(-1.4,5.4,6,2,P,on(2));
+ const N=26,leg=(P,f,k,r=.3)=>{const[x,y]=along(P,f);a.push(A([x,y,1],r,k))};
+ for(let i=0;i<N;i++){const c=t*.045+i/N,n=Math.floor(c),f=c-n,w=hs(i+n*31,93);
+  if(f<.3)leg(FLOW.in,f/.3,B);else if(f<.5)leg(FLOW.mid,(f-.3)/.2,w<.42?O:w<.84?G:B);else if(w<.42){if(f<.68)leg(FLOW.dme,(f-.5)/.18,O)}else if(f<.72)leg(FLOW.low,(f-.5)/.22,w<.84?G:B);else if(w<.84){if(f<.87)leg(FLOW.water,(f-.72)/.15,G)}else leg(FLOW.back,(f-.72)/.28,B)}
+ return a}
+// Weight-space programming: a layer of a network starts from random weights, and new ones are written over them line by line
+function weights(t){const a=[],nx=13,ny=8,c=RM.matches?.8:t*.075,n=Math.floor(c),f=c-n,at=(i,j)=>[(i-(nx-1)/2)*1.02,((ny-1)/2-j)*1.02,0],W=(i,j)=>Math.sin(i*.55+n*1.7+j*.35)*Math.cos(j*.8-n+i*.12),R=(i,j,m)=>hs(i*7+m*3+1,j+120)*2-1,head=clamp((f-.06)/.7,0,1)*nx*ny,back=smooth(clamp((f-.92)/.08,0,1));
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,e=smooth(clamp(head-k,0,1)),w=back>.5?R(i,j,n+1):e>.5?W(i,j):R(i,j,n),old=back>.5||e<=.5,q=Math.abs(1-2*(back>0?back:e)),r=(.13+.33*Math.abs(w))*(.25+.75*q);a.push(A(at(i,j),r,old?Y:w>0?B:O))}
+ for(const x of[-1,1]){const X=x*(nx/2*1.02+.45),H=ny/2*1.02+.25;a.push(L([X,-H,0],[X,H,0],.17,K),L([X,H,0],[X-x*.75,H,0],.17,K),L([X,-H,0],[X-x*.75,-H,0],.17,K))}return a}
 // Data and code
 function profiles(t){const a=[],n=7;for(let j=0;j<n;j++){const z=(j-3)*1.75,H=3+3.2*hs(j,21),x0=-.6+1.6*(hs(j,22)-.5),dE=(hs(j,23)-.55)*3.4,E=x=>H*Math.exp(-((x-x0)**2)/1.9)+dE*smooth((x-x0+1.8)/3.6)-2.4,p=zig(19,i=>{const x=-5.4+i*.6;return[x,E(x),z]});p.forEach((v,i)=>i&&a.push(L(p[i-1],v,.17,K)));a.push(A(p[0],.36,B),A([x0,E(x0),z],.42,O),A(p[18],.36,G));const f=(t*.16+hs(j,5))%1,x=-5.4+10.8*smooth(f);a.push(A([x,E(x)+.38,z],.26,O))}return a}
 // the same on a wide page: longer routes, one behind the other, each set back up and to the right of the one in front
@@ -226,7 +244,9 @@ const SETS={get home(){return[STRUCT[2],STRUCT[0],STRUCT[3],SETS.projects[1]]},r
  posts:[{n:'Agentic planning',d:'A reaction search grows ring by ring. Most proposals are set aside before the next ring, until a route is found',c:B,f:rings,w:12,h:10,yaw:0,am:.22,tilt:.22},
   {n:'Pocket Chess',get d(){return`Two ligands in the pockets of a layered perovskite: ${PAT[turn('chess',4).i][0]}. Click for another pattern`},c:O,f:chess,w:12,h:9,yaw:.5,am:.08,tilt:.66,tap:()=>next('chess',4)},
   {n:'Glucose binder',d:'A cyclic peptide closes around glucose, in green',c:P,f:host,w:14.2,h:11.4,yaw:0,am:.2,tilt:.3},
+  {n:'Process design',get d(){return`A dimethyl ether plant ${['uses its reactor heat to warm the feed','gains a second catalyst bed','gains a side reactor on the recycle'][turn('plant',3).i]}. Click for another change`},c:O,f:plant,w:15,h:11,yaw:0,am:.08,tilt:.06,tap:()=>next('plant',3)},
   {n:'Force Field Finder',d:'Simulation setups come into view as the library is searched',c:G,f:finder,w:12,h:9,yaw:0,am:.1,tilt:.08},
+  {n:'Network weights',d:'New weights are written over the random ones a network starts from. Blue ones are positive and orange ones negative',c:P,f:weights,w:15,h:9.6,yaw:0,am:.16,tilt:.1},
   {n:'ReactBench',d:'Two programs step from the same guess to a transition state. With tuned settings ORCA averaged 11 steps and NWChem 21',c:B,f:pass,w:12,h:9,yaw:.5,am:.16,tilt:.5}],
  code:[{n:'Reaction energies',d:'Reactants, transition states and products along many reactions',c:O,wide:{f:profilesW,w:25.4,h:9.9,yaw:.5,am:.12,tilt:.42},f:profiles,w:17,h:13,yaw:.5,am:.12,tilt:.42},{n:'Graph attention',d:'Each atom of a molecule gathers information along its bonds',c:G,wide:{f:attentionW,w:25,h:8.9,am:.08,tilt:.08},f:attention,w:9.8,h:8.8,yaw:0,am:.16,tilt:.2}],
  // the pictures beside each entry of the data and code page, in the order of the entries

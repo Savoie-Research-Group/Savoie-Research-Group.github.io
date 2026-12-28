@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a large language model agent intensify a chemical process?</title>
+<link rel="stylesheet" href="post.css">
+<script src="post.js"></script>
+<style>
+/* the drawings have dark lines, so they keep a white sheet at night */
+.figure img{background:#fff;padding:10px}
+.figure a{display:block}
+.hero h1{font-size:clamp(32px,3.6vw,42px);line-height:1.06}
+.hero .figure img{height:auto}
+.figure:has(img[src*=expert]){max-width:760px}
+.plant{display:grid;gap:16px}
+.plant + .plant{margin-top:36px}
+.plant h3{font-size:var(--fs-lg)}
+.ov-grid>*{min-width:0}
+td,th{padding-right:16px}
+#trials table{min-width:640px}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Process intensification</a>
+    <div class="nav-links"><a href="#question">Question</a><a href="#case">Case</a><a href="#method">Methods</a><a href="#trials">Trials</a><a href="#plants">Plants</a><a href="#tuning">Tuning</a><a href="#review">Review</a><a href="#claims">Discussion</a></div>
+    <button class="theme-btn" type="button">Day</button>
+  </div>
+</nav>
+
+<header class="wrap hero" id="top">
+  <div>
+    <div class="eyebrow">Process intensification · AI agents</div>
+    <h1 style="margin-top:12px">Can a large language model agent intensify a chemical process?</h1>
+    <p class="sub">Agent, expert and optimised designs for dimethyl ether</p>
+    <p class="abstract">An AI agent driving a process simulator designed dimethyl ether plants, and 5 of its 12 designs passed review and cost less than a published expert design under the same cost model. The typical one costs the same as the expert's, and the plants deserve a closer look than the headline.</p>
+    <p class="authors">Bryan Piguave · Savoie Group, University of Notre Dame · December 2026</p>
+    <div class="cta"><a class="btn solid" href="#plants">See the three plants</a><a class="btn" href="#method">Read the method</a></div>
+  </div>
+  <figure class="figure">
+    <div class="fig-top"><div class="seg sm" role="group" aria-label="Flowsheet"><button type="button" data-v="figures/plant_base_flowsheet.png" aria-pressed="false">Base plant</button><button type="button" data-v="figures/plant_trial2.png" aria-pressed="true">Trial 2</button><button type="button" data-v="figures/plant_trial10.png" aria-pressed="false">Trial 10</button><button type="button" data-v="figures/plant_trial11.png" aria-pressed="false">Trial 11</button></div></div>
+    <img id="sheet" src="figures/plant_trial2.png" width="1300" height="1103" alt="Flowsheet of Trial 2">
+    <figcaption class="fig-cap">Units and streams drawn in orange are new or changed against the base plant.</figcaption>
+  </figure>
+</header>
+
+<main>
+<section id="question">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Overview</div><h2>The question</h2></div>
+    <div class="stack">
+<div class="prose"><p>Process intensification (PI) changes the structure of a plant as well as its settings. Optimisers tune the conditions of a
+fixed flowsheet well; changing the structure takes judgment. We ask whether an AI agent can propose and evaluate the
+structures that experts usually propose.</p></div>
+<figure class="figure"><a href="figures/pi_options.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/pi_options.png" width="2160" height="900" loading="lazy" alt="The expert proposes one intensified structure; the agent loops over six PI options"></a><figcaption class="fig-cap">The expert proposes one intensified structure; the agent loops over six PI options</figcaption></figure>
+<div class="prose"><p>The agent works from six standard options: reactor layout, heat integration, a pressure-shifted column pair, a heat pump,
+a side-draw column that replaces the two columns, and a liquid-phase side reactor. It chooses which to try and in what
+order, builds each flowsheet in the simulator, solves it, and keeps or drops it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="case">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Overview</div><h2>The case</h2></div>
+    <div class="stack">
+<div class="prose"><p>Dimethyl ether (DME) is made by catalytic dehydration of methanol and purified in two distillation columns. The base
+plant is Unit 200 of the Turton textbook <a href="#ref1">[1]</a>.</p></div>
+<figure class="figure"><a href="figures/plant_base.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/plant_base.png" width="2632" height="1066" loading="lazy" alt="Base plant: feed boiler, catalyst bed, DME column and methanol column with recycle"></a><figcaption class="fig-cap">Base plant: feed boiler, catalyst bed, DME column and methanol column with recycle</figcaption></figure>
+<div class="prose"><p>Every design shares one basis: 500 kmol/h of 99 % methanol, products at 99.9 % purity, 8,759 operating hours a year, and
+NRTL thermodynamics in DWSIM. Peak reactor temperature is reported against a catalyst reference of 400 °C and is not
+enforced; the base plant itself peaks at 412 °C.</p>
+<p>The <strong>expert design</strong> is the DME section of Diemer and Luyben <a href="#ref2">[2]</a>, rebuilt in DWSIM and costed with our cost model. Its
+cooled multitubular reactor recovers the heat of reaction as high-pressure steam.</p></div>
+<figure class="figure"><a href="figures/expert_reactor.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/expert_reactor.png" width="1872" height="1044" loading="lazy" alt="The expert design's reactor: catalyst in tubes, boiling water around them, steam drum"></a><figcaption class="fig-cap">The expert design's reactor: catalyst in tubes, boiling water around them, steam drum</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Methods</div><h2>The method</h2></div>
+    <div class="stack">
+<div class="prose"><p><strong>Step 1, structure.</strong> Twelve independent trials ran under one protocol. Each agent (Claude Opus 5.5) worked in an
+identical copy of the project with the same brief and a budget of 20 simulator runs, 4 hours and 15 US dollars of model
+usage. The expert design was absent from its files, although the model may remember it from training. The agent writes a
+short Python script; tested building blocks turn it into DWSIM commands; fixed code scores the solved plant on total
+annual cost (TAC), CO<sub>2</sub>-equivalent emissions and peak reactor temperature.</p>
+<p><strong>Step 2, conditions.</strong> One optimiser (NSGA-III) then tunes each selected structure, which separates what the structure
+gives from what the settings give.</p></div>
+<figure class="figure"><a href="figures/optimiser.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/optimiser.png" width="2520" height="702" loading="lazy" alt="Step 2: each structure stays fixed while one optimiser tunes its operating conditions"></a><figcaption class="fig-cap">Step 2: each structure stays fixed while one optimiser tunes its operating conditions</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="trials">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Results · trials</div><h2>Twelve trials</h2></div>
+    <div class="stack">
+<div class="prose"><p>Ten of the 12 designs passed independent review, and all 12 cost less than the base plant. A trial cost 4.96 to 9.92 US
+dollars of model usage and took 67 to 189 minutes.</p></div>
+<div class="card"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Design, as built</th>
+<th class="r">TAC, M$/yr</th>
+<th class="r">CO<sub>2</sub>-eq, kg/h</th>
+<th class="r">Peak, °C</th>
+<th>Passed review</th>
+<th>PI options in the design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base plant</td>
+<td class="r">3.46</td>
+<td class="r">2557</td>
+<td class="r">412</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Expert design</td>
+<td class="r">2.74</td>
+<td class="r">1783</td>
+<td class="r">419</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Trial 1</td>
+<td class="r">2.35</td>
+<td class="r">1313</td>
+<td class="r">412</td>
+<td>no</td>
+<td>heat integration</td>
+</tr>
+<tr>
+<td><strong>Trial 2</strong></td>
+<td class="r">2.44</td>
+<td class="r">1429</td>
+<td class="r">420</td>
+<td>yes</td>
+<td>heat integration</td>
+</tr>
+<tr>
+<td>Trial 3</td>
+<td class="r">2.78</td>
+<td class="r">1839</td>
+<td class="r">411</td>
+<td>yes</td>
+<td>heat integration</td>
+</tr>
+<tr>
+<td>Trial 4</td>
+<td class="r">2.79</td>
+<td class="r">1711</td>
+<td class="r">412</td>
+<td>yes</td>
+<td>heat integration, side reactor</td>
+</tr>
+<tr>
+<td>Trial 5</td>
+<td class="r">2.47</td>
+<td class="r">1506</td>
+<td class="r">424</td>
+<td>no</td>
+<td>heat integration</td>
+</tr>
+<tr>
+<td>Trial 6</td>
+<td class="r">2.59</td>
+<td class="r">1584</td>
+<td class="r">411</td>
+<td>yes</td>
+<td>heat integration</td>
+</tr>
+<tr>
+<td>Trial 7</td>
+<td class="r">2.73</td>
+<td class="r">1713</td>
+<td class="r">411</td>
+<td>yes</td>
+<td>heat integration</td>
+</tr>
+<tr>
+<td>Trial 8</td>
+<td class="r">2.75</td>
+<td class="r">1564</td>
+<td class="r">412</td>
+<td>yes</td>
+<td>heat integration, side reactor</td>
+</tr>
+<tr>
+<td>Trial 9</td>
+<td class="r">2.70</td>
+<td class="r">1617</td>
+<td class="r">411</td>
+<td>yes</td>
+<td>heat integration</td>
+</tr>
+<tr>
+<td><strong>Trial 10</strong></td>
+<td class="r">2.67</td>
+<td class="r">1524</td>
+<td class="r">411</td>
+<td>yes</td>
+<td>reactor layout, heat integration</td>
+</tr>
+<tr>
+<td><strong>Trial 11</strong></td>
+<td class="r">2.77</td>
+<td class="r">1500</td>
+<td class="r">412</td>
+<td>yes</td>
+<td>heat integration, side reactor</td>
+</tr>
+<tr>
+<td>Trial 12</td>
+<td class="r">2.81</td>
+<td class="r">1779</td>
+<td class="r">412</td>
+<td>yes</td>
+<td>heat integration</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="prose"><p>Bold: sent to the optimiser. Every trial kept heat integration. Every trial tried the heat pump and the side-draw column,
+and none kept them: the heat pump cut CO<sub>2</sub>-eq and raised cost, and the side-draw column never converged. No trial tried the
+pressure-shifted column pair.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="selection">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Results · selection</div><h2>Selection</h2></div>
+    <div class="stack">
+<div class="prose"><p>The project owner wrote the selection rule before any trial finished: among the designs that passed review, take the
+lowest cost, then the lowest CO<sub>2</sub>-eq, then the lowest reactor peak, each with a different equipment arrangement. The third
+pick rests on a fraction of a degree.</p></div>
+<figure class="figure"><a href="figures/clean_selection.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/clean_selection.png" width="2400" height="900" loading="lazy" alt="Cost against CO2-eq and against reactor peak for the twelve designs, the base plant and the published expert design"></a><figcaption class="fig-cap">Cost against CO<sub>2</sub>-eq and against reactor peak for the twelve designs, the base plant and the published expert design</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="plants">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Results · plants</div><h2>Three plants that work on paper</h2></div>
+    <div class="stack">
+<div class="prose"><p>In each diagram the units and streams drawn in orange are new or changed against the base plant. MP and LP steam are medium- and low-pressure steam, HP steam is high-pressure steam, CW is cooling water and BFW is boiler feed water.</p></div>
+<div class="plant"><h3>Trial 2: use the reactor heat until there is almost none left</h3><div class="ov-grid"><figure class="figure"><a href="figures/plant_trial2.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/plant_trial2.png" width="1300" height="1103" loading="lazy" alt="Flowsheet of Trial 2: the reactor effluent boils and preheats the feed and heats the feed of the methanol column, which runs at 1.4 bar"></a><figcaption class="fig-cap">Flowsheet of Trial 2: the reactor effluent boils and preheats the feed and heats the feed of the methanol column, which runs at 1.4 bar</figcaption></figure><div class="prose"><p><b>This plant works, and its logic is easy to defend.</b> The base plant buys 7.1 MW of steam to boil its feed and then throws 6.2 MW of reactor heat into cooling water. Trial 2 passes that hot gas through three more exchangers, and only 1.3 MW still goes to the cooler. Steam and utilities fall from 2.54 to 1.41 M$/yr, for 0.33 M$ more equipment.</p>
+<p>Dropping the methanol column (T-202) from 7.3 to 1.4 bar is the neat part. Its base cools to 115 °C, so low-pressure steam can drive the reboiler and leftover reactor heat can warm its feed.</p>
+<p>The feed boiler (E-205) is where this idea usually breaks. Trial 1 built the same arrangement, let the gap inside that boiler close to 9.1 K, and was rejected. Trial 2 stops cooling the gas at 170 °C and keeps 25 K.</p>
+<p>The hot reactor is harder to justify. The agent shortened the bed and raised the inlet to 300 °C, which puts the outlet at 420 °C, 20 °C above the catalyst reference. Its own earlier run with the base reactor peaks at 412 °C and costs 2.46 instead of 2.44 M$/yr. An engineer would give up that 17,000 $/yr for the cooler catalyst.</p>
+<p>Start-up also needs thought. The steam boiler is now sized for half its former load, and a cold plant has no hot gas to boil the rest of the feed. A steady-state simulation cannot see that.</p></div></div></div>
+<div class="plant"><h3>Trial 10: a second bed that has little left to do</h3><div class="ov-grid"><figure class="figure"><a href="figures/plant_trial10.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/plant_trial10.png" width="1300" height="1103" loading="lazy" alt="Flowsheet of Trial 10: two catalyst beds with a steam-raising cooler between them, and two feed preheaters on the reactor effluent"></a><figcaption class="fig-cap">Flowsheet of Trial 10: two catalyst beds with a steam-raising cooler between them, and two feed preheaters on the reactor effluent</figcaption></figure><div class="prose"><p><b>This is the most conventional of the three, and the easiest to imagine being built.</b> Two adiabatic beds with a boiler between them is standard practice for an exothermic reaction limited by equilibrium: cool the gas, and the reaction can go further.</p>
+<p>The agent built the right structure and then used it timidly. The first bed is still the whole base-plant bed, so the peak barely moves, from 412 to 411 °C. The gas enters the second bed at 340 °C and leaves at 344 °C. Conversion per pass goes from 82 to 85 %, for 0.33 M$ of extra vessel and catalyst. Much of the benefit comes from the 0.8 MW of high-pressure steam raised between the beds, and Trial 11 raises steam from its reactor gas with a single bed.</p>
+<p>The optimiser found what the structure is for. With a smaller first bed the peak drops to 399 °C and the plant costs 2.65 M$/yr, slightly less than the agent's version. Pushing to 380 °C adds about 5 % to the cost, and 375 °C about 13 %, because unconverted methanol has to be distilled and recycled.</p>
+<p>The 2.5 % advantage over the expert design is thin. If the two feed preheaters transfer heat as poorly as the gas exchanger next to them, it shrinks to 0.4 %, and the version tuned to stay below 400 °C ends up at 2.72 M$/yr, above the expert's 2.67. We read Trial 10 as equal to the expert design in cost, with simpler reactors.</p></div></div></div>
+<div class="plant"><h3>Trial 11: elegant chemistry, expensive vessel</h3><div class="ov-grid"><figure class="figure"><a href="figures/plant_trial11.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/plant_trial11.png" width="1300" height="1103" loading="lazy" alt="Flowsheet of Trial 11: unreacted methanol goes to a liquid-phase resin reactor at 40 bar instead of back to the gas reactor"></a><figcaption class="fig-cap">Flowsheet of Trial 11: unreacted methanol goes to a liquid-phase resin reactor at 40 bar instead of back to the gas reactor</figcaption></figure><div class="prose"><p><b>This one solves, and it stays inside the range where its reaction rate was measured, with little room to spare.</b> Unreacted methanol normally returns to the hot reactor. Here it reacts as a liquid over an acid resin at 140 °C. The reaction releases heat, so a lower temperature favours DME, and the resin bed converts 93 % of the methanol it receives. It makes 18 % of the product.</p>
+<p>The bill is less elegant. The rate was measured at 40 bar, so the bed runs at 40 bar, and the thick-walled vessel alone costs 0.56 M$, more than all the catalyst in the gas reactor. The agent's own simpler version, without the resin bed, costs 2.80 against 2.77 M$/yr. The most original unit in the study therefore saves about 24,000 $/yr.</p>
+<p>There is a quieter cost too. Raising steam first leaves the feed heater (E-202) with a 15 K gap at its hot end, and that exchanger triples in price.</p>
+<p>The resin has a stated limit of 150 °C, and we do not model how it ages. Of eight attempts with this bed, three solved. After tuning, the bed runs close to its limits on both temperature and water content. We would want resin life data before anyone drew this plant in detail.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="tuning">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Results · tuning</div><h2>After tuning</h2></div>
+    <div class="stack">
+<div class="ov-grid"><div class="stack"><div class="prose"><p>Tuning improves each structure by a few percent.</p></div><div class="prose"><p>The expert run differs in two ways: it searched the paper's 8 design variables, without a column pressure, and it
+minimised the reactor outlet temperature. Its hot spot shown here was computed afterwards with a plug-flow model.</p></div></div><div class="card"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Structure</th>
+<th class="r">TAC as built, M$/yr</th>
+<th class="r">Lowest TAC tuned, M$/yr</th>
+<th class="r">Lowest TAC with peak at or below 400 °C, M$/yr</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base plant</td>
+<td class="r">3.46</td>
+<td class="r">3.39</td>
+<td class="r">none found</td>
+</tr>
+<tr>
+<td>Expert design</td>
+<td class="r">2.74</td>
+<td class="r">2.66</td>
+<td class="r">2.67</td>
+</tr>
+<tr>
+<td>Trial 2</td>
+<td class="r">2.44</td>
+<td class="r">2.37</td>
+<td class="r">none found</td>
+</tr>
+<tr>
+<td>Trial 10</td>
+<td class="r">2.67</td>
+<td class="r">2.60</td>
+<td class="r">2.65</td>
+</tr>
+<tr>
+<td>Trial 11</td>
+<td class="r">2.77</td>
+<td class="r">2.65</td>
+<td class="r">3.05</td>
+</tr>
+</tbody>
+</table></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pareto">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Results · tuning</div><h2>The Pareto front, from three sides</h2></div>
+    <div class="stack">
+<div class="prose"><p>The optimiser looks for plants that cannot be improved on one objective without losing on another. Together these form the Pareto front. Below is the front over all five tuned structures, seen from three sides. Every point on it comes from an agent structure. That is a fair result for the structures, and it needs a careful reading.</p></div>
+<figure class="figure"><a href="figures/pareto_views.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/pareto_views.png" width="2340" height="828" loading="lazy" alt="The combined Pareto front in three two-dimensional views: cost against CO2-eq, cost against reactor peak, and CO2-eq against reactor peak"></a><figcaption class="fig-cap">The combined Pareto front in three two-dimensional views: cost against CO<sub>2</sub>-eq, cost against reactor peak, and CO<sub>2</sub>-eq against reactor peak</figcaption></figure>
+<div class="prose"><p><b>Cost and CO<sub>2</sub>-eq barely compete here.</b> In the left view the points fall along a rising line, because both follow the steam bill. Saving steam helps both, so there is little to negotiate between them.</p>
+<p><b>The real trade is against temperature.</b> In the middle view Trial 2 holds the cheap end and stops at 407 °C. That floor is the lowest inlet temperature we let the optimiser try, plus the 120 °C the gas gains in the bed. Trial 10 takes over below it, and is the only agent structure that gets under 400 °C at a cost close to its own minimum.</p>
+<p><b>The coolest points are not better reactors.</b> Trial 11 reaches 356 °C by shrinking the gas bed until less than half of the methanol reacts, and then pays to distil the rest. That plant costs 6.2 M$/yr. The model also charges the same pressure drop for any bed shape, so narrow beds look better here than they would in a plant.</p>
+<p>One more caution on Trial 2: its cheapest tuned point runs the methanol column at 1.04 bar, which leaves almost no margin for a vent or a condenser. Holding it at 1.2 bar costs 24,000 $/yr more, and we would quote that plant instead. The fronts were still moving when the runs stopped, so their shape is less certain than the lowest costs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="prices">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Results · prices</div><h2>Prices</h2></div>
+    <div class="stack">
+<div class="prose"><p>We drew 10,000 sets of steam price, electricity price and equipment cost. Trials 2 and 10, as built, had a lower TAC than
+the expert design in 100 % of draws, and Trial 11 in 37 %. Only cost was sampled.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="review">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Results · review</div><h2>What the review caught</h2></div>
+    <div class="stack">
+<div class="ov-grid"><div class="stack"><div class="prose"><p>Trials 1 and 5 were rejected. The cost code checks the 10 K minimum temperature gap at the two ends of each heat
+exchanger; the reviewer computes it along the whole exchanger. Trial 1 reported the cheapest design of all, and its gap
+closes to 9.1 K inside the feed boiler, where the end-point check cannot see it.</p></div></div><figure class="figure"><a href="figures/feed_boiler.png" target="_blank" rel="noopener" aria-label="Open this picture on its own"><img src="figures/feed_boiler.png" width="2196" height="922" loading="lazy" alt="The feed boiler of Trial 1: both ends pass the 10 K rule and the inside does not"></a><figcaption class="fig-cap">The feed boiler of Trial 1: both ends pass the 10 K rule and the inside does not</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<section id="claims">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Discussion</div><h2>What we would and would not claim</h2></div>
+    <div class="stack">
+<div class="prose"><p><b>The agent can do the work of building and costing plants.</b> Without help during a run, it wrote the scripts, made recycle loops converge, and handed in a solved and costed plant twelve times out of twelve, for less than 10 dollars each.</p>
+<p><b>It is less clear that the agent did the design thinking.</b> We gave it the list of six options, the building blocks and the heat-transfer coefficient for a feed preheater. All twelve trials kept heat integration, which was on the list and is the first thing a process engineer would try on a base plant that throws away 6.2 MW of heat. In Trial 2, two feed exchangers alone bring the cost from 3.46 to 2.75 M$/yr, level with the expert design. We have not yet asked what a random choice from the same list, or a standard pinch analysis, would have found. Until we do, we cannot say how much of the saving belongs to the agent.</p>
+<p><b>The expert design is not the strongest one we could have chosen.</b> It dates from 2010, its authors were comparing reactors, and the design still sends 4.2 MW to cooling water, heat that Trial 2 mostly reuses. Our rebuild matches their annual cost within 2 %, and part of that agreement is luck: our exchangers cost about four times theirs, and the total capital comes out 29 % higher, while other items fall below the paper. The typical agent design that passed review costs 2.74 M$/yr, the same as the expert. Five are cheaper, and one of those by less than half a percent.</p>
+<p>In 2017 Luyben returned to the conventional DME process and published <a href="https://doi.org/10.1016/j.compchemeng.2017.05.008">an improved version</a>, reported to be cheaper even than reactive distillation. We found that paper after the study. Comparing our designs with it is the test that matters most, and we have not done it.</p>
+<p><b>The numbers are closer together than our cost model can resolve.</b> We trust the 11 % gap of Trial 2 more than the 2.5 % gap of Trial 10. Trial 10's gap falls to 0.4 % if its feed preheaters are given the lower heat-transfer coefficient that we had used in an earlier part of the project. Each optimiser run also used a single random seed.</p>
+<p><b>The model may be remembering.</b> DME from methanol is a textbook process. We withheld the expert paper from the agents, but not what they learned in training. The agent of Trial 4 recalled Luyben's 2017 work on this process, with the right year and journal. It said so in its report, and its design does not use the cooled reactor it remembered. We have changed versions of the problem ready, and have not run the agents on them yet.</p>
+<p><b>The most useful lesson came from the reviewer.</b> Our scoring code had a blind spot, and two of the twelve agents ended up with designs inside it. They did not cheat; they followed the score. One of them would have been our cheapest plant. If you let an agent optimise against a simulator, assume it will find the gaps in your checks, and put an independent check behind it.</p>
+<p>This was also our second round. In the first, the agents were missing the files for one option and their briefs differed, so we repeated the study under one protocol. The first round put eight of twelve designs below the expert's cost, and this one puts five.</p>
+<p><b>Others are working on this too.</b> <a href="https://arxiv.org/abs/2611.07947">ChemE-as-Code</a> has agents draft a whole ammonia plant, with automated checks on their work. <a href="https://arxiv.org/abs/2603.12813">Schäfer and co-workers</a> at BASF let agents design separations without a list of options. <a href="https://doi.org/10.1038/s44172-025-00583-3">Tan and co-workers</a> had an agent add a heat pump to a distillation column, and <a href="https://arxiv.org/abs/2601.11650">Liang and co-workers</a> connected an agent to a commercial simulator. What we add is repetition: the same design task twelve times, scored by one cost model against a published design.</p>
+
+<p><strong>What comes next:</strong> a comparison without an agent, using random and exhaustive choices from the same list; the agents on
+changed versions of the problem; more random seeds; a pressure drop that depends on the bed; and the expert design with the
+same extra exchangers the agents were free to add. First of all, a comparison with Luyben's improved
+process of 2017.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><div class="stack" style="gap:8px"><p class="refs" id="ref1">1. Turton, R. et al. <em>Analysis, Synthesis, and Design of Chemical Processes</em>, 3rd ed. Prentice Hall (2009).</p><p class="refs" id="ref2">2. Diemer, R. B., Luyben, W. L. <em>Ind. Eng. Chem. Res.</em> 49(23), 12224-12241 (2010).</p></div></div></footer>
+<script>
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-pressed',o===b));const i=document.getElementById('sheet');i.src=b.dataset.v;i.alt='Flowsheet of '+b.textContent}));
+</script>
+</body>
+</html>
