@@ -238,22 +238,46 @@ const D={
   {
    "t": "Predicting How Materials Degrade",
    "p": "Simulations play a crucial role in down-selecting and optimizing molecules and materials before more costly synthesis. However, the lacuna in the materials by design paradigm is that we still can’t predict the stability and degradation behaviors of otherwise promising materials. This results in a costly bottleneck where prospective materials must be empirically tested in make and break cycles and ultimately discarded at a late development stage if they do not meet requirements. Our group is developing computational methods that fill this gap to predict the degradation pathways, timescales, and products of prospective molecules and materials to various stressors.",
-   "c": "Jianguo Mei (Purdue), Julia Laskin (Purdue), Olexandr Isayev (CMU), Geoffrey Hutchison (U. Pitt.)"
+   "c": "",
+   "r": [
+    "Reductive Doping Inhibits",
+    "Degradation Pathways of Conjugated",
+    "Design Rules for Thermally",
+    "Scalable, biologically sourced"
+   ]
   },
   {
    "t": "Post Li-Ion Battery Electrolytes",
    "p": "Every battery consists of two electrodes and an electrolyte. Out of these components, the electrolyte is generally the limiting factor in terms of performance, charging time, battery life, and safety. The success of conventional Li-ion batteries is built on top of decades of electrolyte engineering that is non-transferable to other battery chemistries. Thus, there is a major need to develop optimized electrolytes for prospective battery chemistries (Li-metal, fluoride, sodium, etc.) without waiting on decades of optimization. Our approach to this problem is developing new computational methods that will enable design rules elucidation and screening to occur on an accelerated timescale. Among these are methods to perform the first molecular simulations of the electrochemical processes occurring at prospective electrolyte/electrode interfaces and methods for predicting electrolyte degradation networks.",
-   "c": "Vilas Pol (Purdue)"
+   "c": "",
+   "r": [
+    "Fluoride Electrolyte Discovery"
+   ]
   },
   {
-   "t": "Molecular Passivation of Perovskites",
-   "p": "Perovskite solar cells are potentially revolutionary in terms of cost and efficiency but are limited by their relative instability. In collaboration with the Dou group, we are developing a generic passivation strategy that involves depositing a molecularly-thin organic layer on the perovskite surface that preserves its outstanding optoelectronic properties. Our unique approach to this problem involves high-throughput data generation to create the largest database simulated 2D-perovskite layers in existence, developing ML-based screening tools for prospective passivation chemistries, and using simulations to assay halide and moisture diffusion associated with perovskite degradation. These strategies are the basis for our ongoing translational work on providing perovskite solar cells that achieve a >20 year lifespan.",
-   "c": "Letian Dou (Purdue)"
+   "t": "Low-Dimensional Perovskite Design",
+   "p": "In a low-dimensional perovskite, organic ligands separate the inorganic layers. The ligand is therefore a design handle for both the electronics and the stability of the material. These structures can hold bulky and conjugated ligands that a three-dimensional perovskite cannot, which opens a very large design space. Fewer than 100 ligands have been tested in experiments so far, and their design has relied heavily on trial and error. We simulate candidate ligands at scale and train machine learning models on the results to learn what holds a structure together. Our latest screen covered about 10,000 ligands, and models trained on it predict stability with 97% accuracy. It shows that the bulk of the side chains, the geometry of the linker, and the position of the ligand's body all matter, and that the rules change with the number of inorganic layers. Our goal is to combine these rules with ligands whose electronic levels interact with the inorganic layers, so that we can tune the electronics of a perovskite and keep it stable.",
+   "c": "",
+   "r": [
+    {
+     "t": "Design of Hybrid Quasi-2D Perovskite Ligands to Improve Stability",
+     "v": "ChemRxiv 2025.",
+     "u": "https://doi.org/10.26434/chemrxiv-2025-8swnn"
+    },
+    "Intralayer bidentate diammoniums",
+    "Design Rules for Two-Dimensional Organic"
+   ]
   },
   {
    "t": "Developing Plastics with Tailored Degradation Profiles",
    "p": "The accumulation of plastics in the environment is the result of a mismatch between the lifetime and use time of these materials. To address this issue, we are developing new plastics that depolymerize on command while maintaining the mechanical properties that have made commodity plastics so useful. Our unique approach for this is to introduce susceptibilities into the polymer backbone that make depolymerization facile under tailored conditions. In collaboration with the Dou group, we have developed several novel depolymerization strategies that are unique for being compatible with plastics based on C-C backbones. Using a combination of these strategies we envision developing drop-in replacements for commodity polyolefins that exhibit (i) better alignment between environmental half-life and application need, (ii) facile recyclability from mixed plastics streams, and (iii) precursor sourcing from existing waste streams.",
-   "c": "Letian Dou (Purdue)"
+   "c": "",
+   "r": [
+    "Design Rules for Thermally",
+    "Enhancing Polystyrene Circularity",
+    "Photoinduced bulk polymerization",
+    "Circularly Recyclable Polymers"
+   ]
   },
   {
    "t": "Mixed Conduction in Soft Materials",
@@ -263,15 +287,50 @@ const D={
   {
    "t": "The Reaction Prediction Problem",
    "p": "The reaction prediction problem can be phrased as A→?, where the task is predicting the products knowing only the reactants and conditions. The state-of-the-art for discovering new reactions is slow, hypothesis-driven, experimental testing by organic chemists. Solving this problem would make in silico reaction discovery possible and lead to a paradigm shift where novel reactions are discovered algorithmically then verified experimentally. Our approach for addressing this is to recognize that the A→? problem can be rephrased as a search over A→B problems. Provided that the latter can be solved in parallel and at low cost then reinforcement learning can be used to learn an optimal policy for generating useful A→B subproblems. These strategies are the basis for our ongoing efforts to provide a generic solution to the reaction prediction problem.",
-   "c": "Olexandr Isayev (CMU), Geoffrey Hutchison (U. Pitt.)"
+   "c": "",
+   "r": [
+    "Chemical Reaction Networks from Scratch",
+    "Simultaneously Improving Reaction Coverage"
+   ]
   },
   {
    "t": "Machine Learning for Chemical Deduction Problems",
    "p": "Deduction is needed in underdetermined prediction scenarios or when there is a mixture of information sources. In contrast, the vast majority of ML in chemistry is inductive, learning from example, with a fixed set of features. Deductive bottlenecks face vast majority of proposals to automate chemical development workflows. For example, materials aging, soft materials property prediction, formulation development, and product identification all present information limitations that are typically filled by domain experts performing manual interpretation. Deductive ML models would fill such gaps and fundamentally expand the scope of ML in chemistry and materials research. Our approach for developing these models consists of combining task-specific inductive ML models within deductive super-networks and developing distinctive training protocols for deductive learning.",
-   "c": ""
+   "c": "",
+   "r": [
+    "Deductive machine learning models for product",
+    "Deductive Machine Learning Challenges",
+    "Large Property Models"
+   ]
+  },
+  {
+   "t": "The Chemical Imputation Problem",
+   "p": "Chemical data is sparse. A database may hold a few measured properties for a molecule and be missing most of the others. Typical property models ignore the values that are already known and predict each property from the structure alone. Chemical imputation makes use of them: given the properties that have been measured, the task is to estimate the ones that are missing. We are developing transformer models for this problem that accept whichever properties happen to be known, with or without the structure, so that each measurement can inform the estimates of the rest. This matches how chemical data accumulates in practice, where records come from many sources and rarely contain the same set of measurements.",
+   "c": "",
+   "r": [
+    "Generalized molecular property imputation"
+   ]
+  },
+  {
+   "t": "Simulating Reactive Battery Interfaces",
+   "p": "The solid electrolyte interphase (SEI) forms when the electrolyte breaks down at an electrode, and it strongly affects the lifespan and stability of a battery. Its growth is hard to simulate because the reactions are slow. A molecular dynamics simulation spends nearly all of its effort on the atomic vibrations between one reaction and the next. We have developed a multiscale algorithm that uses kinetic Monte Carlo to choose reactions and advance time, and molecular dynamics to move the atoms between them. On model systems it reaches time scales of seconds, and it can cut the cost by up to four orders of magnitude when reaction rates are very different. We are now pushing this approach towards reactive interfaces and the SEI. We can draw the reactions from our automated exploration with YARP, which has mapped how conventional and high-concentration electrolytes degrade.",
+   "c": "",
+   "r": [
+    "Escaping Vibrational Purgatory",
+    "Anion-Driven Solvent Degradation",
+    "Reaction Exploration Reveals Strong"
+   ]
   }
  ],
  "pubs": [
+  {
+   "y": 2026,
+   "a": "Akgun, E. U.; Savoie, B. M",
+   "t": "Anion-Driven Solvent Degradation Networks in High-Concentration Battery Electrolytes",
+   "j": "Adv. Energy Mater",
+   "u": "https://doi.org/10.1002/aenm.71634",
+   "v": "Adv. Energy Mater. 2026."
+  },
   {
    "y": 2026,
    "a": "Shao, W.; Nian, Z.; Lu, Y.; Yang, H.; Yu, Y.; Savoie, B. M.; Dou, L",
@@ -518,7 +577,7 @@ const D={
    "t": "Deductive Machine Learning Challenges and Opportunities in Chemical Applications",
    "j": "Annual Review of Chemical and Biomolecular Engineering",
    "u": "https://doi.org/10.1146/annurev-chembioeng-100722-111917",
-   "v": "Annual Review of Chemical and Biomolecular Engineering 2024,"
+   "v": "Annual Review of Chemical and Biomolecular Engineering 2024."
   },
   {
    "y": 2024,
@@ -582,7 +641,7 @@ const D={
    "t": "Reductive Doping Inhibits the Formation of Isomerization-Derived Structural Defects in N-Doped Poly(Benzodifurandione) (n-PBDF)",
    "j": "Angewandte Chemie International Edition",
    "u": "https://doi.org/10.1002/anie.202401465",
-   "v": "Angewandte Chemie International Edition 2024, 63 (18), e2024"
+   "v": "Angewandte Chemie International Edition 2024, 63 (18), e202401465."
   },
   {
    "y": 2024,

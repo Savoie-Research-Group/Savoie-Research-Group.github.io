@@ -5,15 +5,15 @@ const L=3,HD=4,GC=['blue','green','orange'];
 const HEADS=['Neighbors','Same source','Across sources','Summary'];
 // in: [group, label]. out: [group, label, {input index: score}, runner-up]
 const TASKS=[
- {id:'reaction',c:'blue',name:'Reaction prediction',q:'Given reactants and their surroundings, what happens next?',eg:'Butadiene meets ethylene',
+ {id:'reaction',c:'blue',name:'Reaction prediction',q:'The ability to predict reactions and their kinetics underpins many problems in chemistry and materials.',eg:'Butadiene meets ethylene',
   gi:['Reactants','Conditions','Bonds allowed to change'],go:['Mechanism','Kinetics','Product'],
   in:[[0,'C1=C2'],[0,'C3=C4'],[0,'C5=C6'],[1,'500 K'],[1,'Gas phase'],[2,'Break 3'],[2,'Form 3']],
   out:[[0,'Join C1–C6',{0:3,2:3,6:2.2},'Join C2–C6'],[0,'Join C4–C5',{1:3,2:3,6:2.2},'Join C3–C5'],[0,'C2=C3 forms',{0:2.6,1:2.6,5:2.4},'C1=C2 stays'],[1,'Concerted',{5:2.6,6:2.8,4:1.4},'Stepwise'],[1,'27 kcal/mol',{3:3,4:2,0:1.2,2:1.4},'44 kcal/mol'],[2,'Cyclohexene',{0:2,1:2,2:2.3,6:1.6},'Vinylcyclobutane']]},
- {id:'hybrid',c:'green',name:'Hybrid materials design',q:'Given what can be made, bought and measured, which materials are worth making?',eg:'Layered hybrid perovskites',
+ {id:'hybrid',c:'green',name:'Hybrid materials design',q:'Hybridized σ–π organic–inorganic systems open up the next generation of quantum materials.',eg:'Layered hybrid perovskites',
   gi:['Synthetic constraints','Materials availability','Figures of merit'],go:['Set of materials'],
   in:[[0,'Below 150 °C'],[0,'From solution'],[1,'Lead iodide'],[1,'Tin iodide'],[1,'Alkyl amines'],[1,'Thiophenes'],[2,'Band gap'],[2,'Stable in air']],
   out:[[0,'(BA)₂PbI₄',{4:3.2,2:2.8,0:1.8,1:1.6},'(BA)₂SnI₄'],[0,'(PEA)₂PbI₄',{2:3,1:2.4,6:2,4:1.4},'(PEA)₂SnI₄'],[0,'(4Tm)₂PbI₄',{5:3.4,2:2.4,7:2.8},'(4T)₂PbI₄'],[0,'(4Tm)₂SnI₄',{5:3.1,3:3.1,6:2.2},'(PEA)₂SnI₄']]},
- {id:'elucidation',c:'orange',name:'Structure elucidation',q:'Given the spectra of an unknown, which molecule is it?',eg:'An unknown from the separated mixture',
+ {id:'elucidation',c:'orange',name:'Structure elucidation',q:'Chemical inference from multimodal spectral sources.',eg:'An unknown from the separated mixture',
   gi:['Mass spectrum','Infrared','Proton NMR'],go:['Structure, as SMILES'],
   in:[[0,'m/z 43'],[0,'m/z 61'],[0,'m/z 88'],[1,'1743 cm⁻¹'],[1,'1241 cm⁻¹'],[2,'1.26 t, 3H'],[2,'4.12 q, 2H'],[2,'2.04 s, 3H']],
   out:[[0,'C',{5:3.6,6:1.6},'N'],[0,'C',{6:3.6,5:1.8,2:1},'O'],[0,'O',{4:3.3,6:2.2,1:1.8},'N'],[0,'C',{3:2.6,0:2.6,4:1.6},'C1'],[0,'(=O)',{3:4,0:1.4},'(O)'],[0,'C',{7:3.6,0:2.4},'CC']]},

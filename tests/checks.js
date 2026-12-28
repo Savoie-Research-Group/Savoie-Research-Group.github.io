@@ -15,7 +15,7 @@ function siteChecks(view){const bad=[],q=s=>document.querySelector(s),vis=e=>{co
  for(const s of document.querySelectorAll('.sec'))if(vis(s)){const b=getComputedStyle(s,'::before').backgroundColor;if(/rgba\(0, 0, 0, 0\)|transparent/.test(b)){bad.push('a panel has no background');break}}
  for(const i of document.images)no(i.complete&&!i.naturalWidth,'image missing '+i.src);
  if(view==='home'){const s=q('.front .sec'),p=s.firstElementChild,a=q('.front .art').getBoundingClientRect(),b=s.getBoundingClientRect(),T=t.getBoundingClientRect();no(p.scrollHeight>s.clientHeight,'text runs out of the box');no(getComputedStyle(p).textAlign!=='justify','text not justified');if(innerWidth>=960){no(Math.abs(a.bottom-b.bottom)>3,'box and picture end at different heights');no(b.top-T.bottom>26,'gap under the title '+(b.top-T.bottom))}else no(b.top-a.bottom>30,'gap under the picture')}
- if(view==='publications')no(q('.no')?.textContent!=='115','numbering');
+ if(view==='publications')no(q('.no')?.textContent!=='116','numbering');
  no(!document.body.classList.contains('fold'),'sidebar open on arrival');
  return bad}
 if(typeof module!=='undefined')module.exports=siteChecks;
