@@ -1353,6 +1353,8 @@ D.maps=[
   paper:'Generalized molecular property imputation'}];
 // Blog posts, newest first. Each is a page of its own in posts/, made by its author. c is the color of its entry.
 D.posts=[
+ {id:'reactbench',c:'green',t:'ReactBench',by:'Ericka Miller',date:'December 2026',l:'A first benchmark of ORCA and NWChem for reaction characterization.',
+  d:'Four days, two quantum chemistry codes and 22 guesses at a transition state. It opens with the author\u2019s own reflections on working with agents, followed by a tour of the results that an agent drafted.'},
  {id:'agentic-yarp',c:'blue',t:'Ask about your reaction',by:'Yun-Ke Liou',date:'December 2026',l:'An agent plans a reaction search from a plain request, and YARP does the chemistry.',
   d:'An agent writes the inputs, sends the calculations to a cluster, and stops to ask when a search grows too large. It is tried on a reaction with a known answer, then on a lactone and on sulfurous acid, with maps of every route it confirmed.'},
  {id:'pocket-chess',c:'orange',t:'Pocket Chess',by:'Zhichen Nian and Brett Savoie',date:'December 2026',l:'How will two ligands arrange in a layered perovskite?',
@@ -1364,9 +1366,7 @@ D.posts=[
  {id:'force-field-finder',m:'fff-theme',c:'green',t:'Force Field Finder',by:'Kaden Hubler',date:'December 2026',l:'47,000 simulation setups you can search, built in a week.',
   d:'An AI agent read 61,440 open-access papers and recorded the molecular dynamics setup used in 47,426 of them. The post covers how the library was built, how accurate it is, and how to ask it questions from a coding agent.'},
  {id:'weight-space-programming',m:'wsp-theme',c:'purple',t:'Weight-space programming on molecular property models',by:'Kevin Greenman and Brett Savoie',date:'December 2026',l:'Can a language model read, write, and edit the weights of a Chemprop network?',
-  d:'Instead of training a network, a language model is asked to write its numbers directly. In 147 sessions it was a precise editor once it could run the network and a useful source of starting weights when labels are few, but not yet a reliable author of weights for measured properties.'},
- {id:'reactbench',c:'blue',t:'ReactBench',by:'Ericka Miller',date:'December 2026',l:'A first benchmark of ORCA and NWChem for reaction characterization.',
-  d:'Four days, two quantum chemistry codes and 22 guesses at a transition state. It opens with the author\u2019s own reflections on working with agents, followed by a tour of the results that an agent drafted.'}];
+  d:'Instead of training a network, a language model is asked to write its numbers directly. In 147 sessions it was a precise editor once it could run the network and a useful source of starting weights when labels are few, but not yet a reliable author of weights for measured properties.'}];
 // The text shown in the mock-up of the editor
 D.post={title:'Which cyclic peptides deserve an expensive conformer search?',by:'Soumi Haldar',date:'December 2026',
  sum:'A cheap surrogate model that picks likely glucose binders before the expensive sampling is run.',
