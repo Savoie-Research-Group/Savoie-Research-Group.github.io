@@ -33,3 +33,4 @@ footer span::before{inset:-4px -6px;--f:12px}
 .brand{background:light-dark(#e0e4e7,#1a1b1e);width:max-content;padding:11px 16px 11px 18px}.brand svg{display:block;width:130px;fill:var(--ink)}
 .files{list-style:none;margin:14px 0 0;padding:0}.files li{margin:0 0 8px;text-align:left}.files span{display:block;opacity:.75;font-size:.86em;overflow-wrap:anywhere}
 .refs{list-style:none;margin:16px 0 18px;padding:0}.refs li{margin:0 0 12px;text-align:left;max-width:64ch;line-height:1.4}.refs small{display:block;opacity:.75;margin-top:2px}
+.pj h2 a{color:inherit;text-decoration-thickness:2px;text-underline-offset:.14em}.pj .what{margin:14px 0 0;max-width:60ch}.pj .get{margin:10px 0 8px;font-weight:650}

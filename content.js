@@ -1257,13 +1257,25 @@ const D={
    "n": "YARP",
    "l": "Yet Another Reaction Program",
    "u": "https://github.com/Savoie-Research-Group/yarp",
-   "d": "A Python library developed by the Savoie group to predict reaction outcomes and elucidate reaction networks."
+   "d": "A Python library developed by the Savoie group to predict reaction outcomes and elucidate reaction networks.",
+   "c": "blue",
+   "at": "GitHub",
+   "r": [
+    "Simultaneously Improving Reaction Coverage",
+    "Algorithmic Explorations of Unimolecular",
+    "Conformational Sampling for Transition State"
+   ]
   },
   {
    "n": "EGAT",
    "l": "Edge-Featured Graph Attention",
    "u": "https://github.com/Savoie-Research-Group/EGAT",
-   "d": "A PyTorch project for implementing graph-featured attention networks relevant to molecular property prediction and reaction prediction."
+   "d": "A PyTorch project for implementing graph-featured attention networks relevant to molecular property prediction and reaction prediction.",
+   "c": "green",
+   "at": "GitHub",
+   "r": [
+    "Graph to Activation Energy Models"
+   ]
   },
   {
    "n": "RGD1",
@@ -1272,18 +1284,48 @@ const D={
    "d": "Reactant, product, and transition state geometries, heat of reaction, and activation energy for 126,857 distinct reactions calculated at the B3LYP-D3/TZVP level. A total of 176,992 transition states are present.",
    "note": "An early figshare version listed some activation energies for the reverse reaction. This has been corrected there.",
    "files": [
-    ["DFT raw output files", "RGD1_rawoutput.zip", "https://transfer.rcac.purdue.edu/file-manager?origin_id=1cc8429c-f64c-11ed-9bb7-c9bb788c490e&path=%2F"],
-    ["GFN2-xTB reaction paths (IRCs)", "RGD1_xTB-IRCs.zip", "https://transfer.rcac.purdue.edu/file-manager?origin_id=1cc8429c-f64c-11ed-9bb7-c9bb788c490e&path=%2F"],
-    ["CCSD(T)-F12 comparisons", "RGD1_CCSDpT-F12_test.csv", "https://transfer.rcac.purdue.edu/file-manager?origin_id=1cc8429c-f64c-11ed-9bb7-c9bb788c490e&path=%2F"],
-    ["GFN2-xTB reactants and products", "Delta2ML_RPs.h5", "https://transfer.rcac.purdue.edu/file-manager?origin_id=1cc8429c-f64c-11ed-9bb7-c9bb788c490e&path=%2F"],
-    ["GFN2-xTB transition states", "Delta2ML_TSs.h5", "https://app.globus.org/file-manager?origin_id=4b3653c0-6a84-4aaf-a9fa-35f9831933e1&origin_path=%2F"]
+    [
+     "DFT raw output files",
+     "RGD1_rawoutput.zip",
+     "https://transfer.rcac.purdue.edu/file-manager?origin_id=1cc8429c-f64c-11ed-9bb7-c9bb788c490e&path=%2F"
+    ],
+    [
+     "GFN2-xTB reaction paths (IRCs)",
+     "RGD1_xTB-IRCs.zip",
+     "https://transfer.rcac.purdue.edu/file-manager?origin_id=1cc8429c-f64c-11ed-9bb7-c9bb788c490e&path=%2F"
+    ],
+    [
+     "CCSD(T)-F12 comparisons",
+     "RGD1_CCSDpT-F12_test.csv",
+     "https://transfer.rcac.purdue.edu/file-manager?origin_id=1cc8429c-f64c-11ed-9bb7-c9bb788c490e&path=%2F"
+    ],
+    [
+     "GFN2-xTB reactants and products",
+     "Delta2ML_RPs.h5",
+     "https://transfer.rcac.purdue.edu/file-manager?origin_id=1cc8429c-f64c-11ed-9bb7-c9bb788c490e&path=%2F"
+    ],
+    [
+     "GFN2-xTB transition states",
+     "Delta2ML_TSs.h5",
+     "https://app.globus.org/file-manager?origin_id=4b3653c0-6a84-4aaf-a9fa-35f9831933e1&origin_path=%2F"
+    ]
+   ],
+   "c": "orange",
+   "at": "figshare",
+   "r": [
+    "Comprehensive Exploration of Graphically Defined"
    ]
   },
   {
    "n": "∆2",
    "l": "Model of reaction properties",
    "u": "https://github.com/Savoie-Research-Group/Delta2",
-   "d": "A PyTorch implementation of a ∆2-learning model that uses GFN2-xTB level geometries and energies to provide DFT and Gaussian-4 level single point energies."
+   "d": "A PyTorch implementation of a ∆2-learning model that uses GFN2-xTB level geometries and energies to provide DFT and Gaussian-4 level single point energies.",
+   "c": "purple",
+   "at": "GitHub",
+   "r": [
+    "Δ2 Machine Learning for Reaction Property"
+   ]
   }
  ],
  "philosophy": "Our research is organized around the problems that you will find below. Our expertise lies in using computational methods to design and characterize organic molecules, materials, and reactions. A small team of students and postdocs works on each problem and the problems cycle over time as we generate new ideas, perceive a need, or conclude our studies. We use an array of methodologies and actively extend or invent new approaches as required by each problem. Combined with some of the best graduate students and postdocs on the planet, these ingredients create an extremely productive, cross-cutting, and creative research atmosphere. If you are interested in any of these problems, would like to collaborate with the group, or are interested in joining the group, please reach out to Brett."

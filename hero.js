@@ -83,9 +83,10 @@ const cut=(x,f)=>{x.globalCompositeOperation='destination-out';x.globalAlpha=1;f
 // The outer edges of each picture, left, right, top and bottom, over its whole movement. With them a picture fills the height
 // it is given. When its place gets narrower it keeps that size and runs past the sides, up to a point, and only then shrinks.
 const FIT={'Advanced plastics':[-8.1,9.4,-6.4,6.4],'Reaction discovery':[-3.55,3.45,-2.72,2.83],'Battery electrolytes':[-5.1,5.1,-4.55,4.6],Perovskites:[-4.95,4.91,-5.1,5.07],'Organic semiconductors':[-7.82,7.82,-6.46,6.46],
-  'Reaction prediction':[-6.4,6.4,-4.4,4.3],'Structure elucidation':[-6.45,6.45,-3.5,4],'Chemical imputation':[-4.8,4.8,-3.7,3.7],'Cyclic peptides':[-7.9,7.9,-6,6.2],'12 Days of Agents':[-5.2,5.2,-5.2,5.2],RGD1:[-7.8,7.8,-4.7,6],EGAT:[-4.3,4.3,-4.2,4.2]},
+  'Reaction prediction':[-6.4,6.4,-4.4,4.3],'Structure elucidation':[-6.45,6.45,-3.5,4],'Chemical imputation':[-4.8,4.8,-3.7,3.7],'Cyclic peptides':[-7.9,7.9,-6,6.2],'12 Days of Agents':[-5.2,5.2,-5.2,5.2],'Reaction energies':[-7.8,7.8,-4.7,6],'Graph attention':[-4.3,4.3,-4.2,4.2],
+  YARP:[-5.75,5.45,-2.75,1.85],EGAT:[-4.35,4.7,-4.5,4.1],RGD1:[-7.8,7.8,-4.7,6],'∆2':[-6.65,6.6,-4.5,3.75]},
  // the same for the wide versions, which narrow pages use as a low band: the repeating ones run off both sides of the page
- FITW={'Reaction discovery':[-11.4,11,-2.83,2.78],'Organic semiconductors':[-13.7,13.2,-3.81,3.75],Perovskites:[-10,10,-2.8,2.8],'Cyclic peptides':[-10.4,10.9,-5.1,5.1],EGAT:[-10.8,10.8,-4.1,4.05],RGD1:[-12.3,12.3,-3.75,3.85],'12 Days of Agents':[-12.2,12.2,-2.9,2.9],'The group':[-12,12,-3.75,3.75],'By year':[-10,10,-1.9,2.1]},
+ FITW={'Reaction discovery':[-11.4,11,-2.83,2.78],'Organic semiconductors':[-13.7,13.2,-3.81,3.75],Perovskites:[-10,10,-2.8,2.8],'Cyclic peptides':[-10.4,10.9,-5.1,5.1],'Graph attention':[-10.8,10.8,-4.1,4.05],'Reaction energies':[-12.35,12.35,-5.5,4.9],'12 Days of Agents':[-12.2,12.2,-2.9,2.9],'The group':[-12,12,-3.75,3.75],'By year':[-10,10,-1.9,2.1]},
  // the hybrid is as tall as its ligands, so its scale follows them as they are swapped
  tall=()=>{const s=turn('ligand',3),H=[3.74,3.98,4.62],h=lerp(H[s.was],H[s.i],RM.matches?1:smooth(clamp((wt-s.t-.3)/1.5,0,1)));return[-5.05,5.05,-h,h+.1]},
  fit=(S,r)=>{const e=S.f===hybrid?tall():S.wideNow?(NAR()||S.n==='Cyclic peptides')&&FITW[S.n]:FIT[S.n];if(!e)return;const u=Math.min(r.height/(e[3]-e[2]),r.width*(SV==='home'&&innerWidth>=TWO?1.3:SV==='research'&&S.wideNow?1.7:S.f===spectrum?1:1.16)/(e[1]-e[0]));return{u,x:-(e[0]+e[1])/2*u,y:-(e[2]+e[3])/2*u,o:Math.max(0,(e[1]-e[0])*u-r.width)/2}};
@@ -159,10 +160,41 @@ function agentsW(t){const a=[],n=12,on=Math.floor(t*.7)%n,v=zig(n,i=>[(i-5.5)*2.
 function agents(t){const a=[A([0,0,0],1,K)],n=12,on=Math.floor(t*.7)%n;for(let i=0;i<n;i++){const w=Math.PI/2-i/n*TAU,v=[4.3*Math.cos(w),4.3*Math.sin(w),.7*Math.sin(w*2+t*.4)],h=i===on;a.push(A(v,h?.88:.72,h?O:P),L([0,0,0],v,.13,K));const f=(t*.35+hs(i,4))%1;a.push(A(v.map(q=>q*(i%2?f:1-f)*.78+q*.12),.17,h?O:P))}return a}
 // Data and code
 function profiles(t){const a=[],n=7;for(let j=0;j<n;j++){const z=(j-3)*1.75,H=3+3.2*hs(j,21),x0=-.6+1.6*(hs(j,22)-.5),dE=(hs(j,23)-.55)*3.4,E=x=>H*Math.exp(-((x-x0)**2)/1.9)+dE*smooth((x-x0+1.8)/3.6)-2.4,p=zig(19,i=>{const x=-5.4+i*.6;return[x,E(x),z]});p.forEach((v,i)=>i&&a.push(L(p[i-1],v,.17,K)));a.push(A(p[0],.36,B),A([x0,E(x0),z],.42,O),A(p[18],.36,G));const f=(t*.16+hs(j,5))%1,x=-5.4+10.8*smooth(f);a.push(A([x,E(x)+.38,z],.26,O))}return a}
-function profilesW(t){const a=[],n=4;for(let j=0;j<n;j++){const z=(j-1.5)*2.1,b=zig(3,k=>({x:-7.4+k*7.4+1.6*(hs(j*3+k,51)-.5),h:2.4+2.4*hs(j*3+k,52),d:(hs(j*3+k,53)-.6)*2})),E=x=>b.reduce((s,q)=>s+q.h*Math.exp(-((x-q.x)**2)/1.7)+q.d*smooth((x-q.x+1.8)/3.6),-1.6),N=44,X=i=>-11.6+i*23.2/N;for(let i=1;i<=N;i++)a.push(L([X(i-1),E(X(i-1)),z],[X(i),E(X(i)),z],.15,K));a.push(A([X(0),E(X(0)),z],.42,B),A([X(N),E(X(N)),z],.42,G));b.forEach(q=>a.push(A([q.x,E(q.x),z],.42,O)));const x=-11.6+23.2*((t*.07+hs(j,5))%1);a.push(A([x,E(x)+.45,z],.27,O))}return a}
+// the same on a wide page: longer routes, one behind the other, each set back up and to the right of the one in front
+function profilesW(t){const a=[],n=5;for(let j=0;j<n;j++){const z=(j-2)*2.3,b=zig(3,k=>({x:-7+k*7+.5*(hs(j*3+k,51)-.5),h:[3,3.9,2.5][k]+1*Math.sin(j*.9+k*2.1),d:[.7,-1.1,-.5][k]*(.7+.6*hs(j*3+k,53))})),E=x=>b.reduce((s,q)=>s+q.h*Math.exp(-((x-q.x)**2)/1.25)+q.d*smooth((x-q.x+1.8)/3.6),-1.6),N=44,X=i=>-11+i*22/N;for(let i=1;i<=N;i++)a.push(L([X(i-1),E(X(i-1)),z],[X(i),E(X(i)),z],.15,K));a.push(A([X(0),E(X(0)),z],.42,B),A([X(N),E(X(N)),z],.42,G));b.forEach(q=>a.push(A([q.x,E(q.x),z],.42,O)));const x=-11+22*((t*.07+hs(j,5))%1);a.push(A([x,E(x)+.45,z],.27,O))}return a}
 const CAF={a:[[1.21,.7,K],[0,1.4,K],[-1.21,.7,B],[-1.21,-.7,K],[0,-1.4,B],[1.21,-.7,K],[2.54,1.13,B],[3.37,0,K],[2.54,-1.13,B],[2.98,2.46,K],[0,2.8,O],[-2.42,1.4,K],[-2.42,-1.4,O],[0,-2.8,K]],b:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0,2],[0,6],[6,7],[7,8,2],[8,5],[6,9],[1,10,2],[2,11],[3,12,2],[4,13]]};
 const attention=t=>attend(t,CAF,.45),attentionW=t=>[...shift(attend(t,CAF,.45),-6.6),...shift(attend(t+1.1,PAR,1,-.5),5.3)];
 function attend(t,M,cx,cy=0){const a=[],P1=M.a.map((p,i)=>[(p[0]-cx)*1.3,(p[1]+cy)*1.3,.12*Math.sin(t+i)]),on=[0,3,6,1,4,8][Math.floor(t*.5)%6],f=(t*.5%1);P1.forEach((v,i)=>a.push(A(v,i===on?.62:.46,M.a[i][2])));for(const[i,j,o]of M.b){const h=i===on||j===on;a.push(L(P1[i],P1[j],h?.3:.22,K,{o:o||1}));if(h){const m=i===on?j:i;for(let k=0;k<2;k++){const g=(f*2+k*.5)%1,v=P1[m].map((q,z)=>lerp(q,P1[on][z],g));v[2]+=1.2;a.push(A(v,.2,G))}}}return a}
+// YARP: break two bonds, make two others, and see what is left. The start is 3-hydroperoxypropanal, a small molecule with many
+// ways to react; the three outcomes keep every atom. Atoms: O, C, C, C, O, O, then the six hydrogens.
+const KHP={k:[O,K,K,K,O,O,Y,Y,Y,Y,Y,Y],n:['a cyclic peroxide','acrolein and hydrogen peroxide','malondialdehyde and water'],
+ p:[[[-3.65,-.35],[-2.4,.4],[-1.1,-.35],[.2,.4],[1.5,-.35],[2.8,.4],[3.7,-.2],[-2.4,1.45],[-1.5,-1.25,.6],[-.7,-1.25,-.6],[-.2,1.3,.6],[.6,1.3,-.6]],
+  [[-2.75,1],[-1.38,.45],[0,1.45],[1.38,.45],[.85,-1.17],[-.85,-1.17],[-3.35,.2],[-1.75,-.25,.95],[-.42,2.35,.45],[.42,2.35,-.45],[2.2,.95,.55],[1.95,-.2,-.75]],
+  [[-4.25,-.5],[-3.05,.3],[-1.75,-.45],[-.45,.3],[2.1,-.35],[3.4,.35],[4,-.45],[-3.05,1.35],[1.5,.5],[-1.75,-1.5],[-.45,1.35],[.5,-.2]],
+  [[-4.25,-.5],[-3.05,.3],[-1.75,-.45],[-.45,.3],[.75,-.5],[3.2,.35],[3.95,-.4],[-3.05,1.35],[-2.15,-1.35,.6],[-1.35,-1.35,-.6],[2.45,-.4],[-.45,1.35]]],
+ b:[{'0,1':2,'1,2':1,'2,3':1,'3,4':1,'4,5':1,'5,6':1,'1,7':1,'2,8':1,'2,9':1,'3,10':1,'3,11':1},{'0,1':1,'5,6':0,'0,6':1,'1,5':1},{'3,4':0,'2,8':0,'4,8':1,'2,3':2},{'4,5':0,'3,10':0,'5,10':1,'3,4':2}]};
+const YW={back:.7,go:1,done:2.5,next:5.6};
+function yarp(t){const S=turn('yarp',3),T=wt-S.t,a=[];if(!RM.matches&&!S.set&&T>YW.next)change(S);
+ // first the last outcome goes back to the start, then the next one forms
+ const m=T<YW.back&&!RM.matches?S.was:S.i,s=RM.matches?1:T<YW.back?(S.t<0?0:1-smooth(T/YW.back)):smooth(clamp((T-YW.go)/(YW.done-YW.go),0,1)),P1=KHP.p[m+1],b0=KHP.b[0],b1={...b0,...KHP.b[m+1]};
+ const at=KHP.p[0].map((p,i)=>[0,1,2].map(k=>lerp(p[k]||0,P1[i][k]||0,s)+(k<2?.05*Math.sin(t*1.3+i*1.9+k):0)));
+ at.forEach((p,i)=>a.push(A(p,i>5?.29:i&&i<4?.47:.54,KHP.k[i])));
+ for(const q in b1){const[i,j]=q.split(',').map(Number),u=b0[q]||0,v=b1[q],w=i>5||j>5?.2:.3;
+  if(u&&v)a.push(L(at[i],at[j],w,K,{o:lerp(u,v,s)}));else{const e=u?1-s:s;if(e>.8)a.push(L(at[i],at[j],w,K));else if(u?e>.12:e>.02)a.push(L(at[i],at[j],.2+.1*e,u?P:B,{dash:3,f:e}))}}
+ return a}
+// EGAT: one atom looks at its bonds, then at the bonds beyond them, and each bond passes on as much as it is weighted
+const HOP=on=>{const d=CAF.a.map(()=>9),Q=[on];d[on]=0;while(Q.length){const i=Q.shift();for(const[p,q]of CAF.b)for(const[x,y]of[[p,q],[q,p]])if(x===i&&d[y]>8){d[y]=d[i]+1;Q.push(y)}}return d},PICK=[0,7,3,10,5,12],HOPS=PICK.map(HOP);
+function egat(t){const S=turn('egat',PICK.length),T=wt-S.t,a=[];if(!RM.matches&&!S.set&&T>5.6)change(S);const d=HOPS[S.i],g=RM.matches?2:Math.min(3.4,T*.85),at=CAF.a.map((p,i)=>[(p[0]-.35)*1.32,(p[1]+.1)*1.32,.16*Math.sin(t*.9+i*1.4)]);
+ at.forEach((v,i)=>{const e=smooth(clamp(g-d[i]+.55,0,1));a.push(A(v,d[i]?.46+.1*e:.68,!d[i]||e>.5?G:CAF.a[i][2]))});
+ CAF.b.forEach(([i,j,o],n)=>{const k=Math.max(d[i],d[j]),e=smooth(clamp(g-k+.8,0,1)),w=.25+.75*hs(n+S.i*17,61);a.push(L(at[i],at[j],lerp(.2,.16+.3*w,e),K,{o:o||1}));if(e<.5||d[i]===d[j])return;
+  const[p,q]=d[i]>d[j]?[i,j]:[j,i];for(let z=0;z<2;z++){const f=(t*.75+z*.5+hs(n,62))%1,v=at[p].map((c,y)=>lerp(c,at[q][y],f));v[2]+=1.3;a.push(A(v,.13+.14*w,o===2?O:B))}});return a}
+// Delta squared: a cheap profile in front. Each of its points is moved back to better theory, up or down by a learned correction.
+function delta(t){const a=[],c=t*.115,n=Math.floor(c),f=c-n,N=15,X=i=>-5.6+i*.8,h=3.4+1.4*hs(n,71),x0=-.5+1.2*(hs(n,72)-.5),dE=(hs(n,73)-.65)*2.4,E=(x,k)=>(h+[-1.3,.7,1.1][k])*Math.exp(-((x-x0-[.35,0,-.1][k])**2)/(2.1+[.9,0,-.2][k]))+(dE+[.8,-.1,-.4][k])*smooth((x-x0+1.8)/3.6)-2.2,out=smooth((f-.93)/.07),Z=[2.9,0,-2.9],col1=[K,O,P];
+ // when a point of row k sets off for the row behind it, and when it lands
+ const go=(k,i)=>RM.matches?1:clamp((f-(.1+k*.34)-i*.0125)/.1,0,1),fd=RM.matches?1:1-out,P0=(i,k)=>[X(i),E(X(i),k),Z[k]];
+ for(let k=0;k<3;k++)for(let i=0;i<N;i++){const e=k?go(k-1,i):RM.matches?1:smooth(clamp(f*12-i*.05,0,1));if(e<=.02||fd<=.05)continue;if(k&&e<1){const p=P0(i,k-1),q=P0(i,k),s=smooth(e);a.push(A(p.map((v,y)=>lerp(v,q[y],s)+(y===1?.9*Math.sin(s*Math.PI):0)),.3,col1[k]));continue}
+  a.push(A(P0(i,k),(k?.3:.24)*e*fd,col1[k]));const o=k?go(k-1,i-1):e;if(i&&o>=1||i&&!k)a.push(L(P0(i-1,k),P0(i,k),.17*e*fd,col1[k]))}
+ return a}
 
 const NAR=()=>innerWidth<861;
 const SETS={get home(){return[STRUCT[2],STRUCT[0],STRUCT[3],SETS.projects[1]]},research:[4,1,0].map(i=>STRUCT[i]),
@@ -170,11 +202,17 @@ const SETS={get home(){return[STRUCT[2],STRUCT[0],STRUCT[3],SETS.projects[1]]},r
  people:[{n:'The group',d:'Point at or tap anyone for a name',c:G,wide:{f:moleculeW,w:26,h:7.6,spin:0,tilt:.08},f:molecule,w:11.4,h:9.4,yaw:0,am:0,spin:.09,tilt:.18},{n:'By year',d:'From the earliest to join, at left, to the newest',c:G,wide:{f:yearsW,w:24,h:5.2,am:.05},f:years5,w:13.4,h:9.8,yaw:0,am:.16,tilt:.06}],
  publications:[{n:'Papers by year',d:'',c:O,f:columns,get w(){return NAR()?36:yearsWide()},get h(){return NAR()?12.4:10.2},yaw:0,am:.03,tilt:.04},{n:'Knowledge graph',d:'',c:O,f:knowledge,get w(){return room().w},get h(){return room().h},yaw:0,am:0,tilt:0}],
  blog:[{n:'Cyclic peptides',d:'A ring of amino acids moving between shapes',c:P,wide:{f:peptideW,w:21.5,h:8.8,am:.06,tilt:.1},f:peptide,w:14.2,h:11.4,yaw:0,am:.2,tilt:.3},{n:'12 Days of Agents',d:'Twelve posts, drafts in progress',c:P,wide:{f:agentsW,w:25,h:6,am:.08,tilt:.06},f:agents,w:10.8,h:10.4,yaw:0,am:.3,tilt:.2}],
- code:[{n:'RGD1',d:'Reactants, transition states and products along many reactions',c:B,wide:{f:profilesW,w:26,h:8.6,yaw:.1,am:.04,tilt:.26},f:profiles,w:17,h:13,yaw:.5,am:.12,tilt:.42},{n:'EGAT',d:'Each atom of a molecule gathers information along its bonds',c:B,wide:{f:attentionW,w:25,h:8.9,am:.08,tilt:.08},f:attention,w:9.8,h:8.8,yaw:0,am:.16,tilt:.2}]};
+ code:[{n:'Reaction energies',d:'Reactants, transition states and products along many reactions',c:O,wide:{f:profilesW,w:25.4,h:9.9,yaw:.5,am:.12,tilt:.42},f:profiles,w:17,h:13,yaw:.5,am:.12,tilt:.42},{n:'Graph attention',d:'Each atom of a molecule gathers information along its bonds',c:G,wide:{f:attentionW,w:25,h:8.9,am:.08,tilt:.08},f:attention,w:9.8,h:8.8,yaw:0,am:.16,tilt:.2}],
+ // the pictures beside each entry of the data and code page, in the order of the entries
+ tools:[{n:'YARP',get d(){return`3-Hydroperoxypropanal breaks two bonds, makes two and becomes ${KHP.n[turn('yarp',3).i]}. Click for another outcome`},c:B,f:yarp,w:9.6,h:5.4,yaw:0,am:.3,tilt:.16,tap:()=>next('yarp',3)},
+  {n:'EGAT',d:'One atom of caffeine gathers information from further and further along its bonds. Click to choose another atom',c:G,f:egat,w:10,h:9,yaw:0,am:.26,tilt:.2,tap:()=>next('egat',PICK.length)},
+  {n:'RGD1',d:'Each line is one reaction, from its reactant over the transition state to its product',c:O,f:profiles,w:17,h:13,yaw:.5,am:.12,tilt:.42},
+  {n:'∆2',d:'A fast calculation, in front, is corrected point by point to two better levels of theory',c:P,f:delta,w:15,h:11,yaw:.42,am:.1,tilt:.42}]};
+const next=(id,n)=>{const s=turn(id,n);s.set=1;change(s)},ITEMS=()=>SV==='code'?SETS.tools:SETS.projects;
 let SV='home',hits=null,shown=[];const SET=()=>SETS[SV]||[];
 let hStop=0,hi=0,hAuto=0,swap=null;
 // where the pictures are, in page coordinates, limited to those near the window
-const slots=b=>$$('.art').map(e=>{let r=e.getBoundingClientRect();const y=scrollY;if(SV==='home'&&innerWidth>=TWO){const T=$('.ft svg')?.getBoundingClientRect().top;if(T)r={left:r.left,width:r.width,top:T,bottom:r.bottom,height:r.bottom-T}}return{S:e.dataset.j?SETS.projects[+e.dataset.j]:0,k:+e.dataset.k,r:{left:r.left,top:r.top+y,width:r.width,height:r.height,bottom:r.bottom+y}}}).filter(s=>s.r.width&&(!b||s.r.bottom>b.j0*b.ch&&s.r.top<b.j1*b.ch));
+const slots=b=>$$('.art').map(e=>{let r=e.getBoundingClientRect();const y=scrollY;if(SV==='home'&&innerWidth>=TWO){const T=$('.ft svg')?.getBoundingClientRect().top;if(T)r={left:r.left,width:r.width,top:T,bottom:r.bottom,height:r.bottom-T}}return{S:e.dataset.j?ITEMS()[+e.dataset.j]:0,k:+e.dataset.k,r:{left:r.left,top:r.top+y,width:r.width,height:r.height,bottom:r.bottom+y}}}).filter(s=>s.r.width&&(!b||s.r.bottom>b.j0*b.ch&&s.r.top<b.j1*b.ch));
 const shape=(S,r)=>SV!=='home'&&S.wide&&(NAR()&&(SV!=='people'||innerWidth>520)||r.width>r.height*2.3)?{...S,...S.wide,wideNow:1}:S;
 function heroStart(v){rmK=null;SV=SETS[v]?v:'';hi=0;swap=null;hStop=0;hAuto=wt;hot=-1;shown=[];parts=[];press=[]}
 function heroCap(){const c=$('#cap');if(!c)return;const S=SET()[hi];c.textContent='Show the next picture';c.setAttribute('aria-label',`${S.n}. ${S.d} Show the next picture`);c.onclick=()=>{const r=$('.art').getBoundingClientRect();hStop=SV!=='home';heroNext(r.left+r.width/2,r.top+scrollY+r.height/2);rmDraw()}}
@@ -211,7 +249,7 @@ const hitAt=e=>{for(let i=shown.length-1;i>=0;i--){const h=shown[i];if(Math.hypo
  free='.sec,.pj>div:not(.fig),a,button,.hp';
 addEventListener('click',e=>{if(e.target.closest('a,button,summary,input,dialog,[contenteditable]')||String(getSelection()))return;const on=!e.target.closest(free),h=on&&hitAt(e),k=$('#tip'),tap=e.pointerType==='touch',pj=e.target.closest('.pj');const S=pj&&on&&artAt(e)?.S;if(S?.tap){S.tap(e);const g=about(e);if(g)tipAt(g,e);clearTimeout(tipT);if(tap)tipT=setTimeout(()=>k.hidden=true,2600);rmDraw();return}if(tap&&h){tipAt(h,e);return}k.hidden=true;if(h?.u){open(h.u,'_blank','noopener');return}if(!RM.matches)press.push({x:e.pageX,y:e.pageY,t:wt});if(tap&&pj&&on){const g=about(e);if(g)tipAt(g,e)}if(SV&&!e.target.closest('.sec,.pj')){hStop=SV!=='home';heroNext(e.pageX,e.pageY);rmDraw()}});
 let tipT=0;const look=e=>{const k=$('#tip'),on=!e.target.closest?.(free),h=on&&hitAt(e),g=h||on&&about(e);hot=h?.id??-1;k.hidden=!g;document.body.style.cursor=h?.u||on&&e.target.closest?.('.art[role=button]')?'pointer':'';if(g)tipAt(g,e)};
-addEventListener('pointermove',e=>{if(e.pointerType!=='touch')look(e)});addEventListener('keydown',e=>{const a=e.target.closest?.('.art[role=button]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();SETS.projects[+a.dataset.j].tap();rmDraw()}});addEventListener('scroll',()=>{$('#tip').hidden=true;hot=-1},{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType!=='touch')look(e)});addEventListener('keydown',e=>{const a=e.target.closest?.('.art[role=button]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ITEMS()[+a.dataset.j].tap();rmDraw()}});addEventListener('scroll',()=>{$('#tip').hidden=true;hot=-1},{passive:true});
 const tipAt=(h,e)=>{const k=$('#tip');if(k.dataset.s!==h.tip){k.dataset.s=h.tip;k.innerHTML=plain(h.tip)}k.hidden=false;
  // names follow the pointer; what explains a whole picture stands at its foot, so the picture stays in view
  const s=SV!=='people'&&SV!=='publications'&&artAt(e),r=s&&s.r,x=r?r.left+(r.width-k.offsetWidth)/2:e.clientX+14,y=r?r.bottom-scrollY+(e.target.closest?.('.pj')?-6:4):e.clientY+18;k.style.transform=`translate(${Math.max(6,Math.min(x,innerWidth-k.offsetWidth-8))}px,${Math.min(y,innerHeight-k.offsetHeight-8)}px)`};
