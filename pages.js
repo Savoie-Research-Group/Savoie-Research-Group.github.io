@@ -5,6 +5,7 @@ const byYear=years.slice().reverse().map(y=>D.pubs.filter(p=>p.y===y)),mostPaper
 const li=p=>`<li><span class="no">${D.pubs.length-D.pubs.indexOf(p)}</span>${link(p.u,esc(p.t))}<small>${esc(p.a)}. ${esc(p.v||p.j)}</small></li>`;
 const footer=`<footer><span>Savoie Research Group, University of Notre Dame</span><button data-game aria-label="An unpaired electron"></button></footer>`;
 $('#menu').innerHTML=`<a class="brand" href="#home">Savoie Research Group</a><nav aria-label="Pages">${nav('tb')}</nav>`;
+$('#menu').insertAdjacentHTML('beforebegin','<div id="scrim"></div><button id="mb" aria-expanded="false" aria-controls="menu"><i aria-hidden="true">'+'<b></b>'.repeat(6)+'</i><span>Menu</span></button>');
 document.body.insertAdjacentHTML('beforeend','<button id="dn"><i></i><span></span></button><p id="tip" hidden></p>');
 $('#app').insertAdjacentHTML('afterend',footer);
 const lab=()=>{$('#dn span').textContent=isDark()?'Day':'Night'};themeFns.push(lab);lab();$('#dn').addEventListener('click',flip);
@@ -88,17 +89,27 @@ function rmDraw(){if(RM.matches)requestAnimationFrame(n=>{tick(n);tick(n+40)})}
 // The sidebar. Its tiles rest off the left edge with only their rounded ends showing. They come in when the pointer comes
 // near those ends, on a tap, or when a key moves the focus there, and leave as soon as the page itself is used. The day
 // and night button in the corner does the same by itself, and also comes in with the tiles.
+// On phones and tablets a Menu button in the corner opens it as well. While it is open there, a shade covers the page, so a
+// tap beside the tiles only closes the menu, and a page still gliding from a flick does not close it.
 {const B=document.body.classList,all=[];
  const part=(e,show)=>{let hov=false,foc=false,opn=false,eat=false,held=false,out=false,z;
-  const sync=()=>show(out=hov||foc||opn),P={e,shut(){clearTimeout(z);if(out){hov=opn=foc=false;sync()}},hov:()=>hov,hold(){held=true}};
+  const sync=()=>show(out=hov||foc||opn,opn),P={e,toggle(){const o=!out;clearTimeout(z);hov=foc=false;opn=o;sync()},shut(){clearTimeout(z);if(out){hov=opn=foc=false;sync()}},hov:()=>hov,hold(){held=true}};
   e.addEventListener('pointermove',v=>{if(v.pointerType==='mouse'&&!held&&(v.movementX||v.movementY)){clearTimeout(z);if(!hov){hov=true;sync()}}});
   e.addEventListener('pointerleave',v=>{held=false;if(v.pointerType==='mouse'){clearTimeout(z);z=setTimeout(()=>{hov=opn=false;sync()},90)}});
   e.addEventListener('pointerdown',()=>{eat=!out&&B.contains('fold')},true);
   e.addEventListener('click',v=>{if(!eat)return;eat=false;v.preventDefault();v.stopPropagation();opn=true;sync()},true);
   e.addEventListener('focusin',v=>{if(v.target.matches(':focus-visible')){foc=true;sync()}});e.addEventListener('focusout',()=>{foc=false;sync()});
   sync();all.push(P);return P};
- const menu=part($('#menu'),o=>{B.toggle('fold',!o);B.toggle('over',o)});part($('#dn'),o=>B.toggle('dnx',o));
- addEventListener('pointerdown',e=>{if(!all.some(p=>p.e.contains(e.target)))all.forEach(p=>p.shut())},true);addEventListener('scroll',()=>all.forEach(p=>p.hov()||p.shut()),{passive:true});
+ const mb=$('#mb'),shade=$('#scrim'),TOUCH=matchMedia('(max-width:860px),(hover:none) and (pointer:coarse)');
+ const menu=part($('#menu'),(o,tap)=>{B.toggle('fold',!o);B.toggle('over',o);B.toggle('tap',tap);mb.setAttribute('aria-expanded',o);mb.lastChild.textContent=o?'Close':'Menu'});
+ mb.addEventListener('click',()=>menu.toggle());shade.addEventListener('click',()=>menu.shut());
+ // a sideways swipe works too: out from the tiles' ends, and back again over the open menu or the shade
+ {let x0=0,y0=0,on=false,done=false;for(const e of[$('#menu'),shade]){e.addEventListener('touchstart',v=>{const t=v.touches[0];x0=t.clientX;y0=t.clientY;on=v.touches.length===1;done=false},{passive:true});
+  e.addEventListener('touchmove',v=>{const t=v.touches[0],dx=t.clientX-x0;if(!on||Math.abs(dx)<24||Math.abs(dx)<1.5*Math.abs(t.clientY-y0))return;on=false;if(dx>0===B.contains('fold')){done=true;menu.toggle()}},{passive:true});
+  // the finger that swiped does not also press what it lifts from
+  e.addEventListener('touchend',v=>{if(done&&v.cancelable)v.preventDefault();done=false})}}
+ part($('#dn'),o=>B.toggle('dnx',o));
+ addEventListener('pointerdown',e=>{if(e.target!==shade&&!mb.contains(e.target)&&!all.some(p=>p.e.contains(e.target)))all.forEach(p=>p.shut())},true);addEventListener('scroll',()=>{if(!TOUCH.matches)all.forEach(p=>p.hov()||p.shut())},{passive:true});
  // choosing a page puts the menu away, and it waits for the pointer to leave before it opens again
  $('#menu').addEventListener('click',e=>{if(e.target.closest('a')&&e.detail){menu.hold();menu.shut()}});
  addEventListener('keydown',e=>{if(e.key==='Escape'){document.activeElement?.blur();all.forEach(p=>p.shut())}})}

@@ -21,3 +21,17 @@ test('the sidebar comes in only near its tiles',async({page})=>{const err=watch(
  for(const y of[20,n.y-40,n.y+n.height+30])for(const x of[4,24,80])expect(await at(x,y),x+','+y).toBe('');expect(await at(80,mid)).toBe('');
  for(const y of[n.y+5,mid,n.y+n.height-5])expect(await at(12,y)).toBe('over');expect(await at(8,d.y+d.height/2)).toBe('dnx');
  await at(12,mid);await page.mouse.move(90,mid+60);await page.waitForTimeout(250);expect(await page.evaluate(()=>document.body.classList.contains('over'))).toBe(true);await page.mouse.move(20,H-150);await page.mouse.move(20,n.y+n.height+40);await page.waitForTimeout(250);expect(await page.evaluate(()=>document.body.classList.contains('over'))).toBe(false);expect(err).toEqual([])});
+
+// fingers: the menu opens from its button, from anywhere in the margin beside the tiles, or with a swipe, and a tap beside it only closes it
+for(const[w,h]of[[390,664],[375,553],[844,335],[1024,700]])test(`sidebar by touch at ${w}`,async({browser})=>{const c=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true}),page=await c.newPage(),err=watch(page);await page.goto((process.env.SITE||'http://127.0.0.1:8140')+'/index.html#blog');await page.waitForTimeout(500);
+ const open=async()=>{await page.waitForTimeout(350);return page.evaluate(()=>document.body.classList.contains('over'))},hash=()=>page.evaluate(()=>location.hash),box=s=>page.locator(s).boundingBox();
+ for(const s of['#mb','#dn','#menu nav a:nth-of-type(1)','#menu nav a:nth-of-type(6)']){const b=await box(s);expect(b.height,s).toBeGreaterThanOrEqual(h<390?40:44);expect(b.y,s).toBeGreaterThanOrEqual(0);expect(b.y+b.height,s).toBeLessThanOrEqual(h)}
+ expect(await open()).toBe(false);await page.tap('#mb');expect(await open()).toBe(true);await expect(page.locator('#mb')).toHaveAttribute('aria-expanded','true');
+ await page.evaluate(()=>scrollBy(0,40));expect(await open(),'a page that is still moving').toBe(true);
+ // a link under the finger, beside the open menu, is not followed
+ await page.evaluate(()=>document.querySelector('main a[href="#edit"]').scrollIntoView({block:'center'}));const at=await page.evaluate(()=>{for(const r of document.querySelector('main a[href="#edit"]').getClientRects())if(r.right>222)return[Math.max(212,r.left+4),r.top+r.height/2]});expect(at).toBeTruthy();await page.touchscreen.tap(...at);expect(await open()).toBe(false);expect(await hash()).toBe('#blog');
+ const n=await box('#menu nav');await page.touchscreen.tap(38,n.y+n.height*.4);expect(await open(),'tap in the margin').toBe(true);expect(await hash()).toBe('#blog');
+ await page.tap('#menu nav a:nth-of-type(3)');await expect(page).toHaveURL(/#people$/);expect(await open()).toBe(false);
+ const t=await c.newCDPSession(page),swipe=async(x0,x1,y)=>{const T=(type,x)=>t.send('Input.dispatchTouchEvent',{type,touchPoints:x===null?[]:[{x,y}]});await T('touchStart',x0);for(let k=1;k<=6;k++)await T('touchMove',x0+(x1-x0)*k/6);await T('touchEnd',null)};
+ await swipe(24,130,n.y+n.height/2);expect(await open(),'swipe out').toBe(true);await swipe(150,30,n.y+n.height/2);expect(await open(),'swipe back').toBe(false);expect(await hash()).toBe('#people');
+ await page.tap('#mb');const d=await page.evaluate(()=>isDark());await page.waitForTimeout(350);await page.tap('#dn');expect(await page.evaluate(()=>isDark())).toBe(!d);expect(err).toEqual([]);await c.close()});
