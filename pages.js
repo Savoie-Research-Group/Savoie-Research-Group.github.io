@@ -3,7 +3,7 @@
 const byYear=years.slice().reverse().map(y=>D.pubs.filter(p=>p.y===y)),mostPapers=Math.max(...byYear.map(a=>a.length));
 // numbered from the first paper up, so a paper keeps its number as new ones arrive
 const li=p=>`<li><span class="no">${D.pubs.length-D.pubs.indexOf(p)}</span>${link(p.u,esc(p.t))}<small>${esc(p.a)}. ${esc(p.v||p.j)}</small></li>`;
-const footer=`<footer><span>Savoie Research Group, University of Notre Dame</span><button data-game aria-label="An unpaired electron">e⁻</button></footer>`;
+const footer=`<footer><span>Savoie Research Group, University of Notre Dame</span><button data-game aria-label="An unpaired electron"></button></footer>`;
 $('#menu').innerHTML=`<a class="brand" href="#home">Savoie Research Group</a><nav aria-label="Pages">${nav('tb')}</nav>`;
 document.body.insertAdjacentHTML('beforeend','<button id="dn"><i></i><span></span></button><p id="tip" hidden></p>');
 $('#app').insertAdjacentHTML('afterend',footer);
@@ -82,7 +82,7 @@ let FT=new Map;
 function titles(){for(const k of FT.keys())if(!k.isConnected){flaps.delete(FT.get(k));FT.delete(k)}$$('.ft').forEach(h=>{if(h.dataset.t)SITE.title(h,h.dataset.t)})}
 const flapTitle=o=>(h,t)=>{let f=FT.get(h);const s=innerWidth<861?.62:1;if(!f){f=new Flap(h,{...o,h:(o.h||52)*s*(document.body.dataset.view==='post'?.72:h.closest('.hp')?1.35:1)});FT.set(h,f)}f.say(t,h.parentElement.clientWidth-(h.closest('.hp')?0:2))};
 let last=performance.now(),wt=0;
-function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(!document.hidden&&!$('#game')?.open){wt+=dt;ptr.v*=Math.exp(-dt*2.5);SITE.paint(dt,RM.matches?9:wt);flaps.forEach(f=>f.el.isConnected?f.draw(dt):flaps.delete(f))}if(!RM.matches)requestAnimationFrame(tick)}
+function tick(n){if(!RM.matches)requestAnimationFrame(tick);const dt=Math.min(.05,(n-last)/1000);last=n;if(!document.hidden&&!$('#game')?.open){wt+=dt;ptr.v*=Math.exp(-dt*2.5);SITE.paint(dt,RM.matches?9:wt);flaps.forEach(f=>f.el.isConnected?f.draw(dt):flaps.delete(f))}}
 function rmDraw(){if(RM.matches)requestAnimationFrame(n=>{tick(n);tick(n+40)})}
 
 // The sidebar. Its tiles rest off the left edge with only their rounded ends showing. They come in when the pointer comes

@@ -41,3 +41,8 @@ footer span::before{inset:-4px -6px;--f:12px}
 .read{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:light-dark(#e0e4e7,#1a1b1e)}.read iframe{width:100%;height:100%;border:0;background:#fff}
 .rb{margin:0;display:flex;gap:10px 26px;align-items:baseline;padding:10px var(--m);font-size:15.5px;max-width:none}.rb a{flex:none;font-weight:650}.rb span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rb b{margin-right:10px}
 [data-view=post] :is(#menu,#dn){display:none}@media(max-width:860px){.rb a[target]{display:none}}
+/* the electron at the foot of every page: the wall draws its discs, and this is the light around them */
+footer button,footer button:hover{background:none;position:relative;width:48px;height:48px;padding:0;cursor:pointer}
+footer button::before{content:"";position:absolute;inset:-22px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--forange),transparent 45%),color-mix(in srgb,var(--forange),transparent 82%) 45%,transparent);animation:glow 2.618s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.35;transform:scale(.78)}to{opacity:.95;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){footer button::before{animation:none;opacity:.7}}

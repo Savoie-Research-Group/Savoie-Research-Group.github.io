@@ -285,9 +285,20 @@ function heroWall(b,t){if(!RM.matches&&(!hStop||SV==="home")&&wt-hAuto>14&&!docu
 
 // Particles leave the pictures as single discs of their color, drift and shrink. Each is shared between the four discs under it.
 let parts=[],pt0=0,t0p=0;
-function particles(b,dt,home){const E=b.eo;b.eo=b.ex;b.ex=E;E.fill(0);if(RM.matches)return;
+// one round spot of a color, shared between the discs under it
+const spot=(b,x,y,w,k)=>{const E=b.ex,fx=x/b.cw-.5,fy=y/b.ch-.5,i=Math.floor(fx),j=Math.floor(fy);for(let z=0;z<4;z++){const I=i+(z&1),J=j+(z>>1);if(I<0||J<b.j0||I>=b.c||J>=b.j1)continue;const q=J*b.c+I,e=w*Math.max(0,1-Math.hypot(fx-I,fy-J))**.6;if(e>.12&&e>E[q]&&b.fix[q]!==b.fn){E[q]=Math.min(1,e);b.ec[q]=k}}};
+// Embers: a few faint particles of every color, all over every page, that rise slowly and go out. Their number follows the area.
+let emb=[],en=0;
+function embers(b,dt){const y0=b.j0*b.ch,y1=b.j1*b.ch,N=Math.round(b.W*(y1-y0)/EMBER);emb=emb.filter(p=>(p.a+=dt)<p.l&&p.y>y0&&p.y<y1);const first=!en;
+ while(emb.length<N){const l=4+5*Math.random();emb.push({x:Math.random()*b.W,y:y0+Math.random()*(y1-y0),u:5*(Math.random()-.5),v:-3-7*Math.random(),a:l*Math.random()*(first?1:.25),l,k:1+en++%4,s:Math.random()*9,z:.6+.42*Math.random()})}
+ for(const p of emb){p.x+=(p.u+6*Math.sin(p.a*.9+p.s))*dt;p.y+=(p.v+3*Math.cos(p.a*1.1+p.s*2))*dt;spot(b,p.x,p.y,p.z*Math.sin(Math.PI*p.a/p.l)**.7*(.88+.12*Math.sin(p.a*5+p.s)),p.k)}}
+const EMBER=21000;
+// The way into the game: one orange electron in the corner at the foot of the page, glowing in the discs of the wall
+function electron(b,t){const e=$('footer button'),r=e?.getBoundingClientRect();if(!r?.width)return;const cx=(r.left+r.width/2)/b.cw-.5,cy=(r.top+scrollY+r.height/2)/b.ch-.5,I=Math.round(cx),J=Math.round(cy),g=RM.matches?.6:.5+.5*Math.sin(t*2.4),R=2.5+1.5*g+(e.matches(':hover,:focus-visible')?.9:0),n=6;
+ for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const x=I+i,y=J+j,d=Math.hypot(i,j);if(x<0||y<b.j0||x>=b.c||y>=b.j1||d>R+1)continue;const q=y*b.c+x,s=d<1.5?1:clamp((R+1-d)/(R-.4),0,1)*(.62+.3*g);if(s>.1){b.b[q]=0;b.ex[q]=Math.max(b.ex[q],s);b.ec[q]=3}}}
+function particles(b,dt,home){const E=b.eo;b.eo=b.ex;b.ex=E;E.fill(0);electron(b,wt);if(RM.matches||document.body.dataset.view==='post')return;embers(b,dt);
  if(home){pt0+=dt*(innerWidth<861?18:38);if(pt0>1){const sl=slots(b);let tr=0;while(pt0>1&&tr++<60){const s=sl[Math.floor(Math.random()*sl.length)];if(!s){pt0=0;break}const X=s.r.left+Math.random()*s.r.width,Y1=s.r.top+Math.random()*s.r.height,i=X/b.cw|0,j=Y1/b.ch|0,k=b.b[j*b.c+i];if(i<1||j<b.j0||i>=b.c-1||j>=b.j1||!k||k>4||b.fix[j*b.c+i]===b.fn)continue;const cx=s.r.left+s.r.width/2,cy=s.r.top+s.r.height/2,l=Math.hypot(X-cx,Y1-cy)||1,v=14+22*Math.random();parts.push({x:X,y:Y1,u:(X-cx)/l*v,v:(Y1-cy)/l*v-7,a:0,l:1.8+2.2*Math.random(),k,s:hs(t0p++,1)*9});pt0--}}}
- const mr=$('main').getBoundingClientRect();parts=parts.filter(p=>home&&(p.a+=dt)<p.l&&p.x>mr.left-6&&p.x<mr.right+6);for(const p of parts){p.x+=(p.u+12*Math.sin(p.a*1.7+p.s))*dt;p.y+=(p.v+12*Math.cos(p.a*1.4+p.s*2))*dt;const w=1.1*Math.min(1,p.a*3)*(1-p.a/p.l)**.7,fx=p.x/b.cw-.5,fy=p.y/b.ch-.5,i=Math.floor(fx),j=Math.floor(fy);for(let z=0;z<4;z++){const I=i+(z&1),J=j+(z>>1);if(I<0||J<b.j0||I>=b.c||J>=b.j1)continue;const q=J*b.c+I,e=w*Math.max(0,1-Math.hypot(fx-I,fy-J))**.6;if(e>.12&&e>E[q]&&b.fix[q]!==b.fn){E[q]=Math.min(1,e);b.ec[q]=p.k}}}}
+ const mr=$('main').getBoundingClientRect();parts=parts.filter(p=>home&&(p.a+=dt)<p.l&&p.x>mr.left-6&&p.x<mr.right+6);for(const p of parts){p.x+=(p.u+12*Math.sin(p.a*1.7+p.s))*dt;p.y+=(p.v+12*Math.cos(p.a*1.4+p.s*2))*dt;const w=1.1*Math.min(1,p.a*3)*(1-p.a/p.l)**.7;spot(b,p.x,p.y,w,p.k)}}
 
 // A press. Discs at the pointer turn over, and each may turn its neighbors, less often the further it gets. No ring: only the turning travels.
 let press=[];

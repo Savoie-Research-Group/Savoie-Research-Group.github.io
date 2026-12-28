@@ -10,15 +10,17 @@ class Wall{
   this.r=r;this.n=n;this.j1=Math.min(this.j1,r)}
  // the resting pattern, also used behind the canvases
  tile(){const{cw,d}=this,t=document.createElement('canvas');t.width=t.height=Math.round(cw*d);const x=t.getContext('2d');x.setTransform(d,0,0,d,0,0);x.fillStyle=col('--board');x.fillRect(0,0,cw,cw);this.cell(x,0,0,cw,cw,0,1,1,0,0,-1,cc());this.pat=t;this.host.style.background=`url(${t.toDataURL()}) 0 0/${cw}px ${cw}px`}
- // which rows matter now; rows that have just come near the window are set at once, without turning
+ // which rows matter now; rows that have just come near the window are set at once, without turning, and always drawn again:
+ // what was on them when they left, a particle for one, may still be on the canvas
  range(){const M=Math.ceil(260/this.ch),j0=clamp(Math.floor(scrollY/this.ch)-M,0,this.r),j1=clamp(Math.ceil((scrollY+innerHeight)/this.ch)+M,j0,this.r),o0=this.j0,o1=this.j1,moved=j0!==o0||j1!==o1;this.j0=j0;this.j1=j1;this.isNew=moved?j=>j<o0||j>=o1:null;
   const s0=Math.floor(j0/this.rows),s1=Math.floor((j1-1)/this.rows);for(const[k,s]of this.strips)if(k<s0-1||k>s1+1){s.cv.remove();this.strips.delete(k)}
-  for(let k=s0;k<=s1;k++)if(!this.strips.has(k)){const cv=document.createElement('canvas'),{d,cw,ch,rows}=this;cv.width=this.c*cw*d;cv.height=rows*ch*d;cv.style.cssText=`position:absolute;left:0;top:${k*rows*ch}px;width:${this.c*cw}px;height:${rows*ch}px;max-width:none`;const x=cv.getContext('2d');x.fillStyle=x.createPattern(this.pat,'repeat');x.fillRect(0,0,cv.width,cv.height);x.setTransform(d,0,0,d,0,0);this.host.append(cv);this.strips.set(k,{cv,x,fresh:true})}
+  for(let k=s0;k<=s1;k++)if(!this.strips.has(k)){const cv=document.createElement('canvas'),{d,cw,ch,rows}=this;cv.width=Math.round(this.c*cw*d);cv.height=Math.round(rows*ch*d);cv.style.cssText=`position:absolute;left:0;top:${k*rows*ch}px;width:${this.c*cw}px;height:${rows*ch}px;max-width:none`;const x=cv.getContext('2d');x.fillStyle=x.createPattern(this.pat,'repeat');x.fillRect(0,0,cv.width,cv.height);x.setTransform(d,0,0,d,0,0);this.host.append(cv);this.strips.set(k,{cv,x,fresh:true})}
   return moved}
  set(i,j,k,w=1){if(i<0||j<0||i>=this.c||j>=this.r)return;const q=j*this.c+i;this.b[q]=k;this.v[q]=w}
  draw(dt){const{cw,ch,c,a,b,w,v,p,m,ex,eo,R,rows}=this,C=cc(),I=new Map,bg=col('--board'),mx=ptr.x,my=ptr.y+scrollY,near=mx>-R&&!RM.matches,dec=Math.exp(-dt*this.decay),still=RM.matches;
   for(let j=this.j0;j<this.j1;j++){const s=this.strips.get(Math.floor(j/rows)),x=s.x,Y=(j%rows)*ch,nw=this.isNew?.(j),dy=(j+.5)*ch-my,row=near&&dy<R&&dy>-R;for(let i=0,q=j*c;i<c;i++,q++){let go=s.fresh&&(a[q]||b[q]);
-   if(nw||still){if(a[q]!==b[q]||p[q]!==1||w[q]!==v[q]||m[q]){a[q]=b[q];p[q]=1;w[q]=v[q];m[q]=0;go=true}}
+   if(nw){a[q]=b[q];p[q]=1;w[q]=v[q];m[q]=0;go=true}
+   else if(still){if(a[q]!==b[q]||p[q]!==1||w[q]!==v[q]||m[q]){a[q]=b[q];p[q]=1;w[q]=v[q];m[q]=0;go=true}}
    else{if(p[q]>=1&&a[q]!==b[q]){p[q]=-hs(q,5)*.4;go=true}
     if(p[q]<1){const o=p[q];p[q]=Math.min(1,o+dt*this.speed);if(o<.5&&p[q]>=.5)a[q]=b[q];go=go||p[q]>0}
     const dw=v[q]-w[q];if(dw>.012||dw<-.012){w[q]+=dw*Math.min(1,dt*8);go=true}}
