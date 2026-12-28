@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post title</title>
+<link rel="stylesheet" href="post.css">
+<script src="post.js"></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Post title</a>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#methods">Methods</a>
+      <a href="#results">Results</a>
+    </div>
+    <button class="theme-btn" type="button">Day</button>
+  </div>
+</nav>
+
+<!-- With no opening picture, delete the figure and write class="wrap hero solo". -->
+<header class="wrap hero" id="top">
+  <div>
+    <div class="eyebrow">Topic · method</div>
+    <h1 style="margin-top:12px">Post title</h1>
+    <p class="sub">One line that says what was done</p>
+    <p class="abstract">A short abstract: the problem, what you built or measured, the main result with its number, and what it is good for.</p>
+    <p class="authors">First Author, Second Author · University of Notre Dame</p>
+    <div class="cta">
+      <a class="btn solid" href="#results">See the results</a>
+      <a class="btn" href="#methods">Read the methods</a>
+    </div>
+  </div>
+  <figure class="hero-art"><svg viewBox="0 0 400 300" role="img" aria-label="Your opening picture goes here"><rect x="1" y="1" width="398" height="298" rx="12" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="6 6"/><text x="200" y="155" text-anchor="middle" fill="currentColor" fill-opacity=".6" font-size="15">Your opening picture</text></svg></figure>
+</header>
+
+<main>
+<section id="overview">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Overview</div><h2>Why the problem matters</h2></div>
+    <div class="ov-grid">
+      <div class="prose">
+        <p>Text goes in a <code>prose</code> block, which keeps lines at a comfortable length.</p>
+        <h3>A smaller heading</h3>
+        <ul><li>Lists, <a href="https://github.com/Savoie-Research-Group">links</a> and <strong>bold text</strong> all work here.</li><li>So do <code>code</code>, quotes and equations.</li></ul>
+        <pre><code>python run.py --input reactions.csv</code></pre>
+      </div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Key number</div><div class="v">00 <small>units</small></div><div class="d">What it counts</div></div>
+        <div class="tile"><div class="k">Key number</div><div class="v">00 <small>units</small></div><div class="d">What it counts</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="methods">
+  <div class="wrap">
+    <details class="methods">
+      <summary><span><span class="t">Methods</span><br><span class="s">What the closed box covers, in a few words</span></span><span class="chev" aria-hidden="true">▾</span></summary>
+      <div class="methods-body">
+        <div class="m-block"><h3>Data</h3><p>Where it came from and how it was split.</p></div>
+        <div class="m-block"><h3>Model</h3><p>What was trained or run, and with which settings.</p></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Results</div><h2>Say the finding in the heading</h2><p>One or two sentences that lead into the figure.</p></div>
+    <div class="stack">
+      <!-- <figure class="figure"><img src="figure-1.png" alt="What the figure shows"><figcaption class="fig-cap">Caption.</figcaption></figure> -->
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Method</th><th class="r">Score</th></tr></thead>
+        <tbody><tr><td>Baseline</td><td class="r">0.00</td></tr><tr><td>This work</td><td class="r">0.00</td></tr></tbody>
+      </table></div></div>
+      <p class="refs">1. Author, “Title,” <i>Journal</i>, year.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Data, code and acknowledgements.</div></footer>
+</body>
+</html>

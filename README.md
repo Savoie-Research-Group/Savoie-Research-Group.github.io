@@ -16,7 +16,7 @@ The group's site at <https://savoie-research-group.github.io>. Plain HTML, CSS a
 - `assets/`: pictures from the previous site. This site does not use them.
 
 ## Adding a blog post
-1. Put the post in `posts/<name>/` with an `index.html`. Any design works. Everything it needs should be in that folder.
+1. Put the post in `posts/<name>/` with an `index.html`. Everything it needs should be in that folder. To start from the group's template, copy `posts/template/`, which has Drew's Digital Chromatography design and follows the site's day and night setting. A page with its own design works too: the blog shows every post exactly as its author made it.
 2. Add it to the top of `D.posts` in `content.js`.
 3. Give it a picture in the same place in `SETS.posts` in `hero.js`. The pictures there follow the order of the posts.
 

@@ -19,6 +19,8 @@ const isDark=()=>mode==='dark';
 const stamp=()=>{if(root.dataset.theme!==mode)root.dataset.theme=mode;if(root.style.colorScheme!==mode)root.style.colorScheme=mode};
 function setTheme(t){mode=t==='dark'?'dark':'light';stamp();cols={};themeFns.forEach(f=>f(mode))}
 const flip=()=>{setTheme(isDark()?'light':'dark');store.set('srg-theme',mode)};
+// a blog post made from the template has its own day and night button; the site follows it
+addEventListener('storage',e=>{if(e.key==='srg-theme'&&e.newValue&&e.newValue!==mode)setTheme(e.newValue)});
 stamp();
 let tries=0;setInterval(()=>tries=0,2000);
 new MutationObserver(()=>{if((root.dataset.theme!==mode||root.style.colorScheme!==mode)&&tries++<20)stamp()}).observe(root,{attributes:true,attributeFilter:['data-theme','style']});
