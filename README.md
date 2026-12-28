@@ -1,79 +1,34 @@
-# Savoie Research Group Website
+# Savoie Research Group website
 
-Static website for the Savoie Research Group. Built with plain HTML/CSS and light client-side JS for dynamic publications. Uses Notre Dame branding colors and (optionally) legacy styles from the previous site for layout.
+The group's site at <https://savoie-research-group.github.io>. Plain HTML, CSS and JavaScript with nothing to build. A push to `main` deploys it through `.github/workflows/static.yml`.
 
-## Contents
-- `index.html` – Home page (ND branding + optional legacy layout)
-- `research.html` – Research overview
-- `people.html` – Current team (photos and bios)
-- `publications.html` – Auto-loads latest publications (Crossref)
-- `contact.html` – Contact info
-- `data+code.html` – Links to datasets and code (placeholder if empty)
-- `styles.css` – Site styles (ND palette, components)
-- `downloaded/` – Assets/CSS pulled from the old site
-  - `downloaded/main.css` – Legacy stylesheet (linked before `styles.css`)
-- `images/` – Site images (e.g., `images/people/*`)
+## Where things are
+- `content.js`: people, alumni, publications, code and research text. Most updates only need this file.
+- `img/`: portraits, named as in `content.js` (for example `img/bryan-piguave.jpg`).
+- `pages.js`: the layout of each page, and the text on the home page.
+- `hero.js`, `model.js`, `scenes.js`: the research pictures.
+- `wall.js`, `flip.js`: the wall of discs that draws them.
+- `core.js`: page switching, day and night, and the mock-up of the blog editor.
+- `game.js`: the hidden game.
+- `*.css`: styles. `layout.css` loads last and has the page layout.
+- `people.html`, `publications.html`, `research.html`, `data+code.html`, `contact.html`: send old links to the matching page of this site.
+- `assets/`: pictures from the previous site. This site does not use them.
 
-## Local development
-Just open any `.html` file in a browser. For a simple local server (recommended for CORS-friendly behavior):
+The blog's sign-in and editor are mock-ups: nothing typed there is saved.
 
+## Look at it locally
 ```bash
-# Python 3
-python -m http.server 8000
-# then open http://localhost:8000/
+python3 -m http.server 8123
+# then open http://127.0.0.1:8123/
 ```
 
-## Notre Dame colors
-Primary colors are set in `styles.css`:
-- ND Blue `#0c2340`
-- ND Metallic Gold `#ae9142`
-- Light backgrounds use ND sky blues.
-
-## Legacy styling
-The old site’s stylesheet is included for layout/visual parity:
-```html
-<link rel="stylesheet" href="downloaded/main.css">
-<link rel="stylesheet" href="styles.css">
+## Checks
+With the server above running:
+```bash
+npm install --no-save playwright && npx playwright install
+npx playwright test -c tests
 ```
-`styles.css` loads after and overrides where needed. Remove the legacy link if you want a pure ND-branded look.
+Set `BROWSERS=chrome,edge` to run only some browsers, or `SITE=https://savoie-research-group.github.io` to check the live site.
 
-## People page – photos and bios
-- Place photos in `images/people/`.
-- Filenames should match slugs referenced in `people.html` (e.g., `bryan-piguave.jpg`, `zhao-li.png`).
-- Missing images automatically fall back to `images/people/_placeholder.jpg` if present.
-- Bios are sourced from the current People page; Alumni intentionally have no photos.
-
-## Publications – Crossref loader
-`publications.html` fetches the latest 5 items from Crossref on page load. It prefers University of Notre Dame affiliation and falls back to author-only results. Client-side filters ensure results correspond to Brett M. Savoie.
-
-To adjust filtering or query:
-- Update the URLs and filters near the bottom `<script>` in `publications.html`.
-
-Optional (Google Scholar): requires a small serverless proxy (e.g., Cloudflare Worker + SerpAPI). Not enabled by default.
-
-## Banners and images
-- Research page supports a banner image in `images/AA_CG.png`.
-- Styles for banners are in `styles.css` (can enable/disable overlay as needed).
-
-## Consistent head sections
-All pages include:
-```html
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="downloaded/main.css">
-<link rel="stylesheet" href="styles.css">
-```
-
-## Deployment
-This is a static site. Host via GitHub Pages or any static host.
-
-GitHub Pages quick start:
-1. Push to `main`.
-2. In repo settings → Pages → Deploy from branch → `main` → `/root`.
-3. Wait for build; visit the published URL.
-
-## Maintenance checklist
-- Update team in `people.html` (and add/remove photos in `images/people/`).
-- Check publication rendering on `publications.html` loads 5 recent items.
-- Keep ND branding consistent in `styles.css`.
-- Remove/reduce legacy `downloaded/main.css` if you move fully to the new design.
+## The previous site
+It is in this repository's history, up to commit `f1c164e`.

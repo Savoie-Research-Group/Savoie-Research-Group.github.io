@@ -1,0 +1,38 @@
+
+#art{position:absolute;right:calc(var(--pad)*.5);top:3%;width:46%;height:88%}
+.sec.land{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,4.5vw,72px);width:calc(100% - 16px - var(--pad))}
+.land .big{font-size:clamp(22px,2vw,28px);line-height:1.3;font-weight:550;margin:0 0 18px;text-wrap:pretty}.land h2{font-size:22px;margin:0 0 6px}
+.news{list-style:none;margin:0;padding:0}.news li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;padding:13px 0;border-top:1px solid color-mix(in srgb,var(--ink),transparent 82%)}.news li:first-child{border-top:0}
+.news span{font-size:15px;color:color-mix(in srgb,var(--ink),transparent 30%);padding-top:1px}.news b{font-weight:600;line-height:1.35;display:block}.news b a{text-decoration:underline 1px color-mix(in srgb,currentColor,transparent 65%);text-underline-offset:.18em}.news b a:hover{text-decoration-color:currentColor}.news p{font-size:15px;margin:2px 0 0;color:color-mix(in srgb,var(--ink),transparent 30%)}
+.res>p{max-width:68ch}.res h2{margin:30px 0 8px;font-size:22px}
+.join{margin-top:22px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--ink),transparent 82%)}.more{display:flex;gap:8px 20px;flex-wrap:wrap;margin:14px 0 0;padding-left:88px}.more a,.land p a{display:inline-block;padding:6px 0}
+.lone{margin-top:clamp(20px,6vh,60px)}.lone h1{font-size:clamp(30px,3.2vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}.by{margin:0 0 22px}
+.rest{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px)}.rest h3{font-size:19px;margin:0 0 6px}.sec h2+.rest{margin-top:16px}
+footer{padding-left:16px}.edbar .go{background:light-dark(color-mix(in srgb,var(--fill),#000 14%),var(--fill))}
+@media(max-width:860px){.rest{grid-template-columns:minmax(0,1fr)}.more{padding-left:0}footer{padding-left:10px}}
+.land .join a{display:inline;padding:0}
+@media(max-width:860px){#art{position:relative;right:0;top:0;width:100%;height:300px}.sec.land{grid-template-columns:minmax(0,1fr);width:calc(100% - 20px)}.news li{grid-template-columns:64px minmax(0,1fr)}}.em a{text-decoration-color:color-mix(in srgb,currentColor,transparent 60%);text-underline-offset:.18em;overflow-wrap:anywhere}
+
+
+
+
+/* Round seven: headers no taller than the group's name, discs that belong to the page, a sidebar that folds */
+#wall{position:absolute;left:0;right:0;top:0;bottom:auto;height:100%;overflow:hidden;z-index:-1}body{position:relative}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,48px);padding:22px var(--pad) 0 16px;margin-bottom:24px;position:relative}
+.hero .hp{position:static;margin:0;padding:0;pointer-events:none;width:max-content;max-width:none}.hero .on{margin-top:8px;font-size:15.5px}
+.hero .art{height:228px}.hero.sub{min-height:212px}.hero.sub .art{height:206px}
+.hero.sub.wide{height:228px;margin-bottom:38px}.hero.sub.wide .art{position:absolute;left:16px;right:var(--pad);top:10px;height:244px}
+#cap{position:absolute;right:var(--pad);bottom:0;background:var(--ink);color:var(--bg);padding:0 14px;min-height:44px}#cap:not(:focus-visible){width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#tip{position:fixed;left:0;top:0;z-index:20;max-width:290px}
+.hero+.sec{padding-top:clamp(24px,3vw,44px)}
+.fig{margin:0}.fig .art{height:clamp(300px,44vh,400px)}
+.pj{align-items:center}.pj .fig{order:0}.pj:nth-of-type(odd) .fig{order:2}.pj .fig .art{height:clamp(290px,42vh,390px)}
+
+
+
+@media(max-width:860px){
+.hero,.hero.sub{display:block;padding:12px 10px 0;height:auto;min-height:0;margin-bottom:18px}.hero .hp{width:auto}.hero .on{white-space:normal}.hero .art,.hero.sub .art{height:232px;margin-top:10px}.hero.sub.wide{height:auto;margin-bottom:18px}.hero.sub.wide .art{position:static;height:290px}
+.fig .art,.pj .fig .art{height:min(76vw,360px)}.pj .fig,.pj:nth-of-type(odd) .fig{order:0}}
+
+main .pj .fig{background:none;padding:0;box-shadow:none}
+@media(max-width:860px){.hero .on{font-size:14px;white-space:nowrap;padding-left:10px;padding-right:10px}}

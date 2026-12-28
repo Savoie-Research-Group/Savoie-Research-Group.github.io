@@ -1,0 +1,23 @@
+/* Color tokens and resets. Page layout lives in the other style sheets. */
+:root{color-scheme:light dark;
+--blue:light-dark(#1c3faa,#9db4ff);--green:light-dark(#1d5a3b,#86cfa5);--orange:light-dark(#a73e09,#ff9d63);--purple:light-dark(#5a2a88,#cbaaf2);--gray:light-dark(#3b3e44,#c0c4cb);
+--fblue:light-dark(#2148c0,#4a6cf0);--fgreen:light-dark(#22663f,#2f8f5b);--forange:light-dark(#dd5f1a,#ec7a33);--fpurple:light-dark(#64309a,#9160d0);--fgray:light-dark(#43474e,#7a808a);
+--acc:var(--blue);--fill:var(--fblue)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip}
+img,svg,canvas{max-width:100%;display:block}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+h1,h2,h3,p,ul,ol,figure{margin:0}ul,ol{padding:0;list-style:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:99;background:Canvas;color:CanvasText;padding:10px}
+#game{position:fixed;inset:0;margin:auto;width:min(440px,94vw);height:min(720px,92dvh);max-width:none;max-height:none;padding:0;border:0;color:inherit}
+#game::backdrop{background:rgb(0 0 0/.6)}
+#game canvas{width:100%;height:100%;touch-action:none}
+#game button{position:absolute;top:0;right:0;padding:12px 16px;min-height:44px}
+.edbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.edbar button{min-width:44px;min-height:44px;padding:0 12px}
+[contenteditable]{outline-offset:8px}

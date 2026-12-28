@@ -1,0 +1,25 @@
+/* The sidebar: rounded tiles that come in from the left edge, and fold back until only their ends show */
+:root{--gone:13px}
+#menu{position:fixed;z-index:7;left:0;top:0;bottom:0;width:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+#menu nav{display:grid;gap:9px;justify-items:start}#menu a{pointer-events:auto}
+.brand{align-self:start;width:128px;margin:0 0 14px;padding:6px 10px 8px 18px;font-weight:750;font-stretch:92%;font-size:17px;line-height:1.12;text-decoration:none;transition:opacity .2s}body[data-view=home] .brand{visibility:hidden}
+.tb,#dn{display:flex;align-items:center;min-height:44px;width:132px;padding:0 16px 0 18px;border-radius:0 22px 22px 0;font-weight:600;font-stretch:84%;font-size:16.5px;white-space:nowrap;text-decoration:none;background-color:var(--b);color:var(--f);transition:transform .24s cubic-bezier(.3,.8,.35,1),width .25s,background-color .2s,color .2s}
+.tb:hover{width:140px}
+/* a color for each page, all different */
+.tb[data-p=home]{--c:light-dark(#2f3237,#d5d9dc)}.tb[data-p=research]{--c:light-dark(#2148c0,#3458d6)}.tb[data-p=people]{--c:light-dark(#22663f,#27774a)}.tb[data-p=publications]{--c:light-dark(#bb480c,#b9490f)}.tb[data-p=blog]{--c:light-dark(#64309a,#7a48bb)}.tb[data-p=code]{--c:light-dark(#646a73,#5a616b)}
+/* the page you are on reaches furthest and has a line around it */
+.tb{--b:var(--c);--f:#f3f4f5}.tb[data-p=home]{--f:light-dark(#f3f4f5,#17181a)}
+.tb[aria-current]{width:158px;box-shadow:0 0 0 2px var(--board),0 0 0 4px var(--ink)}
+/* day and night: the other mode's colors, so the button shows what it leads to */
+#dn{position:fixed;z-index:7;left:0;bottom:18px;width:104px;gap:10px;--b:light-dark(#17181b,#eceeef);--f:light-dark(#eceeef,#17181b)}#dn:hover{width:112px}
+#dn i{flex:none;width:16px;height:16px;border-radius:50%;background:light-dark(transparent,#dd5f1a);box-shadow:light-dark(#eceeef,transparent) inset -5px -3px 0 0}
+#dn{justify-content:space-between}#dn i{order:2}
+/* folded */
+body:not(.fold) .tb:nth-child(2){transition-delay:.015s}body:not(.fold) .tb:nth-child(3){transition-delay:.03s}body:not(.fold) .tb:nth-child(4){transition-delay:.045s}body:not(.fold) .tb:nth-child(5){transition-delay:.06s}body:not(.fold) .tb:nth-child(6){transition-delay:.075s}
+.fold #menu{width:30px;pointer-events:auto}.over #menu{width:176px;pointer-events:auto}
+.brand{background:var(--bg);border-radius:0 14px 14px 0}.over .brand,.over .tb:not([aria-current]),.over #dn{box-shadow:0 3px 16px rgb(0 0 0/.26)}.over .tb[aria-current]{box-shadow:0 0 0 2px var(--board),0 0 0 4px var(--ink),0 5px 18px rgb(0 0 0/.3)}
+.fold .brand{opacity:0;pointer-events:none}.fold .tb{transform:translateX(calc(-100% + var(--gone)))}.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 10px))}
+/* the day and night button keeps its sun or moon in sight where the margin has room for it */
+.fold #dn{transform:translateX(calc(-100% + 35px))}
+@media(max-width:860px){:root{--gone:10px}.fold #dn{transform:translateX(calc(-100% + 13px))}.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 6px))}}
+@media(prefers-reduced-motion:reduce){.tb,#dn,.brand{transition:none}}
