@@ -5,54 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReactBench: a first benchmark of ORCA and NWChem for reaction characterization</title>
 <link rel="stylesheet" href="assets/post.css">
-<!-- Preview only: the grey page behind the post. The group site supplies its own page. -->
 <style>body { margin: 0; padding: 0 12px; background: #edf2f9; }</style>
 </head>
 <body>
 
-<!-- =====================================================================================
-  HOW TO EDIT THIS FILE (Ericka)
 
-  Open it in any text editor, change the words, save, refresh the browser. No build step.
-
-    Paragraph        <p>Text.</p>
-    Section title    <h3>Text</h3>        smaller title: <h4>Text</h4>
-    Bold / italic    <strong>bold</strong>   <em>italic</em>
-    Link             <a href="https://example.org">link text</a>
-    Bullet list      <ul> <li>One</li> <li>Two</li> </ul>
-    Picture          <figure><img src="assets/my_picture.png" alt="what it shows"></figure>
-    Sub / superscript  E<sub>h</sub>   cm<sup>−1</sup>
-
-  Your section is marked  ✎ PART 1  below.
-
-  Lines like  <div class="pw-widget" data-pw="..."></div>  are where a table or the
-  interactive grid appears. Move them or delete them, but leave the line itself as it is.
-
-  COPY BOUNDARY (for the group website): everything from "POST STARTS" to "POST ENDS".
-====================================================================================== -->
-
-<!-- ============================== POST STARTS ============================== -->
 <article id="pw-reactbench">
 
 <div class="pw-head">
   <p class="pw-series">Savoie Research Group · Project Week, December 2026</p>
-  <!-- ✎ Title, one-line summary and byline: placeholders, change freely. -->
   <h1>ReactBench: a first benchmark of ORCA and NWChem for reaction characterization</h1>
   <p class="pw-dek">Four days, two quantum chemistry codes, 22 transition-state guesses, and a lot of AI agents.</p>
   <p class="pw-byline">Ericka Roy Miller</p>
 </div>
 
 
-<!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-     ✎ PART 1 · yours, human-written: reflections on the endeavor
-     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
 <div class="pw-part">
 <p class="pw-kicker pw-human">Part 1 · Human-written</p>
 <h2>Long-winded, fully human ruminations on the work</h2>
 
 <p >Hey friends, this here is ReactBench, my contribution to the inagural Project Week of the Savoie Research Group. What is Project Week? Well I've been summarizing it as what happens when Brett Savoie asks everyone in his group to spend a week aggressively throwing AI tokens at a (hopefully) week-long research project. One goal is to produce work that will be helpful to the scientific endeavor, at least within the Savoie group, if not beyond. Brett's other goal is to train up us group members to better leverage the power of AI agents in our research endeavors.</p>
 
-<!-- <p >So let me give a brief description of where I started Project Week, as I am one of the "outcomes" of this endeavor. I am finsihing up my second year as a postdoc in Brett's group. I'm not super thrilled about the current AI revolution sweeping society right now. I have many concerns about the environmental and educational impacts of these tools, not to mention the impact that such an increase in output has on my own ability to properly vet and verify scientific findings. But I also don't think it's the "right" response to stick my head in the sand and refuse to use the tools at all. So I wasn't very excited to spend a week doing nothing but talking to agents. But I was sold on it being a good and important learning opportunity.</p> -->
 
 <h4>Reflections on using agents</h4>
 
@@ -95,9 +68,6 @@
 </div>
 
 
-<!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-     PART 2 · agent-generated tour of the outcomes (first draft by Claude; edit freely)
-     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
 <div class="pw-part">
 <p class="pw-kicker pw-agent">Part 2 · Agent-generated</p>
 <h2>A tour of what the week produced</h2>
@@ -136,7 +106,6 @@
 <noscript><p class="pw-todo">The tables and the interactive grid on this page need JavaScript.</p></noscript>
 
 
-<!-- ───────────────────────────── STEP 1 ───────────────────────────── -->
 <h3><span class="pw-step">Step 1</span>Making sure two codes give comparable single-point energies</h3>
 
 <p>A TS optimization is hundreds of energy and gradient evaluations stacked on top of each other. If two codes disagree about the energy of one fixed structure, nothing further down can be compared. So the first step takes PBE0-D3BJ/def2-TZVP apart into its three ingredients and tests them one at a time, on 13 structures from the test set (the reactant, the 7 products and 5 TS guesses), with both codes reading identical coordinates.</p>
@@ -187,7 +156,6 @@
 </div>
 
 
-<!-- ───────────────────────────── STEP 2 ───────────────────────────── -->
 <h3><span class="pw-step">Step 2</span>Parallelization efficiency</h3>
 
 <p>How many cores should a job get? The test is one job on the KHP reactant that computes an SCF energy, a gradient and an analytic Hessian. It was run on 1, 2, 4 and 8 cores, three times at each count, with both codes at their default settings.</p>
@@ -242,7 +210,6 @@
 <p>This scatter is a second reason to call the NWChem scaling results preliminary. Until those runs are repeated under quiet, matched conditions, NWChem's efficiencies, and its 8-process Hessian point in particular, should be read as rough.</p>
 
 
-<!-- ───────────────────────────── STEP 3 ───────────────────────────── -->
 <h3><span class="pw-step">Step 3</span>The TS optimization leaderboard: why going beyond default settings matters</h3>
 
 <p>This is the test the benchmark was built for. Each code takes the 22 GFN2-xTB TS guesses, optimizes each one to a PBE0-D3BJ/def2-TZVP transition state, and runs a frequency calculation on the result. Both codes do this at two groups of settings:</p>
@@ -321,7 +288,6 @@
 <script src="assets/post_data.js"></script>
 <script src="assets/post.js"></script>
 </article>
-<!-- ============================== POST ENDS ============================== -->
 
 </body>
 </html>
