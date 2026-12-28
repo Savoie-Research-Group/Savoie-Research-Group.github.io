@@ -67,7 +67,7 @@ const VIEWS={home:landing,
  research:()=>head('Research')+`<section class="sec res"><p class="big">${ABOUT.lead}</p><div><p>${ABOUT.span}</p></div><div><h2>Current interests</h2><p>${ABOUT.now}</p></div></section>${AREAS.map((T,i)=>entry(i,{...T,tap:{1:'Swap the ligands',5:'Change the solvation shell'}[i]},T.o.map(prob).join(''))).join('')}`,
  people:()=>head('People')+`<section class="sec"><ul class="ppl">${D.people.map((p,i)=>`<li style="--c:var(--f${i?['blue','green','orange','purple'][i%4]:'gray'})"><img src="img/${p.s}.jpg" alt="Portrait of ${p.n}"><div><h2>${p.n}</h2><p class="r">${p.r}</p>${p.e?`<p class="em">${mail(p.e)}</p>`:''}<p>${esc(p.b)}</p></div></li>`).join('')}</ul></section><section class="sec"><h2>Alumni</h2><p class="al">${D.alumni.map(a=>`<b>${a.n}</b>, ${a.y}${a.w?', '+esc(a.w):''}`).join('. ')}.</p></section>`,
  publications:()=>head('Publications','wide')+`<section class="sec"><div class="yrs" role="group" aria-label="Year"><button data-y="" aria-pressed="true">All</button>${years.map(y=>`<button data-y="${y}" aria-pressed="false">${y}</button>`).join('')}</div><ul class="papers" id="pl"></ul></section>`,
- blog:()=>head('Blog')+`<section class="sec"><h2>Project Week</h2><p>In December 2026, members of the group each took a research project from concept to initial results in about a week, with AI agents carrying out much of the work.</p></section>${D.posts.map((p,i)=>entry(i,{n:p.t,c:p.c,q:p.l,tap:p.id==='pocket-chess'?'Show another pattern':'',name:`<a href="#post-${p.id}">${p.t}</a>`},`<p class="by">${p.by}, ${p.date}</p><p class="what">${p.d}</p><p class="get"><a href="#post-${p.id}" aria-label="Read the post: ${p.t}">Read the post</a></p>`)).join('')}<section class="sec"><p>For group members: <a href="#edit">sign in to write or edit a post</a>.</p></section>`,
+ blog:()=>head('Blog')+`<section class="sec"><h2>Project Week</h2><p>Most of these posts come from Project Week in December 2026, when members of the group each took a research project from concept to initial results in about a week, with AI agents carrying out much of the work.</p></section>${D.posts.map((p,i)=>entry(i,{n:p.t,c:p.c,q:p.l,tap:p.id==='pocket-chess'?'Show another pattern':'',name:`<a href="#post-${p.id}">${p.t}</a>`},`<p class="by">${p.by}, ${p.date}</p><p class="what">${p.d}</p><p class="get"><a href="#post-${p.id}" aria-label="Read the post: ${p.t}">Read the post</a></p>`)).join('')}<section class="sec"><p>For group members: <a href="#edit">sign in to write or edit a post</a>.</p></section>`,
  // a post keeps its author's own design, so it is shown whole, under a bar that leads back to the blog. Posts that keep their
  // own day or night setting (m names where they store it) open in the one the site is in
  post:id=>{const p=D.posts.find(p=>p.id===id),u=`posts/${p.id}/index.html`;if(p.m)store.set(p.m,isDark()?'dark':'light');return`<section class="read"><p class="rb"><a href="#blog">All posts</a><span><b>${p.t}</b> ${p.by}</span>${parent===self?`<a href="${u}" target="_blank">Open on its own</a>`:''}</p><iframe src="${u}" title="${p.t}, by ${p.by}"></iframe></section>`},
@@ -85,20 +85,23 @@ let last=performance.now(),wt=0;
 function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(!document.hidden&&!$('#game')?.open){wt+=dt;ptr.v*=Math.exp(-dt*2.5);SITE.paint(dt,RM.matches?9:wt);flaps.forEach(f=>f.el.isConnected?f.draw(dt):flaps.delete(f))}if(!RM.matches)requestAnimationFrame(tick)}
 function rmDraw(){if(RM.matches)requestAnimationFrame(n=>{tick(n);tick(n+40)})}
 
-// The sidebar. Its tiles rest off the left edge with only their rounded ends showing. They come in when the pointer
-// reaches the edge, on a tap, or when a key moves the focus there, and leave as soon as the page itself is used.
-{const B=document.body.classList,parts=[$('#menu'),$('#dn')];let hov=false,foc=false,opn=false,eat=false,held=false,z;
- const sync=()=>{const o=hov||foc||opn;B.toggle('fold',!o);B.toggle('over',o)},shut=()=>{clearTimeout(z);if(hov||opn||foc){hov=opn=foc=false;sync()}};
- for(const e of parts){e.addEventListener('pointermove',v=>{if(v.pointerType==='mouse'&&!held&&(v.movementX||v.movementY)){clearTimeout(z);if(!hov){hov=true;sync()}}});
+// The sidebar. Its tiles rest off the left edge with only their rounded ends showing. They come in when the pointer comes
+// near those ends, on a tap, or when a key moves the focus there, and leave as soon as the page itself is used. The day
+// and night button in the corner does the same by itself, and also comes in with the tiles.
+{const B=document.body.classList,all=[];
+ const part=(e,show)=>{let hov=false,foc=false,opn=false,eat=false,held=false,out=false,z;
+  const sync=()=>show(out=hov||foc||opn),P={e,shut(){clearTimeout(z);if(out){hov=opn=foc=false;sync()}},hov:()=>hov,hold(){held=true}};
+  e.addEventListener('pointermove',v=>{if(v.pointerType==='mouse'&&!held&&(v.movementX||v.movementY)){clearTimeout(z);if(!hov){hov=true;sync()}}});
   e.addEventListener('pointerleave',v=>{held=false;if(v.pointerType==='mouse'){clearTimeout(z);z=setTimeout(()=>{hov=opn=false;sync()},90)}});
-  e.addEventListener('pointerdown',()=>{eat=B.contains('fold')},true);
+  e.addEventListener('pointerdown',()=>{eat=!out&&B.contains('fold')},true);
   e.addEventListener('click',v=>{if(!eat)return;eat=false;v.preventDefault();v.stopPropagation();opn=true;sync()},true);
-  e.addEventListener('focusin',v=>{if(v.target.matches(':focus-visible')){foc=true;sync()}});e.addEventListener('focusout',()=>{foc=false;sync()})}
- addEventListener('pointerdown',e=>{if(!parts.some(p=>p.contains(e.target)))shut()},true);addEventListener('scroll',()=>{if(!hov)shut()},{passive:true});
+  e.addEventListener('focusin',v=>{if(v.target.matches(':focus-visible')){foc=true;sync()}});e.addEventListener('focusout',()=>{foc=false;sync()});
+  sync();all.push(P);return P};
+ const menu=part($('#menu'),o=>{B.toggle('fold',!o);B.toggle('over',o)});part($('#dn'),o=>B.toggle('dnx',o));
+ addEventListener('pointerdown',e=>{if(!all.some(p=>p.e.contains(e.target)))all.forEach(p=>p.shut())},true);addEventListener('scroll',()=>all.forEach(p=>p.hov()||p.shut()),{passive:true});
  // choosing a page puts the menu away, and it waits for the pointer to leave before it opens again
- $('#menu').addEventListener('click',e=>{if(e.target.closest('a')&&e.detail){held=true;shut()}});
- addEventListener('keydown',e=>{if(e.key==='Escape'){document.activeElement?.blur();shut()}});
- sync()}
+ $('#menu').addEventListener('click',e=>{if(e.target.closest('a')&&e.detail){menu.hold();menu.shut()}});
+ addEventListener('keydown',e=>{if(e.key==='Escape'){document.activeElement?.blur();all.forEach(p=>p.shut())}})}
 const start=s=>{boot({views:VIEWS,after:AFTER,...s,each(v){gs=v.length*1.7+v.charCodeAt(0);ht=wt;heroStart(v);if($('#cap'))heroCap();titles();s.each?.(v);rmDraw()}});document.fonts.ready.then(()=>{flaps.forEach(f=>f.all=true);titles();rmDraw()});requestAnimationFrame(tick);let z;addEventListener('resize',()=>{clearTimeout(z);z=setTimeout(()=>{FT.forEach((f,h)=>{h.replaceChildren();flaps.delete(f)});FT.clear();titles();rmDraw()},150)});if(RM.matches){addEventListener('scroll',rmDraw,{passive:true});themeFns.push(()=>setTimeout(rmDraw,40));Q.subs.push(rmDraw);const o=Q.fire;Q.fire=function(){o.call(this);rmDraw()}}};
 
 // line the station labels up with the panels as drawn

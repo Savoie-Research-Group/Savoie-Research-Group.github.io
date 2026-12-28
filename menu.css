@@ -1,7 +1,7 @@
 /* The sidebar: rounded tiles that come in from the left edge, and fold back until only their ends show */
 :root{--gone:13px}
 #menu{position:fixed;z-index:7;left:0;top:0;bottom:0;width:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
-#menu nav{display:grid;gap:9px;justify-items:start}#menu a{pointer-events:auto}
+#menu nav{position:relative;display:grid;gap:9px;justify-items:start}#menu a{pointer-events:auto}
 .brand{align-self:start;width:128px;margin:0 0 14px;padding:6px 10px 8px 18px;font-weight:750;font-stretch:92%;font-size:17px;line-height:1.12;text-decoration:none;transition:opacity .2s}body[data-view=home] .brand{visibility:hidden}
 .tb,#dn{display:flex;align-items:center;min-height:44px;width:132px;padding:0 16px 0 18px;border-radius:0 22px 22px 0;font-weight:600;font-stretch:84%;font-size:16.5px;white-space:nowrap;text-decoration:none;background-color:var(--b);color:var(--f);transition:transform .24s cubic-bezier(.3,.8,.35,1),width .25s,background-color .2s,color .2s}
 .tb:hover{width:140px}
@@ -16,10 +16,11 @@
 #dn{justify-content:space-between}#dn i{order:2}
 /* folded */
 body:not(.fold) .tb:nth-child(2){transition-delay:.015s}body:not(.fold) .tb:nth-child(3){transition-delay:.03s}body:not(.fold) .tb:nth-child(4){transition-delay:.045s}body:not(.fold) .tb:nth-child(5){transition-delay:.06s}body:not(.fold) .tb:nth-child(6){transition-delay:.075s}
-.fold #menu{width:30px;pointer-events:auto}.over #menu{width:176px;pointer-events:auto}
-.brand{background:var(--bg);border-radius:0 14px 14px 0}.over .brand,.over .tb:not([aria-current]),.over #dn{box-shadow:0 3px 16px rgb(0 0 0/.26)}.over .tb[aria-current]{box-shadow:0 0 0 2px var(--board),0 0 0 4px var(--ink),0 5px 18px rgb(0 0 0/.3)}
-.fold .brand{opacity:0;pointer-events:none}.fold .tb{transform:translateX(calc(-100% + var(--gone)))}.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 10px))}
+/* the area that brings the tiles in: a narrow strip beside their ends, no taller than the tiles. Once they are in, it covers them */
+#menu nav::before{content:'';position:absolute;z-index:-1;left:0;top:-14px;bottom:-14px;width:30px;pointer-events:auto}.over #menu nav::before{width:176px}
+.brand{background:var(--bg);border-radius:0 14px 14px 0}.over .brand,.over .tb:not([aria-current]),.over #dn,.dnx #dn{box-shadow:0 3px 16px rgb(0 0 0/.26)}.over .tb[aria-current]{box-shadow:0 0 0 2px var(--board),0 0 0 4px var(--ink),0 5px 18px rgb(0 0 0/.3)}
+.fold #menu .brand{opacity:0;pointer-events:none}.fold .tb{transform:translateX(calc(-100% + var(--gone)))}.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 10px))}
 /* the day and night button keeps its sun or moon in sight where the margin has room for it */
-.fold #dn{transform:translateX(calc(-100% + 35px))}
-@media(max-width:860px){:root{--gone:10px}.fold #dn{transform:translateX(calc(-100% + 13px))}.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 6px))}}
+.fold:not(.dnx) #dn{transform:translateX(calc(-100% + 35px))}
+@media(max-width:860px){:root{--gone:10px}.fold:not(.dnx) #dn{transform:translateX(calc(-100% + 13px))}.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 6px))}}
 @media(prefers-reduced-motion:reduce){.tb,#dn,.brand{transition:none}}
