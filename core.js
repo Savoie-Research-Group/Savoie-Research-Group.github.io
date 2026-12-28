@@ -57,5 +57,7 @@ function render(){let v=(location.hash.slice(1)||'home'),id='';if(/^post(-|$)/.t
  $$('[data-p]').forEach(a=>{const on=a.dataset.p===v||(a.dataset.p==='blog'&&(v==='post'||v==='edit'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  if(v==='edit')wireEditor();SITE.each?.(v);SITE.after?.[v]?.();
  scrollTo(0,0);if(parent!==self)parent.postMessage({srg:1,view:v},'*')}
-function boot(s){SITE=s;$('.skip')?.addEventListener('click',e=>{e.preventDefault();const m=$('#app');m.tabIndex=-1;m.focus();m.scrollIntoView()});addEventListener('hashchange',render);render();$$('[data-flip]').forEach(b=>b.onclick=flip);$$('[data-game]').forEach(b=>b.onclick=()=>play())}
+function boot(s){SITE=s;$('.skip')?.addEventListener('click',e=>{e.preventDefault();const m=$('#app');m.tabIndex=-1;m.focus();m.scrollIntoView()});addEventListener('hashchange',render);
+ // some preview tools hold back links inside a page, so page links set the address themselves
+ document.addEventListener('click',e=>{const h=e.target.closest?.('a[href^="#"]:not(.skip)')?.getAttribute('href');if(h?.length>1&&!e.button&&!(e.metaKey||e.ctrlKey||e.shiftKey))location.hash=h},true);render();$$('[data-flip]').forEach(b=>b.onclick=flip);$$('[data-game]').forEach(b=>b.onclick=()=>play())}
 
