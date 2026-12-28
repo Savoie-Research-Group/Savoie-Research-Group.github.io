@@ -1351,11 +1351,23 @@ D.maps=[
   w:[[.56,.16,.28],[.3,.14,.56],[.42,.2,.38]],
   note:'A flexible transformer that takes whichever molecular properties happen to be known, with or without the structure, and fills in the rest.',
   paper:'Generalized molecular property imputation'}];
+// Blog posts, newest first. Each is a page of its own in posts/, made by its author. c is the color of its entry.
+D.posts=[
+ {id:'agentic-yarp',c:'blue',t:'Ask about your reaction',by:'Yun-Ke Liou',date:'December 2026',l:'An agent plans a reaction search from a plain request, and YARP does the chemistry.',
+  d:'An agent writes the inputs, sends the calculations to a cluster, and stops to ask when a search grows too large. It is tried on a reaction with a known answer, then on a lactone and on sulfurous acid, with maps of every route it confirmed.'},
+ {id:'pocket-chess',c:'orange',t:'Pocket Chess',by:'Zhichen Nian and Brett Savoie',date:'December 2026',l:'How will two ligands arrange in a layered perovskite?',
+  d:'Two ligands that share a layered perovskite may alternate in order, mix at random, or separate. A computational workflow ranks the possible patterns before any experiment, and is tested on two pairs with known crystals.'},
+ {id:'cyclic-peptides',c:'purple',t:'Which cyclic peptides deserve an expensive conformer search?',by:'Soumi Haldar',date:'December 2026',l:'A cheap surrogate model that picks likely glucose binders before the expensive sampling is run.',
+  d:'On 500 molecules it had never seen, the model finds 10 to 11 good binders in a shortlist of 50. Random picking would find about 4. The post explains how the model was tested and which ideas did not help.'},
+ {id:'force-field-finder',c:'green',t:'Force Field Finder',by:'Kaden Hubler',date:'December 2026',l:'47,000 simulation setups you can search, built in a week.',
+  d:'An AI agent read 61,440 open-access papers and recorded the molecular dynamics setup used in 47,426 of them. The post covers how the library was built, how accurate it is, and how to ask it questions from a coding agent.'},
+ {id:'reactbench',c:'blue',t:'ReactBench',by:'Ericka Miller',date:'December 2026',l:'A first benchmark of ORCA and NWChem for reaction characterization.',
+  d:'Four days, two quantum chemistry codes and 22 guesses at a transition state. It opens with the author\u2019s own reflections on working with agents, followed by a tour of the results that an agent drafted.'}];
+// The text shown in the mock-up of the editor
 D.post={title:'Which cyclic peptides deserve an expensive conformer search?',by:'Soumi Haldar',date:'December 2026',
  sum:'A cheap surrogate model that picks likely glucose binders before the expensive sampling is run.',
  body:['You can afford the expensive calculation on 50 of these 500 molecules. Which 50?',
  'We have cheap binding energies for 80,200 candidate glucose binders and expensive conformer-sampled ones for 717. The cheap number does not rank the expensive one at all (Spearman 0.03).',
- 'On the first 500 hosts of a held-out pool, scored by rules fixed in advance, the model finds 10 to 11 good binders in a 50-host shortlist, where random picking would find 3.9 and the cheap energy finds 4.'],
- bars:[['Picked at random',3.9],['Picked by the cheap energy',4],['Picked by the model',10]],u:'https://github.com/Savoie-Research-Group/glucose-binder-surrogate'};
+ 'On the first 500 hosts of a held-out pool, scored by rules fixed in advance, the model finds 10 to 11 good binders in a 50-host shortlist, where random picking would find 3.9 and the cheap energy finds 4.']};
 D.pub=s=>D.pubs.find(p=>p.t.toLowerCase().startsWith(s.toLowerCase()));
 D.maps.forEach(m=>m.pub=D.pub(m.paper));

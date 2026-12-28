@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Chess · How do two ligands arrange in a layered perovskite?</title>
+<meta name="description" content="A blog post on a computational screen that ranks how two organic ligands arrange in a layered lead-bromide perovskite, tested on two ligand pairs with known crystals: R-MePEA/C4A and FCA3/BrCA3.">
+<meta name="author" content="Zhichen Nian, Brett Savoie (Savoie Research Group)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE   a research talk in web form: one claim per band, numbers first, plain words
+   IDEA    a three-colour print of the lab's own structure pictures: the page wears the group's VMD element
+           palette (Pb orange, Br oxblood, N blue, C grey, H white)
+   PICTURE a long perovskite layer as a slab whose two kinds of ligand pegs re-sort into checkerboard / stripes /
+           random / separated
+   TYPE    black Songti-style serif for claims and numerals, sans for reading, mono for paths
+   LAYOUT  full-width bands; each band = one claim, one large figure, a few figures of merit */
+:root{
+  color-scheme:light;
+  --paper:#ffffff; --wash:#f3f3f0; --ink:#14161a; --mute:#575b62; --line:#dcdde0;
+  --pb:#ed8c1f; --pb-deep:#b45c00; --br:#a62929; --n:#1a40e6; --c:#6b6b6b; --hb:#0d8fa3;
+  --disp:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;
+  --body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:62px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.62 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+html[data-lang=zh] .en,html[data-lang=en] .zh{display:none!important}
+img{max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--n);outline-offset:2px}
+.wrap{width:min(1180px,calc(100% - 2*max(4vw,18px)));margin-inline:auto}
+sub{font-size:.72em}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:30;height:48px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:0 max(3vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;font:700 15px/1 var(--disp);white-space:nowrap;text-decoration:none}
+.brand i{flex:none;width:18px;height:18px;border-radius:3px;background:conic-gradient(#fff 25%,var(--pb) 0 50%,#fff 0 75%,var(--pb) 0)}
+.bar nav{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{flex:none;color:rgba(255,255,255,.7);text-decoration:none;font-size:14px;line-height:1;padding:8px 11px;border-radius:999px;white-space:nowrap;transition:background .25s,color .25s}
+.bar nav a:hover{color:#fff}
+.bar nav a.on{background:var(--pb);color:var(--ink);font-weight:700}
+.step{font:500 13px/1 var(--mono);color:rgba(255,255,255,.75);white-space:nowrap}
+.lang{flex:none;height:30px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:none;color:#fff;font-size:13px;font-weight:700}
+.lang:hover{background:#fff;color:var(--ink)}
+.prog{position:absolute;left:0;bottom:-3px;height:3px;width:100%;background:var(--pb);transform-origin:left;transform:scaleX(0)}
+
+/* ---------- hero ---------- */
+.hero{background:var(--pb);padding:clamp(26px,4.4vw,54px) 0 0;overflow:hidden}
+.head{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:end}
+.when{margin:0 0 12px;font-size:15px;font-weight:500}
+.by{margin:18px 0 0;font-size:16px;font-weight:700}
+h1{margin:0;font:900 clamp(38px,6.3vw,82px)/1.07 var(--disp);letter-spacing:-.01em;text-wrap:balance}
+html[data-lang=en] h1{font-size:clamp(36px,5.4vw,70px)}
+.lede{margin:0 0 18px;font-size:clamp(16.5px,1.45vw,19.5px);line-height:1.62;max-width:33em}
+.cta{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(20,22,26,.25)}
+.btn svg{width:16px;height:16px}
+.keys{font-size:14px;font-weight:500}
+.keys kbd{display:inline-grid;place-items:center;min-width:26px;height:24px;margin:0 2px;border:1.5px solid var(--ink);border-radius:5px;font:500 13px var(--mono)}
+.lat{position:relative;height:clamp(200px,23.5vw,300px);margin-top:clamp(6px,1.4vw,14px)}
+.lat canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.out{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 0 16px}
+.out button{height:42px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:none;font-weight:700;font-size:15px;transition:background .25s,color .25s}
+.out button[aria-pressed=true]{background:var(--ink);color:#fff}
+.say{flex:1 1 300px;margin:0 0 0 6px;font-weight:500;font-size:16px;line-height:1.45}
+.say>span{display:none}.say>span.on{display:inline}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;padding-bottom:14px}
+.key>span{display:inline-flex;align-items:center;gap:7px}
+.key i{width:13px;height:13px;border:1.5px solid var(--ink);border-radius:2px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.facts div{padding:16px 22px 24px 0}
+.facts div+div{padding-left:22px;border-left:2px solid var(--ink)}
+.facts b{display:block;font:900 clamp(30px,3.7vw,50px)/1.08 var(--disp);white-space:nowrap;font-variant-numeric:tabular-nums}
+.facts div>span{display:block;margin-top:6px;font-size:14.5px;line-height:1.5}
+.ld{animation:rise .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+
+/* ---------- bands ---------- */
+.band{padding:clamp(44px,6vw,90px) 0}
+.band.wash{background:var(--wash)}
+.band.dark{background:var(--ink);color:#fff}
+.tag{display:inline-flex;align-items:center;gap:9px;margin:0 0 12px;font-size:14.5px;font-weight:500;color:var(--mute)}
+.tag i{flex:none;width:11px;height:11px;border-radius:2px;background:var(--pb)}
+.tag i.red{background:var(--br)}.tag i.blue{background:var(--n)}.tag i.ink{background:var(--ink)}
+.dark .tag{color:rgba(255,255,255,.7)}
+h2{margin:0 0 14px;font:900 clamp(27px,3.5vw,46px)/1.16 var(--disp);text-wrap:balance;max-width:21em}
+h3{margin:clamp(30px,4vw,52px) 0 16px;font:700 clamp(20px,2vw,24px)/1.3 var(--disp)}
+h4{margin:0 0 14px;font:700 16px/1.4 var(--body)}
+.sub{margin:0 0 clamp(22px,3vw,38px);font-size:clamp(16.5px,1.4vw,19px);color:#2f3338;max-width:43em}
+.note{margin:12px 0 0;font-size:14.5px;line-height:1.55;color:var(--mute)}
+.foot{margin:clamp(20px,2.6vw,30px) 0 0;padding:12px 16px;border-left:3px solid var(--ink);background:rgba(20,22,26,.045);font-size:15px;line-height:1.55}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start}
+.two.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+.chip{display:inline-flex;align-items:center;height:25px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.red{color:var(--br);box-shadow:inset 0 0 0 1.5px var(--br)}
+.chip.blue{background:var(--n);color:#fff}
+.chip.ink{background:var(--ink);color:#fff}
+.chip.or{background:var(--pb);color:var(--ink)}
+.chip.line{box-shadow:inset 0 0 0 1.5px currentColor}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;font-size:14px;color:var(--mute)}
+.lg>span{display:inline-flex;align-items:center;gap:7px}
+.lg i{width:12px;height:12px;border-radius:50%}
+.stat b{display:block;font:900 clamp(32px,3.9vw,52px)/1.06 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b small{font:500 15px var(--body);margin-left:6px;white-space:nowrap}
+.stat>span{display:block;margin-top:7px;font-size:15px;line-height:1.5;color:#33373d;max-width:24em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:clamp(22px,3vw,34px);border-top:2px solid var(--ink)}
+.stats .stat{padding:16px 22px 0 0}
+.stats .stat+.stat{padding-left:22px;border-left:1px solid var(--line)}
+
+/* reveal: elements rest visible; they are armed (hidden) only while still below the viewport */
+.rv{transition:opacity .7s ease var(--d,0s),transform .85s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.rv.pre{opacity:0;transform:translateY(28px)}
+.g{transform-origin:left center;transition:transform 1.15s cubic-bezier(.2,.7,.2,1) var(--d,.15s)}
+.g.r{transform-origin:right center}
+.pre .g{transform:scaleX(0)}
+
+/* ---------- workflow ---------- */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;position:relative;counter-reset:s}
+.pipe::before{content:"";position:absolute;left:22px;right:0;top:21px;height:2px;background:var(--line)}
+.pipe::after{content:"";position:absolute;top:15px;left:16px;width:14px;height:14px;border-radius:50%;background:var(--pb);box-shadow:0 0 0 5px rgba(237,140,31,.25);animation:run 7.5s linear infinite}
+@keyframes run{to{left:calc(100% - 14px)}}
+.ps{position:relative;padding-top:58px}
+.ps::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:2px solid var(--ink);font:900 20px/1 var(--disp);animation:lit 7.5s linear infinite;animation-delay:calc(var(--i)*1.5s)}
+@keyframes lit{0%,10%{background:var(--pb)}20%,100%{background:var(--paper)}}
+.ps h4{margin:0 0 6px;font:700 18px/1.3 var(--disp)}
+.ps p{margin:0 0 10px;font-size:15px;line-height:1.55;color:#33373d}
+.ps code{display:block;font:400 13px/1.4 var(--mono);color:var(--mute)}
+.ps .chip{margin-bottom:8px}
+.sys{display:flex;flex-direction:column;gap:10px}
+.sys .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.sys h4{margin:0;font:700 19px/1.3 var(--disp)}
+.sys p{margin:0;font-size:15px;line-height:1.55;color:#33373d}
+.sys small{font:400 13px var(--mono);color:var(--mute)}
+.mols{display:flex;gap:10px;align-items:flex-end;justify-content:center;min-height:118px;padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.mol{flex:1 1 0;display:flex;flex-direction:column;align-items:center}
+.mol svg{width:100%;max-width:184px;height:auto}
+.mol span{font-size:13px;color:var(--mute)}
+.tilt{transition:opacity .7s ease var(--d,0s),transform .35s ease,box-shadow .3s ease}
+.tilt:hover{box-shadow:0 18px 40px -18px rgba(20,22,26,.35)}
+
+/* ---------- sign flip ---------- */
+.flip{position:relative}
+.fl-ax{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;margin-bottom:8px}
+.fl-ax>span:first-child{color:var(--n)}.fl-ax>span:last-child{color:var(--br);text-align:right}
+.fl-body{position:relative;padding:6px 0 2px}
+.fl-body::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+.fl-row{position:relative;margin-bottom:14px}
+.fl-lab{font-size:14.5px;font-weight:500;margin-bottom:4px;position:relative;z-index:1}
+.fl-lab.rt{text-align:right}
+.fl-lab>span{background:var(--paper);padding:0 5px}
+.fl-trk{position:relative;height:38px}
+.bar2{position:absolute;top:0;height:100%;border-radius:0 6px 6px 0}
+.bar2.ff{left:50%;background:var(--br)}
+.bar2.mh{right:50%;background:var(--n);border-radius:6px 0 0 6px}
+.fl-trk b{position:absolute;top:50%;transform:translateY(-50%);color:#fff;font:900 clamp(19px,2.2vw,25px)/1 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fl-zero{font-size:13.5px;color:var(--mute);text-align:center;margin-top:2px}
+.side{display:flex;flex-direction:column;gap:22px}
+.side .stat{padding-top:16px;border-top:2px solid var(--ink)}
+.duo{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline}
+.duo b{display:inline-block;font:900 clamp(26px,2.9vw,38px)/1.1 var(--disp);white-space:nowrap}
+.duo b small{display:block;font:700 13px var(--body);margin-bottom:2px}
+.duo .f{color:var(--br)}.duo .m{color:var(--n)}
+
+/* ---------- blink comparator ---------- */
+.blink{margin:0}
+.bl-st{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bl-st img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .5s ease}
+.bl-st img.b{opacity:0}
+.blink.s1 .bl-st img.b{opacity:1}.blink.s1 .bl-st img.a{opacity:0}
+.bl-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.bl-ctl button{height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);font-size:14.5px;font-weight:700;transition:background .25s,color .25s}
+.bl-ctl button.cur{background:var(--ink);color:#fff}
+.bl-ctl button.auto{border-style:dashed;font-weight:500}
+.bl-ctl button.auto[aria-pressed=true]{border-style:solid;background:var(--pb)}
+.blink figcaption,.plate figcaption{font-size:15px;line-height:1.55;color:#2f3338}
+.verdict{margin-top:clamp(24px,3.4vw,40px);padding:20px clamp(18px,2.6vw,30px);border-radius:14px;background:var(--ink);color:#fff;font:700 clamp(18px,2.1vw,25px)/1.45 var(--disp);text-wrap:balance}
+
+/* ---------- charts ---------- */
+.fig{position:relative}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.sq{aspect-ratio:1/0.92;max-height:470px}
+svg text{font-family:var(--body);fill:var(--ink)}
+.tk{font-size:12.5px;fill:var(--mute)}
+.ax{font-size:13.5px;font-weight:500}
+.an{font-size:14px;font-weight:700}
+.gr{stroke:var(--line);stroke-width:1}
+.dg{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5}
+.pt{fill:var(--n);stroke:#fff;stroke-width:1.5;transform-box:fill-box;transform-origin:center;transition:transform .55s cubic-bezier(.3,1.5,.5,1) var(--d,0s)}
+.pre .pt,.pre .dot{transform:scale(0)}
+.ci{stroke-width:3;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transition:transform .6s ease var(--d,0s)}
+.pre .ci{transform:scaleY(0)}
+.dot{transform-box:fill-box;transform-origin:center;transition:transform .5s cubic-bezier(.3,1.6,.5,1) var(--d,0s)}
+.ln{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.6s ease var(--d,.1s)}
+.pre .ln{stroke-dashoffset:1}
+.mbs{display:grid;gap:8px;margin-bottom:18px}
+.mb{display:grid;grid-template-columns:70px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14.5px}
+.mb .t{height:18px;background:rgba(20,22,26,.07);border-radius:4px;overflow:hidden}
+.mb .t span{display:block;height:100%;border-radius:4px;background:var(--c)}
+.mb.me{font-weight:700}.mb.me .t span{background:var(--n)}
+.mb b{text-align:right;font-variant-numeric:tabular-nums}
+.cost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cost div{padding:14px 16px;border-radius:12px;border:1px solid var(--line)}
+.cost div.me{background:var(--n);border-color:var(--n);color:#fff}
+.cost small{display:block;font-size:13.5px;opacity:.85}
+.cost b{display:block;margin:4px 0;font:900 clamp(18px,1.9vw,23px)/1.25 var(--disp)}
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:260px;padding:7px 10px;border-radius:8px;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.4;opacity:0;transition:opacity .15s}
+#tip.on{opacity:1}
+
+/* ---------- plates ---------- */
+.plate{margin:0;position:relative}
+.plate .im{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.plate img{display:block;width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.plate:hover img{transform:scale(1.045)}
+.plate figcaption{padding:10px 2px 0}
+.badge{position:absolute;left:10px;top:10px;z-index:1;display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:999px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700}
+.badge.or{background:var(--pb);color:var(--ink)}
+.bd{display:inline-grid;grid-template-columns:repeat(4,5px);gap:1px}
+.bd i{width:5px;height:5px;background:#fff}.bd i.a{background:var(--pb)}
+.badge.or .bd i{background:#fff}.badge.or .bd i.a{background:var(--ink)}
+
+/* ---------- knight ---------- */
+.kn{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center}
+.kn svg{width:100%;height:auto;display:block}
+.kn ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.kn li{padding-left:22px;position:relative;font-size:16px;line-height:1.58}
+.kn li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:10px;background:var(--hb);transform:rotate(45deg)}
+.kp{fill:#fff;stroke:var(--ink);stroke-width:1.6}
+.kh{fill:var(--ink)}
+.kl{fill:none;stroke:var(--pb);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:kdraw 4.6s ease-in-out infinite}
+.kd{stroke:var(--hb);stroke-width:3;stroke-dasharray:6 6;animation:kfade 4.6s ease-in-out infinite}
+.km{fill:var(--hb);animation:kfade 4.6s ease-in-out infinite}
+.kf{stroke:var(--hb);stroke-width:2.2;stroke-dasharray:5 6;opacity:.45}
+@keyframes kdraw{0%{stroke-dashoffset:1}32%,100%{stroke-dashoffset:0}}
+@keyframes kfade{0%,30%{opacity:0}46%,100%{opacity:1}}
+.gapm{margin-top:4px}
+.gp-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gp-big b{font:900 clamp(44px,5.4vw,70px)/1 var(--disp);color:var(--hb)}
+.gp-big>span{font-size:16px;font-weight:500;max-width:15em;line-height:1.4}
+.gp-trk{position:relative;height:26px;border-radius:6px;background:rgba(20,22,26,.08)}
+.gp-trk span{position:absolute;left:0;top:0;height:100%;width:61.9%;border-radius:6px 0 0 6px;background:var(--hb)}
+.gp-trk i{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.gp-tk{position:relative;height:22px;font:500 13.5px var(--mono);margin-top:6px}
+.gp-tk span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.gp-tk span:first-child{transform:none}.gp-tk span:last-child{transform:translateX(-100%)}
+.gp-li{margin:10px 0 0;padding:0;list-style:none;font-size:14.5px;line-height:1.5;display:grid;gap:4px}
+.gp-li b{font-family:var(--mono);font-weight:500;display:inline-block;min-width:3.6em}
+
+/* ---------- application ---------- */
+.ck{margin:0;padding:0;list-style:none}
+.ck li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;align-items:start;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.5}
+.ck li:first-child{border-top:2px solid var(--ink)}
+.ck i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-top:-1px;transition:transform .5s cubic-bezier(.3,1.6,.5,1) var(--d,0s)}
+.ck.pre i{transform:scale(0)}
+.ck .ok i{background:var(--ink)}
+.ck .ok i::after{content:"";width:11px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.ck .run i{border:3px solid rgba(20,22,26,.15);border-top-color:var(--pb);animation:spin 1.1s linear infinite}
+.ck .wait i{border:2px dashed var(--c)}
+.ck .run{font-weight:700}.ck .wait{color:var(--mute)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.look{margin-top:22px}
+.lk{display:grid;grid-template-columns:76px minmax(0,1fr) 50px;gap:10px;align-items:center;font-size:15px;margin-bottom:8px}
+.lk .t{height:22px;border-radius:5px;background:rgba(20,22,26,.07);overflow:hidden}
+.lk .t span{display:block;height:100%;border-radius:5px;background:var(--c)}
+.lk.me .t span{background:var(--pb)}
+.lk b{text-align:right;font:900 19px var(--disp)}
+
+/* ---------- next ---------- */
+.road{margin:0;padding:0;list-style:none;counter-reset:r}
+.road li{counter-increment:r;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.road li:first-child{border-top:2px solid var(--ink)}
+.road li::before{content:counter(r);grid-row:span 2;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:900 17px/1 var(--disp)}
+.road p{margin:0;font-size:16px;line-height:1.5}
+.rb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:14px}
+.rb .t{height:12px;border-radius:3px;background:rgba(20,22,26,.07);overflow:hidden}
+.rb .t span{display:block;height:100%;background:var(--n);border-radius:3px}
+.rb b{font:500 14px var(--body);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rb.no .t{visibility:hidden}
+.qs{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.qs li{padding:14px 16px;border-radius:12px;background:var(--wash);font-size:15.5px;line-height:1.55}
+.qs b{display:block;font:700 16.5px var(--disp);margin-bottom:3px}
+
+/* ---------- deliverables ---------- */
+.have{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hv{padding:18px 18px 16px;border-radius:14px;background:#1e2126;border:1px solid #343840;display:flex;flex-direction:column;gap:8px}
+.hv.wide{grid-column:span 3;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 26px}
+.hv h4{margin:0;font:700 18px/1.3 var(--disp);color:#fff}
+.hv p{margin:0;font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.78)}
+.hv.wide p{flex:1 1 260px}
+.pa{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px}
+.pa code{flex:1;font:400 12.5px/1.45 var(--mono);color:#f6b25e;overflow-wrap:anywhere}
+.pa button{flex:none;height:30px;padding:0 10px;border-radius:7px;border:1px solid #4a4f58;background:none;color:#fff;font-size:12.5px}
+.pa button:hover{background:#fff;color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:var(--pb);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none}
+.end{margin:26px 0 0;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.62);max-width:60em}
+
+@media(max-width:900px){
+  .bar nav{display:none}.bar{justify-content:space-between}
+  .pipe{grid-template-columns:1fr;gap:18px}.pipe::before,.pipe::after{display:none}
+  .ps{padding:0 0 0 60px;min-height:46px}
+  .two,.two.even,.kn{grid-template-columns:1fr}
+  .have{grid-template-columns:repeat(2,minmax(0,1fr))}.hv.wide{grid-column:span 2}
+}
+@media(max-width:700px){
+  .head{grid-template-columns:1fr}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts div:nth-child(3){padding-left:0;border-left:0}
+  .facts div:nth-child(n+3){border-top:2px solid var(--ink)}
+  .three,.stats{grid-template-columns:1fr}
+  .stats .stat+.stat{padding-left:0;border-left:0;border-top:1px solid var(--line);margin-top:14px}
+  .have{grid-template-columns:1fr}.hv.wide{grid-column:auto}
+  .brand span{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .kl{stroke-dashoffset:0}
+}
+
+/* ---------- second version: talk order (motivation, workflow, case studies) ---------- */
+@media(min-width:701px){.head{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+h1{font-size:clamp(31px,4.5vw,58px);line-height:1.14}
+html[data-lang=en] h1{font-size:clamp(28px,3.9vw,50px)}
+.agenda{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink)}
+.agenda a{display:block;padding:14px 16px 22px 0;text-decoration:none}
+.agenda a+a{padding-left:16px;border-left:2px solid var(--ink)}
+.agenda i{display:grid;place-items:center;width:28px;height:28px;margin-bottom:8px;border-radius:50%;border:2px solid var(--ink);font:900 15px/1 var(--disp);font-style:normal;transition:background .25s,color .25s}
+.agenda a:hover i{background:var(--ink);color:#fff}
+.agenda b{display:block;font:900 clamp(18px,1.9vw,25px)/1.2 var(--disp)}
+.agenda a>span{display:block;margin-top:5px;font-size:14px;line-height:1.5}
+.txt{margin:0 0 12px;font-size:16.5px;line-height:1.68;color:#2a2e33}
+.anno{margin:0}
+.anno .im{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.anno img{display:block;width:100%;height:auto}
+.anno figcaption{padding:10px 2px 0;font-size:15px;line-height:1.55;color:#2f3338}
+.co{position:absolute;transform:translate(-50%,-50%);padding:4px 11px;border-radius:999px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
+.co::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--h,26px);margin-left:-1px;background:var(--ink)}
+.co.up::after{top:auto;bottom:100%}
+.outs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+.outc h4{margin:0 0 6px;font:700 20px/1.3 var(--disp)}
+.outc p{margin:0;font-size:15.5px;line-height:1.58;color:#33373d}
+.bds{display:flex;gap:18px;align-items:flex-end;min-height:126px;margin-bottom:14px}
+.bdw{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;line-height:1.35;color:var(--mute);text-align:center}
+.board{display:grid;grid-template-columns:repeat(var(--n,4),var(--cell,16px));gap:2px}
+.board i{width:var(--cell,16px);height:var(--cell,16px);border-radius:2px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink);transition:transform .45s cubic-bezier(.3,1.5,.5,1) calc(var(--k)*14ms + .15s)}
+.board i.a{background:var(--ink)}
+.pre .board i{transform:scale(0)}
+.goal{margin:0;font:700 clamp(19px,2vw,24px)/1.55 var(--disp)}
+.pts{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.pts li{padding:14px 16px;border-radius:12px;background:var(--wash);font-size:16px;line-height:1.6}
+a.sys{text-decoration:none;color:inherit}
+.stepd{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start;margin-top:clamp(28px,3.6vw,46px);padding-top:clamp(22px,3vw,34px);border-top:2px solid var(--ink)}
+.stepd h3{margin:0 0 12px}
+.stepd p{margin:0 0 12px;font-size:16.5px;line-height:1.68;color:#2a2e33}
+.stepd .note{font-size:14.5px;color:var(--mute)}
+.smi{display:block;padding:10px 12px;border-radius:10px;background:var(--ink);color:#f6b25e;font:500 14.5px/1.4 var(--mono);overflow-wrap:anywhere}
+.chain{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center;margin-top:8px}
+.chain>span{padding:7px 11px;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:14px;line-height:1.3}
+.chain small{display:block;font:400 12px var(--mono);color:var(--mute)}
+.chain>i{flex:none;font-style:normal;color:var(--mute)}
+.chain>i::before{content:"→"}
+.arrs+.note{margin-top:18px}
+h2{max-width:25em}
+.arrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;justify-items:center}
+.win{fill:rgba(237,140,31,.26);transition:opacity .6s ease var(--d,0s)}
+.pre .win{opacity:0}
+.ask{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(16px,2.4vw,28px);border-top:2px solid var(--ink)}
+.ask>div{padding:16px 24px 4px 0}
+.ask>div+div{padding-left:24px;border-left:1px solid var(--line)}
+.ask h4{margin:0 0 8px;font:700 14.5px var(--body);color:var(--mute)}
+.ask p{margin:0;font-size:16px;line-height:1.62}
+.ask .mols{border:0;min-height:0;justify-content:flex-start;padding:0 0 8px}
+.ask .mol{flex:0 1 150px}
+.result{margin:clamp(18px,2.4vw,28px) 0 0;padding:18px clamp(18px,2.4vw,28px);border-radius:14px;background:var(--pb);font:700 clamp(17px,1.8vw,21px)/1.58 var(--disp)}
+.wash .qs li{background:var(--paper)}
+@media(max-width:900px){.stepd{grid-template-columns:1fr}.agenda{grid-template-columns:repeat(2,minmax(0,1fr))}.agenda a:nth-child(odd){padding-left:0;border-left:0}.agenda a:nth-child(n+3){border-top:2px solid var(--ink)}}
+@media(max-width:700px){.outs,.ask{grid-template-columns:1fr}.ask>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+/* BDT first-round result card (12-11) */
+.res{margin-top:22px}.res h4{margin:0 0 10px;font:700 16px/1.4 var(--disp)}
+.rt{width:100%;border-collapse:collapse;font-size:15px}
+.rt th{text-align:left;font-weight:700;padding:6px 8px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+.rt td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rt small{font-size:12.5px;color:var(--mute);font-weight:400}
+.rt b{font:900 19px var(--disp)}.rt tr.hl td{background:rgba(237,140,31,.10)}
+.rt .tie,.rt .hi{display:inline-block;margin-left:6px;font-size:12.5px;font-weight:700}
+.rt .tie{color:var(--mute)}.rt .hi{color:var(--br)}
+/* pairs section (12-11): the two further donor-acceptor pairs, with literature */
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:clamp(20px,2.8vw,34px)}
+.pc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,26px)}
+.pc .pn{display:inline-block;margin:0 0 4px;font-size:13.5px;font-weight:700;color:var(--mute)}
+.pc h3{margin:0 0 4px}
+.pc .lead{margin:0 0 12px;font-size:15.5px;color:var(--mute)}
+.pc .mols{justify-content:flex-start;align-items:center;gap:12px;flex-wrap:wrap;min-height:0}
+.pc .mol{flex:0 1 auto}
+.pc .mol svg{width:auto;max-width:100%;height:auto}
+.pc .arr{font-size:22px;color:var(--mute);align-self:center}
+.pc .area{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
+.pc dl{margin:6px 0 0}
+.pc dt{margin-top:14px;font:700 16px/1.4 var(--disp)}
+.pc dd{margin:4px 0 0;font-size:15.5px;line-height:1.64}
+a.cite{color:var(--n);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.judge{margin-top:clamp(18px,2.4vw,28px)}
+.judge ol{margin:8px 0 0;padding-left:1.3em;font-size:15.5px;line-height:1.6}.judge li{margin:6px 0}
+.refs{margin:clamp(18px,2.4vw,28px) 0 0;padding-left:1.6em;font-size:13.5px;line-height:1.5;color:var(--mute)}
+.refs li{margin:5px 0}.refs a{color:inherit}
+@media(max-width:900px){.pairs{grid-template-columns:1fr}}
+/* public site (2026-12-25): two case cards, future work, closing band */
+.cases2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+@media(max-width:700px){.cases2{grid-template-columns:1fr}}
+#future .qs li{background:var(--wash)}
+.fw{font:700 clamp(19px,2vw,24px)/1.5 var(--disp);margin:0 0 14px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="brand" href="#top"><i></i><span>Pocket Chess</span></a>
+  <nav id="nav" aria-label="sections">
+    <a href="#why">Motivation</a>
+    <a href="#flow">Workflow</a>
+    <a href="#ff">Step 3: force field</a>
+    <a href="#mh1">Steps 4–5: MH-1</a>
+    <a href="#case1">Case study 1</a>
+    <a href="#case2">Case study 2</a>
+    <a href="#future">Future work</a>
+  </nav>
+  <span class="step" id="step" aria-hidden="true">1 / 8</span>
+  <div class="prog" id="prog"></div>
+</div>
+
+<header class="hero sec" id="top">
+  <div class="wrap head">
+    <div>
+      <p class="when ld">Savoie Research Group · December 2026</p>
+      <h1 class="ld" style="--d:.08s">Mixed-ligand layered perovskites: how will the two ligands arrange?</h1>
+      <p class="by ld" style="--d:.14s">By Zhichen Nian and Brett Savoie</p>
+    </div>
+    <div class="ld" style="--d:.22s">
+      <p class="lede">In a layered perovskite every pocket holds one organic molecule, called a ligand. Mix two ligands and they may alternate in order, mix at random, or separate into two crystals. We built a computational workflow that predicts which one, before any experiment.</p>
+      <div class="cta">
+        <span class="keys">Press <kbd>←</kbd><kbd>→</kbd> to step through</span>
+      </div>
+    </div>
+  </div>
+  <div class="lat ld" style="--d:.3s"><canvas id="lat" role="img" aria-label="Schematic of a perovskite layer whose two kinds of ligands re-sort into a checkerboard, stripes, a random mixture, or two separate crystals"></canvas></div>
+  <div class="wrap">
+    <div class="out" id="out">
+      <button type="button" aria-pressed="true">Checkerboard</button>
+      <button type="button" aria-pressed="false">Stripes</button>
+      <button type="button" aria-pressed="false">Random</button>
+      <button type="button" aria-pressed="false">Separated</button>
+      <p class="say" id="say" aria-live="polite">
+        <span class="on">Ordered alternation, checkerboard: all four neighbours of each ligand are the other kind</span>
+        <span>Ordered alternation, stripes: one column of A, one of B</span>
+        <span>Random mixing: A and B take pockets at random, with no pattern</span>
+        <span>Phase separation: each crystallizes on its own, as pure A and pure B</span>
+      </p>
+    </div>
+    <div class="key">
+      <span><i style="background:var(--ink)"></i>ligand A</span>
+      <span><i style="background:#fff"></i>ligand B</span>
+      <span><i style="background:var(--br)"></i>inorganic layer</span>
+      <span>schematic</span>
+    </div>
+    <div class="agenda">
+      <a href="#why"><i>1</i><b>Motivation</b><span>why predict how the ligands arrange</span></a>
+      <a href="#flow"><i>2</i><b>Workflow</b><span>five steps, and why each is designed the way it is</span></a>
+      <a href="#case1"><i>3</i><b>Case study 1</b><span>R-MePEA / C4A: experiment gives a checkerboard</span></a>
+      <a href="#case2"><i>4</i><b>Case study 2</b><span>FCA3 / BrCA3: acid groups that pair up</span></a>
+      <a href="#future"><i>5</i><b>Future work</b><span>more donor–acceptor ligand pairs</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- =============== 1 motivation =============== -->
+<section class="band sec" id="why">
+  <div class="wrap">
+    <p class="tag rv"><i class="ink"></i>Motivation</p>
+    <h2 class="rv">Why predict how two ligands arrange</h2>
+    <div class="two even" style="margin-top:clamp(18px,2.6vw,30px)">
+      <figure class="anno rv">
+        <div class="im">
+          <img src="img/mc_exp_side.webp" width="720" height="552" alt="one layer of an experimental crystal, side view">
+          <span class="co" style="left:45.5%;top:8%;--h:26px">ligand A</span>
+          <span class="co" style="left:68%;top:8%;--h:34px">ligand B</span>
+          <span class="co up" style="left:13%;top:66%;--h:58px">inorganic layer</span>
+        </div>
+        <figcaption>One layer of an experimental crystal, seen from the side. This is a real structure, not a sketch (atom positions optimized by calculation). Orange is Pb, dark red Br, grey carbon, blue nitrogen, white hydrogen.</figcaption>
+      </figure>
+      <div class="rv" style="--d:.12s">
+        <h3 style="margin-top:0">The material: an inorganic layer with organic ligands on both faces</h3>
+        <p class="txt">In a layered lead-halide perovskite, PbX₆ octahedra (X is Br or I) share corners and form an <b>inorganic layer</b> one octahedron thick. Each face of the layer carries pockets on a square grid.</p>
+        <p class="txt">Every pocket holds one organic ammonium molecule: its charged head (–NH₃⁺) points to the layer and the rest points away. These organic molecules are the <b>ligands</b> of this page.</p>
+        <p class="txt">The picture has two ligands: A with a benzene ring and B, a straight chain. In this crystal they alternate one by one. How would a different pair arrange?</p>
+      </div>
+    </div>
+
+    <h3 class="rv">The question: two ligands mixed together have three possible outcomes</h3>
+    <div class="outs">
+      <div class="card outc rv">
+        <div class="bds"><div class="bdw"><span class="board" data-p="ABABAB/BABABA/ABABAB/BABABA/ABABAB/BABABA"></span>checkerboard</div><div class="bdw"><span class="board" data-p="ABABAB/ABABAB/ABABAB/ABABAB/ABABAB/ABABAB"></span>stripes</div></div>
+        <h4>① Ordered alternation</h4>
+        <p>A and B follow a fixed pattern: one by one (checkerboard), or column by column (stripes).</p>
+      </div>
+      <div class="card outc rv" style="--d:.1s">
+        <div class="bds"><div class="bdw"><span class="board" data-p="ABBABA/BAABBB/AABABA/BBAAAB/ABBBAA/BABAAB"></span>random</div></div>
+        <h4>② Random mixing</h4>
+        <p>A and B take pockets at random, with no pattern. Also called a random solid solution.</p>
+      </div>
+      <div class="card outc rv" style="--d:.2s">
+        <div class="bds"><div class="bdw"><span class="board" data-p="AAAAAA/AAAAAA/AAAAAA/AAAAAA/AAAAAA/AAAAAA"></span>pure A</div><div class="bdw"><span class="board" data-p="BBBBBB/BBBBBB/BBBBBB/BBBBBB/BBBBBB/BBBBBB"></span>pure B</div></div>
+        <h4>③ Phase separation</h4>
+        <p>The two ligands do not mix: each crystallizes on its own, as pure A and pure B.</p>
+      </div>
+    </div>
+    <p class="note rv">Schematic: each square is one pocket, one face seen from above. Black is ligand A, white is ligand B.</p>
+
+    <div class="two even" style="margin-top:clamp(26px,3.6vw,46px)">
+      <div class="rv">
+        <h3 style="margin-top:0">The goal</h3>
+        <p class="goal">Given a pair of ligands, predict before any experiment which outcome they fall into. This has to be done for many pairs, so it needs a computational workflow that runs automatically.</p>
+      </div>
+      <div class="rv" style="--d:.12s">
+        <h3 style="margin-top:0">Why it is hard</h3>
+        <ul class="pts">
+          <li><b>The energy differences are tiny.</b> At room temperature the entropy of a random 1:1 mixture is worth about 18 meV/ligand, and an ordered pattern has to compete with that. Yet within one pattern, a different way of packing the molecules already shifts the energy by tens of meV/ligand.</li>
+          <li><b>Most ligands have no crystal structure.</b> The workflow cannot start from an experimental structure. It has to build one from the molecular formula.</li>
+        </ul>
+        <p class="note">Energy unit meV/ligand: the energy of the whole structure divided by the number of ligands. 1 kcal/mol is about 43 meV.</p>
+      </div>
+    </div>
+
+    <h3 class="rv">How do we know the workflow is right? Test it first where the answer is known</h3>
+    <div class="cases2">
+      <a class="card sys tilt rv" href="#case1">
+        <div class="mols"><div class="mol"><svg role="img" aria-label="R-MePEA" version='1.1' baseProfile='full'              xmlns='http://www.w3.org/2000/svg'                      xmlns:rdkit='http://www.rdkit.org/xml'                      xmlns:xlink='http://www.w3.org/1999/xlink'                  xml:space='preserve' width='147px' height='90px' viewBox='0 0 147 90'><!-- END OF HEADER --><path class='bond-0 atom-0 atom-1' d='M 41.3,33.8 L 47.1,32.6' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-0 atom-0 atom-1' d='M 47.1,32.6 L 53.0,31.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-1 atom-1 atom-2' d='M 53.0,31.5 L 67.9,48.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 67.9,48.7 L 62.0,70.8 L 58.8,69.7 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='bond-3 atom-2 atom-4' d='M 67.9,48.7 L 90.3,44.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 90.3,44.4 L 105.2,61.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 94.1,43.7 L 106.5,57.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 105.2,61.6 L 127.5,57.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 127.5,57.3 L 135.0,35.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 124.9,54.4 L 131.1,36.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 135.0,35.8 L 120.1,18.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-8 atom-9' d='M 120.1,18.6 L 97.7,22.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-8 atom-9' d='M 118.8,22.3 L 100.3,25.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-9 atom-9 atom-4' d='M 97.7,22.9 L 90.3,44.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path d='M 52.7,31.6 L 53.0,31.5 L 53.7,32.4' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 67.1,47.9 L 67.9,48.7 L 69.0,48.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 104.4,60.8 L 105.2,61.6 L 106.3,61.4' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 126.4,57.5 L 127.5,57.3 L 127.9,56.3' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 134.6,36.9 L 135.0,35.8 L 134.2,35.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 120.8,19.5 L 120.1,18.6 L 119.0,18.8' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 98.8,22.7 L 97.7,22.9 L 97.3,24.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='atom-0' d='M 11.5 30.9L 12.9 30.9L 12.9 35.1L 17.9 35.1L 17.9 30.9L 19.3 30.9L 19.3 40.8L 17.9 40.8L 17.9 36.2L 12.9 36.2L 12.9 40.8L 11.5 40.8L 11.5 30.9' fill='#0000FF'/><path class='atom-0' d='M 24.3 42.3Q 25.0 42.5, 25.3 42.9Q 25.6 43.3, 25.6 43.9Q 25.6 44.5, 25.3 44.9Q 25.0 45.3, 24.5 45.6Q 24.0 45.8, 23.4 45.8Q 22.7 45.8, 22.1 45.6Q 21.6 45.3, 21.2 44.8L 21.7 44.3Q 22.1 44.7, 22.5 44.9Q 22.8 45.1, 23.4 45.1Q 23.9 45.1, 24.3 44.8Q 24.7 44.4, 24.7 43.9Q 24.7 43.3, 24.3 43.0Q 23.9 42.7, 23.1 42.7L 22.6 42.7L 22.6 42.0L 23.1 42.0Q 23.8 42.0, 24.1 41.7Q 24.5 41.4, 24.5 40.8Q 24.5 40.4, 24.2 40.1Q 23.9 39.8, 23.4 39.8Q 22.8 39.8, 22.5 40.0Q 22.1 40.2, 21.9 40.7L 21.2 40.4Q 21.5 39.8, 22.0 39.5Q 22.6 39.1, 23.4 39.1Q 24.3 39.1, 24.9 39.6Q 25.5 40.0, 25.5 40.8Q 25.5 41.3, 25.2 41.7Q 24.9 42.1, 24.3 42.3' fill='#0000FF'/><path class='atom-0' d='M 28.4 30.9L 31.7 36.1Q 32.0 36.6, 32.5 37.6Q 33.0 38.5, 33.0 38.6L 33.0 30.9L 34.4 30.9L 34.4 40.8L 33.0 40.8L 29.5 35.0Q 29.1 34.4, 28.7 33.6Q 28.3 32.8, 28.1 32.6L 28.1 40.8L 26.8 40.8L 26.8 30.9L 28.4 30.9' fill='#0000FF'/><path class='atom-0' d='M 36.2 32.6L 38.0 32.6L 38.0 30.8L 38.8 30.8L 38.8 32.6L 40.6 32.6L 40.6 33.3L 38.8 33.3L 38.8 35.2L 38.0 35.2L 38.0 33.3L 36.2 33.3L 36.2 32.6' fill='#0000FF'/></svg><span>R-MePEA</span></div><div class="mol"><svg role="img" aria-label="C4A" version='1.1' baseProfile='full'              xmlns='http://www.w3.org/2000/svg'                      xmlns:rdkit='http://www.rdkit.org/xml'                      xmlns:xlink='http://www.w3.org/1999/xlink'                  xml:space='preserve' width='129px' height='62px' viewBox='0 0 129 62'><!-- END OF HEADER --><path class='bond-0 atom-0 atom-1' d='M 115.7,27.5 L 94.9,39.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-1 atom-1 atom-2' d='M 94.9,39.5 L 74.1,27.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 74.1,27.5 L 53.3,39.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 53.3,39.5 L 45.3,34.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 45.3,34.9 L 37.2,30.2' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path d='M 96.0,38.9 L 94.9,39.5 L 93.9,38.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 75.2,28.1 L 74.1,27.5 L 73.1,28.1' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 54.4,38.9 L 53.3,39.5 L 52.9,39.3' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='atom-4' d='M 12.9 22.4L 14.3 22.4L 14.3 26.8L 19.5 26.8L 19.5 22.4L 20.9 22.4L 20.9 32.6L 19.5 32.6L 19.5 27.9L 14.3 27.9L 14.3 32.6L 12.9 32.6L 12.9 22.4' fill='#0000FF'/><path class='atom-4' d='M 26.1 34.2Q 26.8 34.4, 27.1 34.8Q 27.4 35.2, 27.4 35.9Q 27.4 36.5, 27.1 36.9Q 26.8 37.3, 26.3 37.6Q 25.8 37.8, 25.1 37.8Q 24.4 37.8, 23.8 37.6Q 23.3 37.3, 22.9 36.8L 23.4 36.3Q 23.8 36.7, 24.2 36.9Q 24.5 37.1, 25.1 37.1Q 25.7 37.1, 26.1 36.7Q 26.5 36.4, 26.5 35.9Q 26.5 35.2, 26.1 34.9Q 25.7 34.6, 24.9 34.6L 24.4 34.6L 24.4 33.9L 24.8 33.9Q 25.5 33.9, 25.9 33.6Q 26.3 33.2, 26.3 32.6Q 26.3 32.2, 26.0 32.0Q 25.7 31.7, 25.1 31.7Q 24.5 31.7, 24.2 31.9Q 23.9 32.1, 23.6 32.6L 22.9 32.2Q 23.2 31.7, 23.7 31.3Q 24.3 30.9, 25.1 30.9Q 26.1 30.9, 26.7 31.4Q 27.3 31.9, 27.3 32.6Q 27.3 33.2, 27.0 33.6Q 26.7 34.0, 26.1 34.2' fill='#0000FF'/><path class='atom-4' d='M 30.3 22.4L 33.6 27.8Q 34.0 28.4, 34.5 29.3Q 35.0 30.3, 35.1 30.4L 35.1 22.4L 36.4 22.4L 36.4 32.6L 35.0 32.6L 31.4 26.7Q 31.0 26.0, 30.6 25.2Q 30.1 24.5, 30.0 24.2L 30.0 32.6L 28.7 32.6L 28.7 22.4L 30.3 22.4' fill='#0000FF'/><path class='atom-4' d='M 38.4 24.3L 40.2 24.3L 40.2 22.4L 40.9 22.4L 40.9 24.3L 42.8 24.3L 42.8 25.0L 40.9 25.0L 40.9 26.9L 40.2 26.9L 40.2 25.0L 38.4 25.0L 38.4 24.3' fill='#0000FF'/></svg><span>C4A</span></div></div>
+        <div class="top"><h4>R-MePEA / C4A</h4><span class="chip or">Case study 1</span></div>
+        <p><b>Known answer: a checkerboard.</b> In experiment the two ligands crystallize together at 1:1 and alternate one by one in each layer. The workflow should put the checkerboard first.</p>
+      </a>
+      <a class="card sys tilt rv" href="#case2" style="--d:.1s">
+        <div class="mols"><div class="mol"><svg role="img" aria-label="FCA3" version='1.1' baseProfile='full'              xmlns='http://www.w3.org/2000/svg'                      xmlns:rdkit='http://www.rdkit.org/xml'                      xmlns:xlink='http://www.w3.org/1999/xlink'                  xml:space='preserve' width='184px' height='102px' viewBox='0 0 184 102'><!-- END OF HEADER --><path class='bond-0 atom-0 atom-1' d='M 40.1,45.1 L 43.2,43.3' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-0 atom-0 atom-1' d='M 43.2,43.3 L 46.4,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-1 atom-1 atom-2' d='M 46.4,41.5 L 62.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 62.3,50.7 L 67.8,47.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 67.8,47.6 L 73.2,44.4' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 83.5,44.4 L 88.9,47.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 88.9,47.6 L 94.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 94.3,50.7 L 110.3,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 110.3,41.5 L 126.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 110.3,44.7 L 123.5,52.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 126.3,50.7 L 142.3,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 143.7,42.3 L 143.7,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 143.7,35.5 L 143.7,28.8' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 140.9,42.3 L 140.9,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 140.9,35.5 L 140.9,28.8' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-7 atom-9' d='M 142.3,41.5 L 147.7,44.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-7 atom-9' d='M 147.7,44.6 L 153.1,47.7' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-9 atom-6 atom-10' d='M 126.3,50.7 L 126.3,69.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-10 atom-10 atom-11' d='M 126.3,69.2 L 110.3,78.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-10 atom-10 atom-11' d='M 123.5,67.6 L 110.3,75.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-11 atom-11 atom-12' d='M 110.3,78.4 L 94.3,69.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-12 atom-12 atom-13' d='M 94.3,69.2 L 88.1,72.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-12 atom-12 atom-13' d='M 88.1,72.7 L 81.9,76.3' style='fill:none;fill-rule:evenodd;stroke:#33CCCC;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-13 atom-12 atom-4' d='M 94.3,69.2 L 94.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-13 atom-12 atom-4' d='M 97.1,67.6 L 97.1,52.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path d='M 46.2,41.5 L 46.4,41.5 L 47.2,41.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 61.5,50.2 L 62.3,50.7 L 62.6,50.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 109.5,41.9 L 110.3,41.5 L 111.1,41.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 141.5,41.9 L 142.3,41.5 L 142.6,41.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 126.3,68.2 L 126.3,69.2 L 125.5,69.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 111.1,77.9 L 110.3,78.4 L 109.5,77.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='atom-0' d='M 11.3 45.7L 12.6 45.7L 12.6 49.9L 17.7 49.9L 17.7 45.7L 19.0 45.7L 19.0 55.6L 17.7 55.6L 17.7 51.1L 12.6 51.1L 12.6 55.6L 11.3 55.6L 11.3 45.7' fill='#0000FF'/><path class='atom-0' d='M 24.1 57.2Q 24.7 57.3, 25.0 57.8Q 25.3 58.2, 25.3 58.8Q 25.3 59.4, 25.1 59.8Q 24.8 60.2, 24.3 60.5Q 23.8 60.7, 23.1 60.7Q 22.4 60.7, 21.9 60.5Q 21.4 60.2, 20.9 59.7L 21.5 59.2Q 21.9 59.6, 22.2 59.8Q 22.6 60.0, 23.1 60.0Q 23.7 60.0, 24.1 59.6Q 24.4 59.3, 24.4 58.8Q 24.4 58.1, 24.0 57.8Q 23.7 57.5, 22.9 57.5L 22.4 57.5L 22.4 56.9L 22.8 56.9Q 23.5 56.9, 23.9 56.6Q 24.3 56.2, 24.3 55.7Q 24.3 55.2, 24.0 55.0Q 23.7 54.7, 23.1 54.7Q 22.6 54.7, 22.2 54.9Q 21.9 55.1, 21.6 55.6L 21.0 55.3Q 21.2 54.7, 21.8 54.4Q 22.3 54.0, 23.1 54.0Q 24.1 54.0, 24.6 54.4Q 25.2 54.9, 25.2 55.7Q 25.2 56.2, 24.9 56.6Q 24.6 56.9, 24.1 57.2' fill='#0000FF'/><path class='atom-0' d='M 28.2 45.7L 31.4 51.0Q 31.7 51.5, 32.3 52.4Q 32.8 53.4, 32.8 53.4L 32.8 45.7L 34.1 45.7L 34.1 55.6L 32.8 55.6L 29.3 49.9Q 28.9 49.2, 28.4 48.5Q 28.0 47.7, 27.9 47.5L 27.9 55.6L 26.6 55.6L 26.6 45.7L 28.2 45.7' fill='#0000FF'/><path class='atom-0' d='M 36.0 47.5L 37.7 47.5L 37.7 45.7L 38.5 45.7L 38.5 47.5L 40.3 47.5L 40.3 48.2L 38.5 48.2L 38.5 50.0L 37.7 50.0L 37.7 48.2L 36.0 48.2L 36.0 47.5' fill='#0000FF'/><path class='atom-3' d='M 73.8 41.5Q 73.8 39.1, 75.0 37.8Q 76.1 36.4, 78.3 36.4Q 80.5 36.4, 81.7 37.8Q 82.9 39.1, 82.9 41.5Q 82.9 43.9, 81.7 45.3Q 80.5 46.6, 78.3 46.6Q 76.2 46.6, 75.0 45.3Q 73.8 43.9, 73.8 41.5M 78.3 45.5Q 79.9 45.5, 80.7 44.5Q 81.5 43.5, 81.5 41.5Q 81.5 39.5, 80.7 38.6Q 79.9 37.6, 78.3 37.6Q 76.8 37.6, 76.0 38.5Q 75.2 39.5, 75.2 41.5Q 75.2 43.5, 76.0 44.5Q 76.8 45.5, 78.3 45.5' fill='#FF0000'/><path class='atom-8' d='M 137.8 23.0Q 137.8 20.6, 138.9 19.3Q 140.1 18.0, 142.3 18.0Q 144.5 18.0, 145.7 19.3Q 146.9 20.6, 146.9 23.0Q 146.9 25.4, 145.7 26.8Q 144.5 28.2, 142.3 28.2Q 140.1 28.2, 138.9 26.8Q 137.8 25.4, 137.8 23.0M 142.3 27.0Q 143.8 27.0, 144.6 26.0Q 145.5 25.0, 145.5 23.0Q 145.5 21.1, 144.6 20.1Q 143.8 19.1, 142.3 19.1Q 140.8 19.1, 140.0 20.1Q 139.2 21.1, 139.2 23.0Q 139.2 25.0, 140.0 26.0Q 140.8 27.0, 142.3 27.0' fill='#FF0000'/><path class='atom-9' d='M 153.8 50.7Q 153.8 48.3, 154.9 47.0Q 156.1 45.7, 158.3 45.7Q 160.5 45.7, 161.7 47.0Q 162.9 48.3, 162.9 50.7Q 162.9 53.1, 161.7 54.5Q 160.5 55.9, 158.3 55.9Q 156.1 55.9, 154.9 54.5Q 153.8 53.1, 153.8 50.7M 158.3 54.7Q 159.8 54.7, 160.6 53.7Q 161.5 52.7, 161.5 50.7Q 161.5 48.8, 160.6 47.8Q 159.8 46.8, 158.3 46.8Q 156.8 46.8, 156.0 47.8Q 155.2 48.8, 155.2 50.7Q 155.2 52.7, 156.0 53.7Q 156.8 54.7, 158.3 54.7' fill='#FF0000'/><path class='atom-9' d='M 164.4 45.8L 165.7 45.8L 165.7 50.0L 170.8 50.0L 170.8 45.8L 172.2 45.8L 172.2 55.7L 170.8 55.7L 170.8 51.1L 165.7 51.1L 165.7 55.7L 164.4 55.7L 164.4 45.8' fill='#FF0000'/><path class='atom-13' d='M 75.4 73.4L 81.3 73.4L 81.3 74.6L 76.7 74.6L 76.7 77.6L 80.8 77.6L 80.8 78.7L 76.7 78.7L 76.7 83.3L 75.4 83.3L 75.4 73.4' fill='#33CCCC'/></svg><span>FCA3</span></div><div class="mol"><svg role="img" aria-label="BrCA3" version='1.1' baseProfile='full'              xmlns='http://www.w3.org/2000/svg'                      xmlns:rdkit='http://www.rdkit.org/xml'                      xmlns:xlink='http://www.w3.org/1999/xlink'                  xml:space='preserve' width='184px' height='102px' viewBox='0 0 184 102'><!-- END OF HEADER --><path class='bond-0 atom-0 atom-1' d='M 40.1,45.1 L 43.2,43.3' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-0 atom-0 atom-1' d='M 43.2,43.3 L 46.4,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-1 atom-1 atom-2' d='M 46.4,41.5 L 62.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 62.3,50.7 L 67.8,47.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 67.8,47.6 L 73.2,44.4' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 83.5,44.4 L 88.9,47.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 88.9,47.6 L 94.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 94.3,50.7 L 110.3,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 110.3,41.5 L 126.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 110.3,44.7 L 123.5,52.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 126.3,50.7 L 142.3,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 143.7,42.3 L 143.7,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 143.7,35.5 L 143.7,28.8' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 140.9,42.3 L 140.9,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 140.9,35.5 L 140.9,28.8' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-7 atom-9' d='M 142.3,41.5 L 147.7,44.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-7 atom-9' d='M 147.7,44.6 L 153.1,47.7' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-9 atom-6 atom-10' d='M 126.3,50.7 L 126.3,69.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-10 atom-10 atom-11' d='M 126.3,69.2 L 110.3,78.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-10 atom-10 atom-11' d='M 123.5,67.6 L 110.3,75.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-11 atom-11 atom-12' d='M 110.3,78.4 L 94.3,69.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-12 atom-12 atom-13' d='M 94.3,69.2 L 87.7,73.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-12 atom-12 atom-13' d='M 87.7,73.0 L 81.0,76.8' style='fill:none;fill-rule:evenodd;stroke:#7F4C19;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-13 atom-12 atom-4' d='M 94.3,69.2 L 94.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-13 atom-12 atom-4' d='M 97.1,67.6 L 97.1,52.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path d='M 46.2,41.5 L 46.4,41.5 L 47.2,41.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 61.5,50.2 L 62.3,50.7 L 62.6,50.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 109.5,41.9 L 110.3,41.5 L 111.1,41.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 141.5,41.9 L 142.3,41.5 L 142.6,41.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 126.3,68.2 L 126.3,69.2 L 125.5,69.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 111.1,77.9 L 110.3,78.4 L 109.5,77.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='atom-0' d='M 11.3 45.7L 12.6 45.7L 12.6 49.9L 17.7 49.9L 17.7 45.7L 19.0 45.7L 19.0 55.6L 17.7 55.6L 17.7 51.1L 12.6 51.1L 12.6 55.6L 11.3 55.6L 11.3 45.7' fill='#0000FF'/><path class='atom-0' d='M 24.1 57.2Q 24.7 57.3, 25.0 57.8Q 25.3 58.2, 25.3 58.8Q 25.3 59.4, 25.1 59.8Q 24.8 60.2, 24.3 60.5Q 23.8 60.7, 23.1 60.7Q 22.4 60.7, 21.9 60.5Q 21.4 60.2, 20.9 59.7L 21.5 59.2Q 21.9 59.6, 22.2 59.8Q 22.6 60.0, 23.1 60.0Q 23.7 60.0, 24.1 59.6Q 24.4 59.3, 24.4 58.8Q 24.4 58.1, 24.0 57.8Q 23.7 57.5, 22.9 57.5L 22.4 57.5L 22.4 56.9L 22.8 56.9Q 23.5 56.9, 23.9 56.6Q 24.3 56.2, 24.3 55.7Q 24.3 55.2, 24.0 55.0Q 23.7 54.7, 23.1 54.7Q 22.6 54.7, 22.2 54.9Q 21.9 55.1, 21.6 55.6L 21.0 55.3Q 21.2 54.7, 21.8 54.4Q 22.3 54.0, 23.1 54.0Q 24.1 54.0, 24.6 54.4Q 25.2 54.9, 25.2 55.7Q 25.2 56.2, 24.9 56.6Q 24.6 56.9, 24.1 57.2' fill='#0000FF'/><path class='atom-0' d='M 28.2 45.7L 31.4 51.0Q 31.7 51.5, 32.3 52.4Q 32.8 53.4, 32.8 53.4L 32.8 45.7L 34.1 45.7L 34.1 55.6L 32.8 55.6L 29.3 49.9Q 28.9 49.2, 28.4 48.5Q 28.0 47.7, 27.9 47.5L 27.9 55.6L 26.6 55.6L 26.6 45.7L 28.2 45.7' fill='#0000FF'/><path class='atom-0' d='M 36.0 47.5L 37.7 47.5L 37.7 45.7L 38.5 45.7L 38.5 47.5L 40.3 47.5L 40.3 48.2L 38.5 48.2L 38.5 50.0L 37.7 50.0L 37.7 48.2L 36.0 48.2L 36.0 47.5' fill='#0000FF'/><path class='atom-3' d='M 73.8 41.5Q 73.8 39.1, 75.0 37.8Q 76.1 36.4, 78.3 36.4Q 80.5 36.4, 81.7 37.8Q 82.9 39.1, 82.9 41.5Q 82.9 43.9, 81.7 45.3Q 80.5 46.6, 78.3 46.6Q 76.2 46.6, 75.0 45.3Q 73.8 43.9, 73.8 41.5M 78.3 45.5Q 79.9 45.5, 80.7 44.5Q 81.5 43.5, 81.5 41.5Q 81.5 39.5, 80.7 38.6Q 79.9 37.6, 78.3 37.6Q 76.8 37.6, 76.0 38.5Q 75.2 39.5, 75.2 41.5Q 75.2 43.5, 76.0 44.5Q 76.8 45.5, 78.3 45.5' fill='#FF0000'/><path class='atom-8' d='M 137.8 23.0Q 137.8 20.6, 138.9 19.3Q 140.1 18.0, 142.3 18.0Q 144.5 18.0, 145.7 19.3Q 146.9 20.6, 146.9 23.0Q 146.9 25.4, 145.7 26.8Q 144.5 28.2, 142.3 28.2Q 140.1 28.2, 138.9 26.8Q 137.8 25.4, 137.8 23.0M 142.3 27.0Q 143.8 27.0, 144.6 26.0Q 145.5 25.0, 145.5 23.0Q 145.5 21.1, 144.6 20.1Q 143.8 19.1, 142.3 19.1Q 140.8 19.1, 140.0 20.1Q 139.2 21.1, 139.2 23.0Q 139.2 25.0, 140.0 26.0Q 140.8 27.0, 142.3 27.0' fill='#FF0000'/><path class='atom-9' d='M 153.8 50.7Q 153.8 48.3, 154.9 47.0Q 156.1 45.7, 158.3 45.7Q 160.5 45.7, 161.7 47.0Q 162.9 48.3, 162.9 50.7Q 162.9 53.1, 161.7 54.5Q 160.5 55.9, 158.3 55.9Q 156.1 55.9, 154.9 54.5Q 153.8 53.1, 153.8 50.7M 158.3 54.7Q 159.8 54.7, 160.6 53.7Q 161.5 52.7, 161.5 50.7Q 161.5 48.8, 160.6 47.8Q 159.8 46.8, 158.3 46.8Q 156.8 46.8, 156.0 47.8Q 155.2 48.8, 155.2 50.7Q 155.2 52.7, 156.0 53.7Q 156.8 54.7, 158.3 54.7' fill='#FF0000'/><path class='atom-9' d='M 164.4 45.8L 165.7 45.8L 165.7 50.0L 170.8 50.0L 170.8 45.8L 172.2 45.8L 172.2 55.7L 170.8 55.7L 170.8 51.1L 165.7 51.1L 165.7 55.7L 164.4 55.7L 164.4 45.8' fill='#FF0000'/><path class='atom-13' d='M 73.2 78.1Q 74.1 78.4, 74.6 79.0Q 75.1 79.6, 75.1 80.4Q 75.1 81.8, 74.2 82.6Q 73.3 83.3, 71.7 83.3L 68.4 83.3L 68.4 73.4L 71.3 73.4Q 73.0 73.4, 73.8 74.1Q 74.7 74.8, 74.7 76.1Q 74.7 77.6, 73.2 78.1M 69.7 74.6L 69.7 77.7L 71.3 77.7Q 72.3 77.7, 72.8 77.3Q 73.3 76.9, 73.3 76.1Q 73.3 74.6, 71.3 74.6L 69.7 74.6M 71.7 82.2Q 72.7 82.2, 73.2 81.8Q 73.7 81.3, 73.7 80.4Q 73.7 79.6, 73.1 79.2Q 72.6 78.8, 71.5 78.8L 69.7 78.8L 69.7 82.2L 71.7 82.2' fill='#7F4C19'/><path class='atom-13' d='M 77.3 76.1L 77.5 77.1Q 78.2 76.0, 79.5 76.0Q 79.9 76.0, 80.4 76.2L 80.2 77.3Q 79.6 77.2, 79.3 77.2Q 78.7 77.2, 78.3 77.4Q 77.9 77.7, 77.6 78.2L 77.6 83.3L 76.3 83.3L 76.3 76.1L 77.3 76.1' fill='#7F4C19'/></svg><span>BrCA3</span></div></div>
+        <div class="top"><h4>FCA3 / BrCA3</h4><span class="chip ink">Case study 2</span></div>
+        <p><b>Known answer: no ordered pattern.</b> The two ligands differ by one atom; in the crystal about 9% of the sites hold BrCA3, with no fixed pattern. The new difficulty: the acid groups at the far ends pair up.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 2 workflow: overview, steps 1-2 =============== -->
+<section class="band wash sec" id="flow">
+  <div class="wrap">
+    <p class="tag rv"><i class="ink"></i>Workflow</p>
+    <h2 class="rv">The workflow: from two molecular formulas to the most stable arrangement</h2>
+    <p class="sub rv">Five steps. The key design choice is a division of labour: the cheap but inaccurate classical force field only produces candidate structures, and every energy decision is left to the more accurate machine-learned potential MH-1. Each step is explained below.</p>
+    <div class="pipe rv">
+      <div class="ps" style="--i:0"><h4>Force field</h4><p>From the formula, build a classical force field for each ligand.</p><code>xTB · ORCA · GAFF2</code></div>
+      <div class="ps" style="--i:1"><h4>Build</h4><p>One inorganic layer with 32 ligands; 24 arrangements and 2 pure phases are listed.</p><code>4×4 slab</code></div>
+      <div class="ps" style="--i:2"><span class="chip red">structures only</span><h4>Force-field MD</h4><p>Let the ligands move and try out different packings.</p><code>LAMMPS · CPU</code></div>
+      <div class="ps" style="--i:3"><span class="chip blue">every energy decision</span><h4>MH-1 relaxation</h4><p>8 structures per arrangement, each optimized and scored.</p><code>MACE-MH-1 · GPU</code></div>
+      <div class="ps" style="--i:4"><h4>Rank</h4><p>Compare mixing energies; report the most stable arrangement with its uncertainty.</p><code>bootstrap</code></div>
+    </div>
+
+    <div class="stepd">
+      <div class="rv">
+        <h3>Step 1: build a force field for each ligand</h3>
+        <p>A <b>force field</b> is a simplified energy formula: atoms are charged balls, and spring-like terms describe bond lengths, angles and torsions. It is very fast, fast enough to simulate a thousand atoms moving for hundreds of picoseconds.</p>
+        <p>The only input is the ligand's formula (SMILES, one line of text). The program finds a few low-energy shapes of the molecule, computes the charge on every atom with the quantum-mechanical method DFT, applies the general organic force field GAFF2, and checks the result automatically.</p>
+        <p>The charges come from DFT because the electrostatics between ligands directly set the energy differences between arrangements.</p>
+      </div>
+      <div class="card rv" style="--d:.12s">
+        <h4>Example: the ligand R-MePEA</h4>
+        <code class="smi">[NH3+]C[C@H](C)c1ccccc1</code>
+        <div class="mols" style="border:0;min-height:0;padding:6px 0 4px"><div class="mol"><svg role="img" aria-label="R-MePEA" version='1.1' baseProfile='full'              xmlns='http://www.w3.org/2000/svg'                      xmlns:rdkit='http://www.rdkit.org/xml'                      xmlns:xlink='http://www.w3.org/1999/xlink'                  xml:space='preserve' width='147px' height='90px' viewBox='0 0 147 90'><!-- END OF HEADER --><path class='bond-0 atom-0 atom-1' d='M 41.3,33.8 L 47.1,32.6' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-0 atom-0 atom-1' d='M 47.1,32.6 L 53.0,31.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-1 atom-1 atom-2' d='M 53.0,31.5 L 67.9,48.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 67.9,48.7 L 62.0,70.8 L 58.8,69.7 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='bond-3 atom-2 atom-4' d='M 67.9,48.7 L 90.3,44.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 90.3,44.4 L 105.2,61.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 94.1,43.7 L 106.5,57.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 105.2,61.6 L 127.5,57.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 127.5,57.3 L 135.0,35.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 124.9,54.4 L 131.1,36.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 135.0,35.8 L 120.1,18.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-8 atom-9' d='M 120.1,18.6 L 97.7,22.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-8 atom-9' d='M 118.8,22.3 L 100.3,25.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-9 atom-9 atom-4' d='M 97.7,22.9 L 90.3,44.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path d='M 52.7,31.6 L 53.0,31.5 L 53.7,32.4' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 67.1,47.9 L 67.9,48.7 L 69.0,48.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 104.4,60.8 L 105.2,61.6 L 106.3,61.4' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 126.4,57.5 L 127.5,57.3 L 127.9,56.3' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 134.6,36.9 L 135.0,35.8 L 134.2,35.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 120.8,19.5 L 120.1,18.6 L 119.0,18.8' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 98.8,22.7 L 97.7,22.9 L 97.3,24.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='atom-0' d='M 11.5 30.9L 12.9 30.9L 12.9 35.1L 17.9 35.1L 17.9 30.9L 19.3 30.9L 19.3 40.8L 17.9 40.8L 17.9 36.2L 12.9 36.2L 12.9 40.8L 11.5 40.8L 11.5 30.9' fill='#0000FF'/><path class='atom-0' d='M 24.3 42.3Q 25.0 42.5, 25.3 42.9Q 25.6 43.3, 25.6 43.9Q 25.6 44.5, 25.3 44.9Q 25.0 45.3, 24.5 45.6Q 24.0 45.8, 23.4 45.8Q 22.7 45.8, 22.1 45.6Q 21.6 45.3, 21.2 44.8L 21.7 44.3Q 22.1 44.7, 22.5 44.9Q 22.8 45.1, 23.4 45.1Q 23.9 45.1, 24.3 44.8Q 24.7 44.4, 24.7 43.9Q 24.7 43.3, 24.3 43.0Q 23.9 42.7, 23.1 42.7L 22.6 42.7L 22.6 42.0L 23.1 42.0Q 23.8 42.0, 24.1 41.7Q 24.5 41.4, 24.5 40.8Q 24.5 40.4, 24.2 40.1Q 23.9 39.8, 23.4 39.8Q 22.8 39.8, 22.5 40.0Q 22.1 40.2, 21.9 40.7L 21.2 40.4Q 21.5 39.8, 22.0 39.5Q 22.6 39.1, 23.4 39.1Q 24.3 39.1, 24.9 39.6Q 25.5 40.0, 25.5 40.8Q 25.5 41.3, 25.2 41.7Q 24.9 42.1, 24.3 42.3' fill='#0000FF'/><path class='atom-0' d='M 28.4 30.9L 31.7 36.1Q 32.0 36.6, 32.5 37.6Q 33.0 38.5, 33.0 38.6L 33.0 30.9L 34.4 30.9L 34.4 40.8L 33.0 40.8L 29.5 35.0Q 29.1 34.4, 28.7 33.6Q 28.3 32.8, 28.1 32.6L 28.1 40.8L 26.8 40.8L 26.8 30.9L 28.4 30.9' fill='#0000FF'/><path class='atom-0' d='M 36.2 32.6L 38.0 32.6L 38.0 30.8L 38.8 30.8L 38.8 32.6L 40.6 32.6L 40.6 33.3L 38.8 33.3L 38.8 35.2L 38.0 35.2L 38.0 33.3L 36.2 33.3L 36.2 32.6' fill='#0000FF'/></svg><span>R-MePEA</span></div></div>
+        <div class="chain"><span>SMILES</span><i></i><span>low-energy shapes<small>xTB</small></span><i></i><span>atomic charges<small>DFT · ORCA</small></span><i></i><span>force field<small>GAFF2</small></span><i></i><span>automatic check</span></div>
+      </div>
+    </div>
+
+    <div class="stepd">
+      <div class="rv">
+        <h3>Step 2: build the structures and list the arrangements to compare</h3>
+        <p>The model is one inorganic layer with 4×4 = 16 pockets on each face, 32 ligands in all, repeated periodically in the plane. An <b>arrangement</b> says which of the 32 pockets hold A and which hold B.</p>
+        <p>With A and B half each, we compare 24 arrangements: checkerboards, stripes, double stripes, one face all A and the other all B, 4 random ones, and more. Two <b>pure phases</b>, all A and all B, are added as the reference for phase separation.</p>
+        <p>To build a structure, the ligands are placed upright in their pockets and then spread out by a packing program so that no atoms overlap.</p>
+      </div>
+      <div class="card rv" style="--d:.12s">
+        <h4>A few of the 24 arrangements (the 4×4 pockets of the top face)</h4>
+        <div class="arrs">
+          <div class="bdw"><span class="board" data-p="BABA/ABAB/BABA/ABAB" style="--cell:22px"></span>checkerboard</div>
+          <div class="bdw"><span class="board" data-p="ABAB/ABAB/ABAB/ABAB" style="--cell:22px"></span>stripes</div>
+          <div class="bdw"><span class="board" data-p="AABB/AABB/AABB/AABB" style="--cell:22px"></span>double stripes</div>
+          <div class="bdw"><span class="board" data-p="BAAB/BBAA/ABBA/AABB" style="--cell:22px"></span>diagonal double stripes</div>
+          <div class="bdw"><span class="board" data-p="ABBA/BAAB/AABA/BBAB" style="--cell:22px"></span>random (sketch)</div>
+          <div class="bdw"><span class="board" data-p="AAAA/AAAA/AAAA/AAAA" style="--cell:22px"></span>top all A, bottom all B</div>
+        </div>
+        <p class="note">Black is A, white is B.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 2 workflow: step 3, force field =============== -->
+<section class="band sec" id="ff">
+  <div class="wrap">
+    <p class="tag rv"><i class="red"></i>Workflow · step 3</p>
+    <h2 class="rv">Step 3: force-field MD produces many packings, but its energies are not used</h2>
+    <div class="two even" style="margin-top:clamp(18px,2.6vw,30px)">
+      <div class="rv">
+        <p class="txt">Within one arrangement the ligands can still tilt in different directions, take different shapes (<b>conformers</b>) and pack in different ways. Which packing is best is not known in advance, so the molecules have to try for themselves.</p>
+        <p class="txt">The tool is <b>molecular dynamics (MD)</b>: atoms move under the forces of the force field. Each arrangement gets two independent runs, first at 298 K and then through three anneals: heating to 400 K and cooling back to 298 K, which gives the structure a chance to switch to another packing.</p>
+        <p class="txt">Only a force field can afford simulations this long.</p>
+      </div>
+      <div class="card rv" style="--d:.12s">
+        <h4>Temperature programme of one run (schematic)</h4>
+        <div class="fig" style="height:210px"><svg id="tprog" role="img" aria-label="298 K for 210 ps, then three anneals to 400 K of 600 ps each; one structure is taken from each of the four 298 K plateaus"></svg></div>
+        <p class="note">The four orange windows are the 298 K plateaus; one structure is taken from each. The two runs give 8 structures, which go to step 4.</p>
+      </div>
+    </div>
+
+    <h3 class="rv">Why not let the force field's energies choose? Because it judges wrongly</h3>
+    <p class="sub rv">We tested this on the system of case study 1. It has an experimental crystal structure: a stable structure that really grows. One layer of the crystal was put into the same model and compared in energy with the best structure the workflow found by itself. The experimental structure should be the lower one.</p>
+    <div class="two">
+      <div class="card flip rv">
+        <h4>Is the experimental structure above or below the best structure found by the workflow? (meV/ligand)</h4>
+        <div class="fl-ax"><span>← experimental structure more stable (as it should be)</span><span>experimental structure less stable →</span></div>
+        <div class="fl-body">
+          <div class="fl-row"><div class="fl-lab rt">Force field, optimized from the experimental coordinates</div><div class="fl-trk"><span class="g bar2 ff" style="width:27.1%"></span><b style="right:calc(22.9% + 9px)" data-n="92" data-pre="+">+92</b></div></div>
+          <div class="fl-row"><div class="fl-lab rt">Force field, starting from the MH-1 structure</div><div class="fl-trk"><span class="g bar2 ff" style="width:34.1%;--d:.3s"></span><b style="right:calc(15.9% + 9px)" data-n="116" data-pre="+">+116</b></div></div>
+          <div class="fl-row"><div class="fl-lab">MH-1 (machine-learned potential)</div><div class="fl-trk"><span class="g r bar2 mh" style="width:34.7%;--d:.55s"></span><b style="left:calc(15.3% + 9px)" data-n="-118">−118</b></div></div>
+        </div>
+        <p class="fl-zero">0 = the best structure found by the workflow</p>
+        <p class="note">The force field says the experimental structure is less stable; MH-1 says it is more stable; they differ by about 210 meV/ligand. If force-field energies chose the structures, the real crystal structure would be discarded.</p>
+      </div>
+      <div class="side">
+        <div class="stat rv">
+          <div class="duo"><b class="f"><small>Force field</small>93–205</b><b class="m"><small>MH-1</small>0.5–29</b></div>
+          <span>meV/ligand: the cost of twisting the ligands into the shapes seen in experiment. The force field overestimates it several-fold to more than a hundred-fold, so its simulations push the molecules into other shapes.</span>
+        </div>
+        <div class="stat rv" style="--d:.12s">
+          <b data-n="0.07" data-dec="2">0.07</b>
+          <span>Rank correlation between the force-field energy and the final MH-1 energy. 1 means the same ordering; 0 means no relation.</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="rv">The force field also changes the structure: use the buttons to compare</h3>
+    <div class="two even">
+      <figure class="blink rv" data-blink>
+        <div class="bl-st" style="aspect-ratio:720/552">
+          <img class="a" src="img/mc_exp_side.webp" width="720" height="552" alt="side view of the experimental layer">
+          <img class="b" src="img/mc_ffexp_side.webp" width="720" height="552" alt="the same layer after force-field MD">
+        </div>
+        <div class="bl-ctl"><button type="button" data-s="0">Experiment</button><button type="button" data-s="1">After force-field MD</button><button type="button" class="auto" data-s="auto" aria-pressed="true">Auto</button></div>
+        <figcaption>The same experimental layer after 200 ps at 298 K in the force field (side view). The straight-chain ligand C4A starts fully stretched and ends only 10% stretched; of the ring-bearing ligand MePEA, only 63% keeps its original shape.</figcaption>
+      </figure>
+      <figure class="blink rv" data-blink style="--d:.12s">
+        <div class="bl-st" style="aspect-ratio:720/552">
+          <img class="a" style="object-fit:cover" src="img/mc_rot_ff.webp" width="552" height="552" alt="inorganic layer in the force-field structure, top view">
+          <img class="b" style="object-fit:cover" src="img/mc_rot_mh1.webp" width="552" height="552" alt="inorganic layer after MH-1 optimization">
+        </div>
+        <div class="bl-ctl"><button type="button" data-s="0">Force-field structure</button><button type="button" data-s="1">After MH-1</button><button type="button" class="auto" data-s="auto" aria-pressed="true">Auto</button></div>
+        <figcaption>The same structure, inorganic layer only, seen from above. After optimization with MH-1 the octahedra are rotated in-plane by 15.1°; in the force-field structure, only 8.6°. Only MH-1 produces this rotation.</figcaption>
+      </figure>
+    </div>
+    <p class="verdict rv">So in the workflow the force field only produces candidate structures. Which structure is more stable is decided by MH-1 in the next step.</p>
+  </div>
+</section>
+
+<!-- =============== 2 workflow: steps 4-5, MH-1 =============== -->
+<section class="band wash sec" id="mh1">
+  <div class="wrap">
+    <p class="tag rv"><i class="blue"></i>Workflow · steps 4–5</p>
+    <h2 class="rv">Steps 4 and 5: MH-1 gives the energy of every structure; arrangements are then ranked by mixing energy</h2>
+    <div class="stepd" style="margin-top:clamp(16px,2.4vw,28px)">
+      <div class="rv">
+        <h3>Step 4: take 8 structures and optimize each with MH-1</h3>
+        <p><b>MH-1</b> (full name MACE-MH-1) is a machine-learned potential: an energy model trained on a large body of DFT (quantum-mechanical) results. It is close to DFT in accuracy and orders of magnitude faster.</p>
+        <p>From the MD of each arrangement 8 structures are taken. Which 8 is fixed by a rule set in advance and never by energy, to avoid the bias of picking the low ones.</p>
+        <p>Each structure is fully <b>relaxed</b> with MH-1: atoms move and the cell adjusts until the forces vanish, which gives the energy of that structure.</p>
+      </div>
+      <div class="rv" style="--d:.12s">
+        <h4>Is it affordable? The cost of one structure</h4>
+        <div class="cost">
+          <div><small>DFT, one energy only</small><b>128 cores × 15 min</b><small>140 GB of memory, atoms fixed</small></div>
+          <div class="me"><small>MH-1, full relaxation</small><b>1 GPU × 18 min</b><small>atoms and cell both optimized</small></div>
+        </div>
+        <p class="note">Each system needs hundreds of structures compared. DFT cannot afford that, hence MH-1.</p>
+      </div>
+    </div>
+
+    <h3 class="rv">Is MH-1 accurate? A structure-by-structure comparison with DFT</h3>
+    <div class="two even">
+      <div class="card rv">
+        <h4>Energies of 39 structures: MH-1 against DFT (meV/ligand, the system of case study 1)</h4>
+        <div class="fig sq"><svg id="par" role="img" aria-label="MH-1 versus DFT energies of 39 structures; all points lie close to the diagonal"></svg></div>
+        <p class="note">Each point is one structure, with its energy relative to the mean of its arrangement. A point on the dashed line means MH-1 and DFT give the same energy difference. Hover to see the arrangement.</p>
+      </div>
+      <div>
+        <div class="stats rv" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">
+          <div class="stat"><b><em data-n="2.7" data-dec="1" style="font-style:normal">2.7</em><small>meV</small></b><span>per ligand: typical deviation of MH-1 from DFT (root-mean-square error within one arrangement)</span></div>
+          <div class="stat"><b>7 / 7</b><span>arrangements in which MH-1 orders the structures exactly as DFT does</span></div>
+        </div>
+        <div class="card rv" style="margin-top:24px">
+          <h4>Why MH-1: three candidate models compared (meV/ligand, smaller is better)</h4>
+          <p class="note" style="margin:0 0 8px">Deviation from DFT</p>
+          <div class="mbs">
+            <div class="mb me"><span>MH-1</span><div class="t"><span class="g" style="width:21.4%"></span></div><b>2.7</b></div>
+            <div class="mb"><span>MATPES</span><div class="t"><span class="g" style="width:86.5%;--d:.25s"></span></div><b>10.9</b></div>
+            <div class="mb"><span>MPA-0</span><div class="t"><span class="g" style="width:100%;--d:.35s"></span></div><b>12.6</b></div>
+          </div>
+          <p class="note" style="margin:0 0 8px">Error that differs between pure A and pure B. Such an error turns directly into a false mixing energy</p>
+          <div class="mbs" style="margin-bottom:0">
+            <div class="mb me"><span>MH-1</span><div class="t"><span class="g" style="width:2.9%"></span></div><b>3</b></div>
+            <div class="mb"><span>MATPES</span><div class="t"><span class="g" style="width:72.8%;--d:.25s"></span></div><b>75</b></div>
+            <div class="mb"><span>MPA-0</span><div class="t"><span class="g" style="width:100%;--d:.35s"></span></div><b>103</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stepd">
+      <div class="rv">
+        <h3>Step 5: rank the arrangements by mixing energy</h3>
+        <p>The <b>mixing energy E<sub>mix</sub></b> answers one question: are the two ligands more stable mixed in one structure than each in its own pure structure? It is the energy of the mixed structure minus the average of pure A and pure B.</p>
+        <p>A negative E<sub>mix</sub> means mixing is more stable; a positive one means separating is. The arrangement with the lowest E<sub>mix</sub> is what the workflow predicts.</p>
+        <p>The 8 structures of each arrangement are averaged, and resampling gives a 90% uncertainty range. When the ranges of two arrangements overlap and cannot be separated, a tie is reported.</p>
+      </div>
+      <div class="card rv" style="--d:.12s">
+        <h4>What the mixing energy means (schematic)</h4>
+        <div class="fig" style="height:250px"><svg id="emix" role="img" aria-label="Schematic: energy against composition. The dashed line joins pure A and pure B. A mixed arrangement below the line has negative mixing energy; one above the line has positive mixing energy"></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 3 case study 1 =============== -->
+<section class="band sec" id="case1">
+  <div class="wrap">
+    <p class="tag rv"><i></i>Case study 1</p>
+    <h2 class="rv">R-MePEA / C4A:<br>experiment gives a checkerboard. Can the workflow find it?</h2>
+    <div class="ask rv">
+      <div><h4>The system</h4><div class="mols"><div class="mol"><svg role="img" aria-label="R-MePEA" version='1.1' baseProfile='full'              xmlns='http://www.w3.org/2000/svg'                      xmlns:rdkit='http://www.rdkit.org/xml'                      xmlns:xlink='http://www.w3.org/1999/xlink'                  xml:space='preserve' width='147px' height='90px' viewBox='0 0 147 90'><!-- END OF HEADER --><path class='bond-0 atom-0 atom-1' d='M 41.3,33.8 L 47.1,32.6' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-0 atom-0 atom-1' d='M 47.1,32.6 L 53.0,31.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-1 atom-1 atom-2' d='M 53.0,31.5 L 67.9,48.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 67.9,48.7 L 62.0,70.8 L 58.8,69.7 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='bond-3 atom-2 atom-4' d='M 67.9,48.7 L 90.3,44.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 90.3,44.4 L 105.2,61.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 94.1,43.7 L 106.5,57.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 105.2,61.6 L 127.5,57.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 127.5,57.3 L 135.0,35.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 124.9,54.4 L 131.1,36.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 135.0,35.8 L 120.1,18.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-8 atom-9' d='M 120.1,18.6 L 97.7,22.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-8 atom-9' d='M 118.8,22.3 L 100.3,25.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-9 atom-9 atom-4' d='M 97.7,22.9 L 90.3,44.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path d='M 52.7,31.6 L 53.0,31.5 L 53.7,32.4' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 67.1,47.9 L 67.9,48.7 L 69.0,48.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 104.4,60.8 L 105.2,61.6 L 106.3,61.4' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 126.4,57.5 L 127.5,57.3 L 127.9,56.3' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 134.6,36.9 L 135.0,35.8 L 134.2,35.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 120.8,19.5 L 120.1,18.6 L 119.0,18.8' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 98.8,22.7 L 97.7,22.9 L 97.3,24.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='atom-0' d='M 11.5 30.9L 12.9 30.9L 12.9 35.1L 17.9 35.1L 17.9 30.9L 19.3 30.9L 19.3 40.8L 17.9 40.8L 17.9 36.2L 12.9 36.2L 12.9 40.8L 11.5 40.8L 11.5 30.9' fill='#0000FF'/><path class='atom-0' d='M 24.3 42.3Q 25.0 42.5, 25.3 42.9Q 25.6 43.3, 25.6 43.9Q 25.6 44.5, 25.3 44.9Q 25.0 45.3, 24.5 45.6Q 24.0 45.8, 23.4 45.8Q 22.7 45.8, 22.1 45.6Q 21.6 45.3, 21.2 44.8L 21.7 44.3Q 22.1 44.7, 22.5 44.9Q 22.8 45.1, 23.4 45.1Q 23.9 45.1, 24.3 44.8Q 24.7 44.4, 24.7 43.9Q 24.7 43.3, 24.3 43.0Q 23.9 42.7, 23.1 42.7L 22.6 42.7L 22.6 42.0L 23.1 42.0Q 23.8 42.0, 24.1 41.7Q 24.5 41.4, 24.5 40.8Q 24.5 40.4, 24.2 40.1Q 23.9 39.8, 23.4 39.8Q 22.8 39.8, 22.5 40.0Q 22.1 40.2, 21.9 40.7L 21.2 40.4Q 21.5 39.8, 22.0 39.5Q 22.6 39.1, 23.4 39.1Q 24.3 39.1, 24.9 39.6Q 25.5 40.0, 25.5 40.8Q 25.5 41.3, 25.2 41.7Q 24.9 42.1, 24.3 42.3' fill='#0000FF'/><path class='atom-0' d='M 28.4 30.9L 31.7 36.1Q 32.0 36.6, 32.5 37.6Q 33.0 38.5, 33.0 38.6L 33.0 30.9L 34.4 30.9L 34.4 40.8L 33.0 40.8L 29.5 35.0Q 29.1 34.4, 28.7 33.6Q 28.3 32.8, 28.1 32.6L 28.1 40.8L 26.8 40.8L 26.8 30.9L 28.4 30.9' fill='#0000FF'/><path class='atom-0' d='M 36.2 32.6L 38.0 32.6L 38.0 30.8L 38.8 30.8L 38.8 32.6L 40.6 32.6L 40.6 33.3L 38.8 33.3L 38.8 35.2L 38.0 35.2L 38.0 33.3L 36.2 33.3L 36.2 32.6' fill='#0000FF'/></svg><span>R-MePEA</span></div><div class="mol"><svg role="img" aria-label="C4A" version='1.1' baseProfile='full'              xmlns='http://www.w3.org/2000/svg'                      xmlns:rdkit='http://www.rdkit.org/xml'                      xmlns:xlink='http://www.w3.org/1999/xlink'                  xml:space='preserve' width='129px' height='62px' viewBox='0 0 129 62'><!-- END OF HEADER --><path class='bond-0 atom-0 atom-1' d='M 115.7,27.5 L 94.9,39.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-1 atom-1 atom-2' d='M 94.9,39.5 L 74.1,27.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 74.1,27.5 L 53.3,39.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 53.3,39.5 L 45.3,34.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 45.3,34.9 L 37.2,30.2' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path d='M 96.0,38.9 L 94.9,39.5 L 93.9,38.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 75.2,28.1 L 74.1,27.5 L 73.1,28.1' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 54.4,38.9 L 53.3,39.5 L 52.9,39.3' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='atom-4' d='M 12.9 22.4L 14.3 22.4L 14.3 26.8L 19.5 26.8L 19.5 22.4L 20.9 22.4L 20.9 32.6L 19.5 32.6L 19.5 27.9L 14.3 27.9L 14.3 32.6L 12.9 32.6L 12.9 22.4' fill='#0000FF'/><path class='atom-4' d='M 26.1 34.2Q 26.8 34.4, 27.1 34.8Q 27.4 35.2, 27.4 35.9Q 27.4 36.5, 27.1 36.9Q 26.8 37.3, 26.3 37.6Q 25.8 37.8, 25.1 37.8Q 24.4 37.8, 23.8 37.6Q 23.3 37.3, 22.9 36.8L 23.4 36.3Q 23.8 36.7, 24.2 36.9Q 24.5 37.1, 25.1 37.1Q 25.7 37.1, 26.1 36.7Q 26.5 36.4, 26.5 35.9Q 26.5 35.2, 26.1 34.9Q 25.7 34.6, 24.9 34.6L 24.4 34.6L 24.4 33.9L 24.8 33.9Q 25.5 33.9, 25.9 33.6Q 26.3 33.2, 26.3 32.6Q 26.3 32.2, 26.0 32.0Q 25.7 31.7, 25.1 31.7Q 24.5 31.7, 24.2 31.9Q 23.9 32.1, 23.6 32.6L 22.9 32.2Q 23.2 31.7, 23.7 31.3Q 24.3 30.9, 25.1 30.9Q 26.1 30.9, 26.7 31.4Q 27.3 31.9, 27.3 32.6Q 27.3 33.2, 27.0 33.6Q 26.7 34.0, 26.1 34.2' fill='#0000FF'/><path class='atom-4' d='M 30.3 22.4L 33.6 27.8Q 34.0 28.4, 34.5 29.3Q 35.0 30.3, 35.1 30.4L 35.1 22.4L 36.4 22.4L 36.4 32.6L 35.0 32.6L 31.4 26.7Q 31.0 26.0, 30.6 25.2Q 30.1 24.5, 30.0 24.2L 30.0 32.6L 28.7 32.6L 28.7 22.4L 30.3 22.4' fill='#0000FF'/><path class='atom-4' d='M 38.4 24.3L 40.2 24.3L 40.2 22.4L 40.9 22.4L 40.9 24.3L 42.8 24.3L 42.8 25.0L 40.9 25.0L 40.9 26.9L 40.2 26.9L 40.2 25.0L 38.4 25.0L 38.4 24.3' fill='#0000FF'/></svg><span>C4A</span></div></div><p>Two ligands: R-MePEA with a benzene ring (called A) and C4A, a straight chain of four carbons (called B). The inorganic layer is PbBr₄.</p></div>
+      <div><h4>What experiment shows</h4><p>They crystallize together at 1:1 (<a class="cite" href="https://doi.org/10.1021/jacs.1c06841" target="_blank" rel="noopener">Yan et al., 2021</a>). In every layer A and B alternate one by one: a checkerboard.</p></div>
+      <div><h4>What we test</h4><p>The structures are built from the formulas, not copied from the crystal; only the bent (g+) shape of MePEA was taken from the crystal. Can the workflow put the checkerboard first among the 24 arrangements?</p></div>
+    </div>
+
+    <h3 class="rv">Result: the mixing energies of the 24 arrangements</h3>
+    <div class="card rv">
+      <h4>Each point is one arrangement (mean of 8 structures); the bar is the 90% range. Lower is more stable (meV/ligand)</h4>
+      <div class="lg"><span><i style="background:var(--pb)"></i>checkerboard</span><span><i style="background:var(--paper);box-shadow:inset 0 0 0 2.5px var(--n)"></i>random arrangement</span><span><i style="background:var(--c)"></i>other ordered arrangements (stripes and others)</span></div>
+      <div class="fig" style="height:clamp(300px,34vw,390px)"><svg id="rank" role="img" aria-label="Mean mixing energy with 90% ranges for 24 arrangements; the two checkerboards are lowest at -7.7 and -3.5 meV per ligand, the other 22 lie between +6 and +30"></svg></div>
+    </div>
+    <p class="result rv">Conclusion: the two arrangements lowest in energy are both checkerboards, the pattern seen in experiment. The other 22, stripes and random ones among them, are higher; none of them ties with the checkerboards.</p>
+    <div class="three" style="margin-top:clamp(18px,2.4vw,28px);align-items:start">
+      <figure class="plate rv">
+        <div class="im"><span class="badge or"><span class="bd" data-p="cb"></span>Lowest: checkerboard</span><img src="img/mc_cb_top.webp" width="552" height="552" alt="checkerboard arrangement, top view"></div>
+        <figcaption>A computed structure, one face seen from above. A (with a ring) and B (a straight chain) alternate one by one.</figcaption>
+      </figure>
+      <figure class="plate rv" style="--d:.12s">
+        <div class="im"><span class="badge"><span class="bd" data-p="st"></span>Highest: stripes</span><img src="img/mc_st_top.webp" width="552" height="552" alt="stripe arrangement, top view"></div>
+        <figcaption>One column of A, one of B. On average about 38 meV/ligand above the lowest checkerboard.</figcaption>
+      </figure>
+      <div class="side rv" style="--d:.24s">
+        <div class="stat"><b data-n="208">208</b><span>structures relaxed with MH-1: 24 arrangements plus 2 pure phases, 8 each</span></div>
+        <div class="stat"><b>25–29</b><span>meV/ligand: how far the two checkerboards lie below the mean of the 4 random arrangements, the same order as the entropy of random mixing (about 18)</span></div>
+        <div class="stat"><b data-n="118">118</b><span>GPU-hours for all the energies of this example</span></div>
+      </div>
+    </div>
+    <p class="foot rv">Note: the two checkerboards differ only in how the top and bottom faces line up. Their energy ranges overlap, so they cannot be separated; the experimental structure is one of the two. Without the crystal-informed MePEA shape, another arrangement (E3_017) comes first.</p>
+  </div>
+</section>
+
+<!-- =============== 4 case study 2 =============== -->
+<section class="band wash sec" id="case2">
+  <div class="wrap">
+    <p class="tag rv"><i class="ink"></i>Case study 2</p>
+    <h2 class="rv">FCA3 / BrCA3:<br>the acid groups pair up. Can the workflow handle that?</h2>
+    <div class="ask rv">
+      <div><h4>The system</h4><div class="mols"><div class="mol"><svg role="img" aria-label="FCA3" version='1.1' baseProfile='full'              xmlns='http://www.w3.org/2000/svg'                      xmlns:rdkit='http://www.rdkit.org/xml'                      xmlns:xlink='http://www.w3.org/1999/xlink'                  xml:space='preserve' width='184px' height='102px' viewBox='0 0 184 102'><!-- END OF HEADER --><path class='bond-0 atom-0 atom-1' d='M 40.1,45.1 L 43.2,43.3' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-0 atom-0 atom-1' d='M 43.2,43.3 L 46.4,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-1 atom-1 atom-2' d='M 46.4,41.5 L 62.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 62.3,50.7 L 67.8,47.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 67.8,47.6 L 73.2,44.4' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 83.5,44.4 L 88.9,47.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 88.9,47.6 L 94.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 94.3,50.7 L 110.3,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 110.3,41.5 L 126.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 110.3,44.7 L 123.5,52.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 126.3,50.7 L 142.3,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 143.7,42.3 L 143.7,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 143.7,35.5 L 143.7,28.8' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 140.9,42.3 L 140.9,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 140.9,35.5 L 140.9,28.8' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-7 atom-9' d='M 142.3,41.5 L 147.7,44.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-7 atom-9' d='M 147.7,44.6 L 153.1,47.7' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-9 atom-6 atom-10' d='M 126.3,50.7 L 126.3,69.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-10 atom-10 atom-11' d='M 126.3,69.2 L 110.3,78.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-10 atom-10 atom-11' d='M 123.5,67.6 L 110.3,75.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-11 atom-11 atom-12' d='M 110.3,78.4 L 94.3,69.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-12 atom-12 atom-13' d='M 94.3,69.2 L 88.1,72.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-12 atom-12 atom-13' d='M 88.1,72.7 L 81.9,76.3' style='fill:none;fill-rule:evenodd;stroke:#33CCCC;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-13 atom-12 atom-4' d='M 94.3,69.2 L 94.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-13 atom-12 atom-4' d='M 97.1,67.6 L 97.1,52.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path d='M 46.2,41.5 L 46.4,41.5 L 47.2,41.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 61.5,50.2 L 62.3,50.7 L 62.6,50.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 109.5,41.9 L 110.3,41.5 L 111.1,41.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 141.5,41.9 L 142.3,41.5 L 142.6,41.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 126.3,68.2 L 126.3,69.2 L 125.5,69.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 111.1,77.9 L 110.3,78.4 L 109.5,77.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='atom-0' d='M 11.3 45.7L 12.6 45.7L 12.6 49.9L 17.7 49.9L 17.7 45.7L 19.0 45.7L 19.0 55.6L 17.7 55.6L 17.7 51.1L 12.6 51.1L 12.6 55.6L 11.3 55.6L 11.3 45.7' fill='#0000FF'/><path class='atom-0' d='M 24.1 57.2Q 24.7 57.3, 25.0 57.8Q 25.3 58.2, 25.3 58.8Q 25.3 59.4, 25.1 59.8Q 24.8 60.2, 24.3 60.5Q 23.8 60.7, 23.1 60.7Q 22.4 60.7, 21.9 60.5Q 21.4 60.2, 20.9 59.7L 21.5 59.2Q 21.9 59.6, 22.2 59.8Q 22.6 60.0, 23.1 60.0Q 23.7 60.0, 24.1 59.6Q 24.4 59.3, 24.4 58.8Q 24.4 58.1, 24.0 57.8Q 23.7 57.5, 22.9 57.5L 22.4 57.5L 22.4 56.9L 22.8 56.9Q 23.5 56.9, 23.9 56.6Q 24.3 56.2, 24.3 55.7Q 24.3 55.2, 24.0 55.0Q 23.7 54.7, 23.1 54.7Q 22.6 54.7, 22.2 54.9Q 21.9 55.1, 21.6 55.6L 21.0 55.3Q 21.2 54.7, 21.8 54.4Q 22.3 54.0, 23.1 54.0Q 24.1 54.0, 24.6 54.4Q 25.2 54.9, 25.2 55.7Q 25.2 56.2, 24.9 56.6Q 24.6 56.9, 24.1 57.2' fill='#0000FF'/><path class='atom-0' d='M 28.2 45.7L 31.4 51.0Q 31.7 51.5, 32.3 52.4Q 32.8 53.4, 32.8 53.4L 32.8 45.7L 34.1 45.7L 34.1 55.6L 32.8 55.6L 29.3 49.9Q 28.9 49.2, 28.4 48.5Q 28.0 47.7, 27.9 47.5L 27.9 55.6L 26.6 55.6L 26.6 45.7L 28.2 45.7' fill='#0000FF'/><path class='atom-0' d='M 36.0 47.5L 37.7 47.5L 37.7 45.7L 38.5 45.7L 38.5 47.5L 40.3 47.5L 40.3 48.2L 38.5 48.2L 38.5 50.0L 37.7 50.0L 37.7 48.2L 36.0 48.2L 36.0 47.5' fill='#0000FF'/><path class='atom-3' d='M 73.8 41.5Q 73.8 39.1, 75.0 37.8Q 76.1 36.4, 78.3 36.4Q 80.5 36.4, 81.7 37.8Q 82.9 39.1, 82.9 41.5Q 82.9 43.9, 81.7 45.3Q 80.5 46.6, 78.3 46.6Q 76.2 46.6, 75.0 45.3Q 73.8 43.9, 73.8 41.5M 78.3 45.5Q 79.9 45.5, 80.7 44.5Q 81.5 43.5, 81.5 41.5Q 81.5 39.5, 80.7 38.6Q 79.9 37.6, 78.3 37.6Q 76.8 37.6, 76.0 38.5Q 75.2 39.5, 75.2 41.5Q 75.2 43.5, 76.0 44.5Q 76.8 45.5, 78.3 45.5' fill='#FF0000'/><path class='atom-8' d='M 137.8 23.0Q 137.8 20.6, 138.9 19.3Q 140.1 18.0, 142.3 18.0Q 144.5 18.0, 145.7 19.3Q 146.9 20.6, 146.9 23.0Q 146.9 25.4, 145.7 26.8Q 144.5 28.2, 142.3 28.2Q 140.1 28.2, 138.9 26.8Q 137.8 25.4, 137.8 23.0M 142.3 27.0Q 143.8 27.0, 144.6 26.0Q 145.5 25.0, 145.5 23.0Q 145.5 21.1, 144.6 20.1Q 143.8 19.1, 142.3 19.1Q 140.8 19.1, 140.0 20.1Q 139.2 21.1, 139.2 23.0Q 139.2 25.0, 140.0 26.0Q 140.8 27.0, 142.3 27.0' fill='#FF0000'/><path class='atom-9' d='M 153.8 50.7Q 153.8 48.3, 154.9 47.0Q 156.1 45.7, 158.3 45.7Q 160.5 45.7, 161.7 47.0Q 162.9 48.3, 162.9 50.7Q 162.9 53.1, 161.7 54.5Q 160.5 55.9, 158.3 55.9Q 156.1 55.9, 154.9 54.5Q 153.8 53.1, 153.8 50.7M 158.3 54.7Q 159.8 54.7, 160.6 53.7Q 161.5 52.7, 161.5 50.7Q 161.5 48.8, 160.6 47.8Q 159.8 46.8, 158.3 46.8Q 156.8 46.8, 156.0 47.8Q 155.2 48.8, 155.2 50.7Q 155.2 52.7, 156.0 53.7Q 156.8 54.7, 158.3 54.7' fill='#FF0000'/><path class='atom-9' d='M 164.4 45.8L 165.7 45.8L 165.7 50.0L 170.8 50.0L 170.8 45.8L 172.2 45.8L 172.2 55.7L 170.8 55.7L 170.8 51.1L 165.7 51.1L 165.7 55.7L 164.4 55.7L 164.4 45.8' fill='#FF0000'/><path class='atom-13' d='M 75.4 73.4L 81.3 73.4L 81.3 74.6L 76.7 74.6L 76.7 77.6L 80.8 77.6L 80.8 78.7L 76.7 78.7L 76.7 83.3L 75.4 83.3L 75.4 73.4' fill='#33CCCC'/></svg><span>FCA3</span></div><div class="mol"><svg role="img" aria-label="BrCA3" version='1.1' baseProfile='full'              xmlns='http://www.w3.org/2000/svg'                      xmlns:rdkit='http://www.rdkit.org/xml'                      xmlns:xlink='http://www.w3.org/1999/xlink'                  xml:space='preserve' width='184px' height='102px' viewBox='0 0 184 102'><!-- END OF HEADER --><path class='bond-0 atom-0 atom-1' d='M 40.1,45.1 L 43.2,43.3' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-0 atom-0 atom-1' d='M 43.2,43.3 L 46.4,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-1 atom-1 atom-2' d='M 46.4,41.5 L 62.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 62.3,50.7 L 67.8,47.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-2 atom-2 atom-3' d='M 67.8,47.6 L 73.2,44.4' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 83.5,44.4 L 88.9,47.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-3 atom-3 atom-4' d='M 88.9,47.6 L 94.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-4 atom-4 atom-5' d='M 94.3,50.7 L 110.3,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 110.3,41.5 L 126.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-5 atom-5 atom-6' d='M 110.3,44.7 L 123.5,52.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-6 atom-6 atom-7' d='M 126.3,50.7 L 142.3,41.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 143.7,42.3 L 143.7,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 143.7,35.5 L 143.7,28.8' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 140.9,42.3 L 140.9,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-7 atom-7 atom-8' d='M 140.9,35.5 L 140.9,28.8' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-7 atom-9' d='M 142.3,41.5 L 147.7,44.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-8 atom-7 atom-9' d='M 147.7,44.6 L 153.1,47.7' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-9 atom-6 atom-10' d='M 126.3,50.7 L 126.3,69.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-10 atom-10 atom-11' d='M 126.3,69.2 L 110.3,78.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-10 atom-10 atom-11' d='M 123.5,67.6 L 110.3,75.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-11 atom-11 atom-12' d='M 110.3,78.4 L 94.3,69.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-12 atom-12 atom-13' d='M 94.3,69.2 L 87.7,73.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-12 atom-12 atom-13' d='M 87.7,73.0 L 81.0,76.8' style='fill:none;fill-rule:evenodd;stroke:#7F4C19;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-13 atom-12 atom-4' d='M 94.3,69.2 L 94.3,50.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path class='bond-13 atom-12 atom-4' d='M 97.1,67.6 L 97.1,52.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' /><path d='M 46.2,41.5 L 46.4,41.5 L 47.2,41.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 61.5,50.2 L 62.3,50.7 L 62.6,50.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 109.5,41.9 L 110.3,41.5 L 111.1,41.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 141.5,41.9 L 142.3,41.5 L 142.6,41.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 126.3,68.2 L 126.3,69.2 L 125.5,69.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path d='M 111.1,77.9 L 110.3,78.4 L 109.5,77.9' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' /><path class='atom-0' d='M 11.3 45.7L 12.6 45.7L 12.6 49.9L 17.7 49.9L 17.7 45.7L 19.0 45.7L 19.0 55.6L 17.7 55.6L 17.7 51.1L 12.6 51.1L 12.6 55.6L 11.3 55.6L 11.3 45.7' fill='#0000FF'/><path class='atom-0' d='M 24.1 57.2Q 24.7 57.3, 25.0 57.8Q 25.3 58.2, 25.3 58.8Q 25.3 59.4, 25.1 59.8Q 24.8 60.2, 24.3 60.5Q 23.8 60.7, 23.1 60.7Q 22.4 60.7, 21.9 60.5Q 21.4 60.2, 20.9 59.7L 21.5 59.2Q 21.9 59.6, 22.2 59.8Q 22.6 60.0, 23.1 60.0Q 23.7 60.0, 24.1 59.6Q 24.4 59.3, 24.4 58.8Q 24.4 58.1, 24.0 57.8Q 23.7 57.5, 22.9 57.5L 22.4 57.5L 22.4 56.9L 22.8 56.9Q 23.5 56.9, 23.9 56.6Q 24.3 56.2, 24.3 55.7Q 24.3 55.2, 24.0 55.0Q 23.7 54.7, 23.1 54.7Q 22.6 54.7, 22.2 54.9Q 21.9 55.1, 21.6 55.6L 21.0 55.3Q 21.2 54.7, 21.8 54.4Q 22.3 54.0, 23.1 54.0Q 24.1 54.0, 24.6 54.4Q 25.2 54.9, 25.2 55.7Q 25.2 56.2, 24.9 56.6Q 24.6 56.9, 24.1 57.2' fill='#0000FF'/><path class='atom-0' d='M 28.2 45.7L 31.4 51.0Q 31.7 51.5, 32.3 52.4Q 32.8 53.4, 32.8 53.4L 32.8 45.7L 34.1 45.7L 34.1 55.6L 32.8 55.6L 29.3 49.9Q 28.9 49.2, 28.4 48.5Q 28.0 47.7, 27.9 47.5L 27.9 55.6L 26.6 55.6L 26.6 45.7L 28.2 45.7' fill='#0000FF'/><path class='atom-0' d='M 36.0 47.5L 37.7 47.5L 37.7 45.7L 38.5 45.7L 38.5 47.5L 40.3 47.5L 40.3 48.2L 38.5 48.2L 38.5 50.0L 37.7 50.0L 37.7 48.2L 36.0 48.2L 36.0 47.5' fill='#0000FF'/><path class='atom-3' d='M 73.8 41.5Q 73.8 39.1, 75.0 37.8Q 76.1 36.4, 78.3 36.4Q 80.5 36.4, 81.7 37.8Q 82.9 39.1, 82.9 41.5Q 82.9 43.9, 81.7 45.3Q 80.5 46.6, 78.3 46.6Q 76.2 46.6, 75.0 45.3Q 73.8 43.9, 73.8 41.5M 78.3 45.5Q 79.9 45.5, 80.7 44.5Q 81.5 43.5, 81.5 41.5Q 81.5 39.5, 80.7 38.6Q 79.9 37.6, 78.3 37.6Q 76.8 37.6, 76.0 38.5Q 75.2 39.5, 75.2 41.5Q 75.2 43.5, 76.0 44.5Q 76.8 45.5, 78.3 45.5' fill='#FF0000'/><path class='atom-8' d='M 137.8 23.0Q 137.8 20.6, 138.9 19.3Q 140.1 18.0, 142.3 18.0Q 144.5 18.0, 145.7 19.3Q 146.9 20.6, 146.9 23.0Q 146.9 25.4, 145.7 26.8Q 144.5 28.2, 142.3 28.2Q 140.1 28.2, 138.9 26.8Q 137.8 25.4, 137.8 23.0M 142.3 27.0Q 143.8 27.0, 144.6 26.0Q 145.5 25.0, 145.5 23.0Q 145.5 21.1, 144.6 20.1Q 143.8 19.1, 142.3 19.1Q 140.8 19.1, 140.0 20.1Q 139.2 21.1, 139.2 23.0Q 139.2 25.0, 140.0 26.0Q 140.8 27.0, 142.3 27.0' fill='#FF0000'/><path class='atom-9' d='M 153.8 50.7Q 153.8 48.3, 154.9 47.0Q 156.1 45.7, 158.3 45.7Q 160.5 45.7, 161.7 47.0Q 162.9 48.3, 162.9 50.7Q 162.9 53.1, 161.7 54.5Q 160.5 55.9, 158.3 55.9Q 156.1 55.9, 154.9 54.5Q 153.8 53.1, 153.8 50.7M 158.3 54.7Q 159.8 54.7, 160.6 53.7Q 161.5 52.7, 161.5 50.7Q 161.5 48.8, 160.6 47.8Q 159.8 46.8, 158.3 46.8Q 156.8 46.8, 156.0 47.8Q 155.2 48.8, 155.2 50.7Q 155.2 52.7, 156.0 53.7Q 156.8 54.7, 158.3 54.7' fill='#FF0000'/><path class='atom-9' d='M 164.4 45.8L 165.7 45.8L 165.7 50.0L 170.8 50.0L 170.8 45.8L 172.2 45.8L 172.2 55.7L 170.8 55.7L 170.8 51.1L 165.7 51.1L 165.7 55.7L 164.4 55.7L 164.4 45.8' fill='#FF0000'/><path class='atom-13' d='M 73.2 78.1Q 74.1 78.4, 74.6 79.0Q 75.1 79.6, 75.1 80.4Q 75.1 81.8, 74.2 82.6Q 73.3 83.3, 71.7 83.3L 68.4 83.3L 68.4 73.4L 71.3 73.4Q 73.0 73.4, 73.8 74.1Q 74.7 74.8, 74.7 76.1Q 74.7 77.6, 73.2 78.1M 69.7 74.6L 69.7 77.7L 71.3 77.7Q 72.3 77.7, 72.8 77.3Q 73.3 76.9, 73.3 76.1Q 73.3 74.6, 71.3 74.6L 69.7 74.6M 71.7 82.2Q 72.7 82.2, 73.2 81.8Q 73.7 81.3, 73.7 80.4Q 73.7 79.6, 73.1 79.2Q 72.6 78.8, 71.5 78.8L 69.7 78.8L 69.7 82.2L 71.7 82.2' fill='#7F4C19'/><path class='atom-13' d='M 77.3 76.1L 77.5 77.1Q 78.2 76.0, 79.5 76.0Q 79.9 76.0, 80.4 76.2L 80.2 77.3Q 79.6 77.2, 79.3 77.2Q 78.7 77.2, 78.3 77.4Q 77.9 77.7, 77.6 78.2L 77.6 83.3L 76.3 83.3L 76.3 76.1L 77.3 76.1' fill='#7F4C19'/></svg><span>BrCA3</span></div></div><p>The two ligands differ by one atom: F (FCA3) or Br (BrCA3) on the ring. Both carry a carboxylic acid group, –COOH, at the far end. The inorganic layer is PbBr₄.</p></div>
+      <div><h4>What experiment shows</h4><p>BrCA3 dissolves into the FCA3 crystal and takes about 9% of the sites, with no fixed pattern; the crystal also contains water (<a class="cite" href="https://www.nature.com/articles/s44160-026-01167-5" target="_blank" rel="noopener">Shao et al.</a>).</p></div>
+      <div><h4>What we test</h4><p>The acid groups of these ligands pair up in the crystal. Can the workflow build packings with such pairs, and then rank the arrangements? Our model is dry with half of each ligand, so it cannot directly test the disorder of the experimental crystal.</p></div>
+    </div>
+
+    <h3 class="rv">A new difficulty: the acid groups must pair up, and the MD of step 3 cannot do it</h3>
+    <div class="three" style="align-items:start">
+      <figure class="plate rv">
+        <div class="im"><span class="badge">Crystal: all 32 ligands paired</span><img src="img/fb_cif_top.webp" width="600" height="600" alt="BrCA3 crystal layer, top view"></div>
+        <figcaption>One layer of the experimental crystal.</figcaption>
+      </figure>
+      <figure class="plate rv" style="--d:.12s">
+        <div class="im"><span class="badge">MD of step 3: only 4 of 32 paired</span><img src="img/fb_t1_top.webp" width="600" height="600" alt="best structure from the unmodified workflow"></div>
+        <figcaption>The best structure from the unmodified workflow.</figcaption>
+      </figure>
+      <div class="rv" style="--d:.24s">
+        <p class="txt">In the experimental crystal, the acid group of every ligand is hydrogen-bonded to that of a neighbour, forming a pair (the teal dashed lines).</p>
+        <p class="txt">The MD of step 3 cannot reach this: at most about one fifth of the acid groups pair.</p>
+        <p class="txt">With a packing this far from the crystal, comparing the energies of arrangements means little. So pairing has to be solved first.</p>
+        <p class="note">Both pictures show pure BrCA3, one face seen from above.</p>
+      </div>
+    </div>
+
+    <h3 class="rv">The fix: first let the workflow learn how two ligands like to sit together</h3>
+    <div class="kn rv">
+      <svg viewBox="0 0 262 214" role="img" aria-label="Schematic: two paired ligands sit two pockets across and one pocket up from each other, like a knight's move">
+        <line class="kf" x1="35" y1="174" x2="131" y2="126"/><line class="kf" x1="131" y1="78" x2="227" y2="30"/>
+        <g id="kpk"></g>
+        <path class="kl" pathLength="1" d="M83 126H179V78"/>
+        <line class="kd" x1="83" y1="126" x2="179" y2="78"/>
+        <rect class="km" x="124" y="95" width="14" height="14" transform="rotate(45 131 102)"/>
+        <circle class="kh" cx="83" cy="126" r="12"/><circle class="kh" cx="179" cy="78" r="12"/>
+        <text x="131" y="146" text-anchor="middle" style="font:700 15px var(--mono)">2</text><text x="192" y="107" style="font:700 15px var(--mono)">1</text>
+      </svg>
+      <ul>
+        <li>Only two ligands are placed in the model. Nine different relative positions on the pocket grid are tried, and MH-1 tells which is most stable: 581 structures in all. The program is never told that acid groups should pair.</li>
+        <li>Result: only one way of pairing can fill a whole layer. The two ligands sit 2 pockets across and 1 pocket up from each other, like a knight's move in chess (left: circles are pockets, black dots the two paired ligands). The experimental crystal pairs in exactly this way.</li>
+        <li>Whether an A–B pair is more or less stable than like pairs (A–A, B–B) cannot be told from this: it depends on which single-ligand reference is used, and the difference ranges from −58 to +31 meV/pair.</li>
+      </ul>
+    </div>
+
+    <h3 class="rv">Fill a layer with the learned pairing, then run the same MD</h3>
+    <div class="three" style="align-items:start">
+      <figure class="plate rv">
+        <div class="im"><span class="badge or">After MD: 30 of 32 paired</span><img src="img/fb_knight_top.webp" width="600" height="600" alt="last MD frame from the paired start, top view"></div>
+        <figcaption>Pure BrCA3: the structure at the end of the MD that started from the paired layer. The energy result on the right comes from one such structure.</figcaption>
+      </figure>
+      <div class="card rv" style="--d:.1s">
+        <h4>Fraction paired during the MD</h4>
+        <div class="fig" style="height:250px"><svg id="dim" role="img" aria-label="Starting from the paired layer, 91 to 100 percent stay paired through the MD; the unmodified workflow stays at 0 to 19 percent"></svg></div>
+      </div>
+      <div class="card rv" style="--d:.2s">
+        <h4>Energy gap to the experimental crystal (MH-1, meV/ligand)</h4>
+        <div class="gapm">
+          <div class="gp-big"><b data-n="62" data-suf="%">62%</b><span>of the gap is closed</span></div>
+          <div class="gp-trk"><span class="g"></span><i style="left:0"></i><i style="left:61.9%"></i><i style="left:calc(100% - 2px)"></i></div>
+          <div class="gp-tk"><span style="left:0">0</span><span style="left:61.9%">−174</span><span style="left:100%">−281</span></div>
+          <ul class="gp-li">
+            <li><b>0</b>best structure of the unmodified workflow</li>
+            <li><b>−174</b>structure from the paired start</li>
+            <li><b>−281</b>the experimental crystal layer</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="rv">Result: the mixing energies of 17 arrangements built from paired starts</h3>
+    <div class="card rv">
+      <h4>Each point is the mean mixing energy of one arrangement; the bar is the 90% range. Lower is more stable (meV/ligand)</h4>
+      <div class="lg"><span><i style="background:var(--pb)"></i>checkerboard</span><span><i style="background:var(--c)"></i>two MD runs, 8 structures</span><span><i style="background:var(--paper);box-shadow:inset 0 0 0 2.5px var(--c)"></i>one MD run, 4 structures</span></div>
+      <div class="fig" style="height:clamp(300px,34vw,390px)"><svg id="fbrank" role="img" aria-label="Mean mixing energy with 90% ranges for 17 FCA3/BrCA3 arrangements; the two checkerboards are lowest at -72 and -62 meV per ligand, four diagonal double stripes follow at -48 to -35, the rest lie between -4 and +150"></svg></div>
+      <p class="note">Only the differences between arrangements count here. The pure BrCA3 reference itself is still far from its crystal packing, so the position of the zero line is not reliable.</p>
+    </div>
+    <p class="result rv">Conclusion: of the 17 arrangements that could be built, the two checkerboards have the lowest mean mixing energy. Four diagonal double stripes follow; each had only one MD run (4 structures instead of 8), and they are not firmly separated from the checkerboards. Stripes, one kind per face and the remaining arrangements are clearly higher.</p>
+    <p class="foot rv">Note: the other 7 arrangements have no energy: for 3 the starting structures failed the acceptance check, and the 4 random arrangements (SQS) cannot be filled with pairs. They are not evaluated, which is not the same as ruled out. In two of the diagonal double stripes (E3_013, E3_015), an error in building put like pairs instead of A–B pairs on one face. The model is dry with half of each ligand; the crystal is hydrated with only about 9% BrCA3, so this ranking cannot be compared directly with the disorder seen in experiment.</p>
+  </div>
+</section>
+
+<!-- =============== future work =============== -->
+<section class="band sec" id="future">
+  <div class="wrap">
+    <p class="tag rv"><i class="blue"></i>Future work</p>
+    <h2 class="rv">Next: more donor–acceptor ligand pairs</h2>
+    <div class="two" style="margin-top:clamp(18px,2.6vw,30px)">
+      <div class="rv">
+        <p class="fw">Apply the same workflow, with the same rules fixed in advance, to other donor–acceptor (D–A) ligand pairs.</p>
+        <p class="txt">A donor is a molecule that easily gives up an electron; an acceptor is one that easily takes it. The two cases with known answers show that the workflow gives a testable ranking of arrangements on a fixed computing budget, and they also show where its limits are.</p>
+      </div>
+      <div class="rv" style="--d:.12s">
+        <h4 style="font:700 19px var(--disp)">Questions still open</h4>
+        <ul class="qs">
+          <li><b>A gap to the experimental structures remains</b>The packing in the experimental crystals is still 87–116 meV/ligand (case study 1) and 107 (case study 2, after the paired start) below the best structure the workflow finds. The ranking can be trusted only if this gap is about the same in every arrangement, which has not been tested.</li>
+          <li><b>Choosing the ligand shapes</b>In case study 1 the decisive ligand shape was chosen after seeing the crystal. New systems have no crystal, so a rule that never looks at one is used instead: take the shape that is rarer in the force-field structures. On case study 1 this rule picks exactly the shapes of the crystal.</li>
+          <li><b>Charge transfer</b>Charge may move between a donor and an acceptor. MH-1 is trained on PBE data, and PBE has a known error for charge transfer, so this needs checking before it is used on donor–acceptor pairs.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="band dark" style="padding:clamp(30px,4vw,48px) 0">
+  <div class="wrap">
+    <p class="end" style="margin:0">Zhichen Nian and Brett Savoie, Savoie Research Group. Results as of December 2026, not peer reviewed. Structure pictures are rendered in the group's VMD style and show real computed structures, except where marked schematic. Molecules are drawn with RDKit. Energies are from MACE-MH-1 with the D3(BJ) dispersion correction.</p>
+  </div>
+</footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const D={"n8":[["CB-s0","E1_004",-7.69,-16.77,1.64,0.72,true],["CB-s1","E1_003",-3.47,-11.49,5.7,0.25,true],["E3_017","E3_017",6.04,-4.08,15.46,0.01,false],["E3_012","E3_012",6.81,-4.89,18.51,0.01,false],["E3_015","E3_015",13.39,0.92,26.29,0.0,false],["E2_017","E2_017",15.18,8.85,21.4,0.0,false],["ST-s0","E2_015",15.19,7.75,22.21,0.0,false],["DST-2","E5_003",15.28,0.48,30.97,0.0,false],["DST-0","E5_001",15.29,3.79,27.47,0.0,false],["XL-P","E1_005",16.78,8.41,25.83,0.0,false],["SQS-2","S4_002",17.01,3.62,29.78,0.0,false],["E3_014","E3_014",17.18,7.18,26.59,0.0,false],["E3_018","E3_018",18.39,2.96,32.78,0.0,false],["SQS-1","S4_001",18.75,8.69,28.95,0.0,false],["E3_013","E3_013",19.24,-0.0,36.18,0.01,false],["E2_018","E2_018",20.02,9.19,31.05,0.0,false],["E3_016","E3_016",20.28,5.93,35.55,0.0,false],["E2_013","E2_013",20.87,7.67,34.9,0.0,false],["E2_016","E2_016",21.05,6.21,37.8,0.0,false],["SQS-4","S4_004",21.97,7.53,36.49,0.0,false],["SQS-3","S4_003",27.05,15.58,38.92,0.0,false],["ST-X","E2_014",27.5,16.99,38.2,0.0,false],["DST-1","E5_002",28.3,16.75,39.14,0.0,false],["ST-s1","E2_012",30.24,19.14,41.19,0.0,false]],"dft":[["A_conf_01",-17.68,-20.36],["A_conf_01",25.77,25.42],["A_conf_01",-5.04,-4.16],["A_conf_01",-18.57,-21.69],["A_conf_01",-2.45,-0.04],["A_conf_01",17.96,20.83],["E1_003",39.98,43.21],["E1_003",-26.64,-28.46],["E1_003",-5.04,-6.49],["E1_003",8.71,11.82],["E1_003",2.65,3.01],["E1_003",-19.65,-23.1],["E1_005",-31.46,-36.28],["E1_005",10.86,11.79],["E1_005",-21.08,-23.29],["E1_005",40.28,42.76],["E1_005",-17.87,-19.42],["E1_005",19.27,24.44],["E2_012",-17.97,-18.52],["E2_012",28.52,28.1],["E2_012",-2.75,0.02],["E2_012",-23.49,-24.29],["E2_012",30.96,30.8],["E2_012",-15.27,-16.12],["E5_001",-16.64,-22.28],["E5_001",-6.43,-5.59],["E5_001",-10.6,-10.33],["E5_001",47.81,52.62],["E5_001",-10.55,-10.06],["E5_001",-3.59,-4.36],["S4_001",28.97,33.06],["S4_001",-34.83,-39.37],["S4_001",25.46,27.61],["S4_001",-25.24,-28.0],["S4_001",28.34,30.72],["S4_001",-22.7,-24.02],["S4_002",25.58,28.65],["S4_002",-41.85,-45.02],["S4_002",16.27,16.37]],"pr":[-55,65],"dim":{"t1":{"anti 400 K":[0.0,0.0,0.0,0.0,0.0,0.0],"anti 600 K":[0.0,0.0,0.0,0.0,0.0,0.062],"gauche 400 K":[0.0,0.062,0.156,0.188,0.188,0.188],"gauche 600 K":[0.0,0.062,0.156,0.125,0.062,0.031]},"knight":[1.0,1.0,1.0,0.90625,0.9375,0.90625]},"fb":[["CB-s0","E1_004",-72.20026929360756,-101.34402892685685,-43.13998369693072,8,true],["CB-s1","E1_003",-61.86828738053737,-83.79061051152021,-38.91365125374504,8,true],["E3_015","E3_015",-47.6689481005742,-68.32088291746986,-26.372776910443644,4,false],["E3_014","E3_014",-41.560190651231096,-69.49413004543385,-12.747811846116383,4,false],["E3_013","E3_013",-37.26155150272825,-63.020932490011184,-10.718844158390853,4,false],["E3_018","E3_018",-35.11266633401101,-56.253035437392825,-12.49350671433785,4,false],["E3_017","E3_017",-4.365260623497306,-26.234473696511124,18.090290445191933,4,false],["DST-2","E5_003",7.265426237616339,-16.519822100165765,31.59018124213326,8,false],["DST-1","E5_002",12.23407943813072,-11.219166603825578,35.86548159298546,4,false],["XL-P","E1_005",19.406783377824468,-1.7980191748829375,42.040041879685305,8,false],["E2_013","E2_013",33.45249575744674,8.848999585508135,58.971965332677065,8,false],["DST-0","E5_001",34.626440332693164,11.549190656144493,58.913003022335765,4,false],["E2_016","E2_016",54.689544717009994,34.38214003403482,75.46738731689621,4,false],["E2_018","E2_018",61.563032532823854,37.587071354065124,85.9760355404942,4,false],["ST-X","E2_014",72.66956361946359,52.967495560971294,93.02976299807415,4,false],["ST-s1","E2_012",145.06174110354914,118.04110784838413,172.17741715310112,8,false],["ST-s0","E2_015",150.07568134392204,128.28438063563007,173.4513398602605,8,false]]};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root=document.documentElement;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=0,plus=false)=>(v<0?'−':(plus&&v>0?'+':''))+Math.abs(v).toFixed(d);
+const redraws=[];
+
+/* ---------- small pattern glyphs and knight pockets ---------- */
+$$('.bd').forEach(b=>{b.innerHTML=Array.from({length:16},(_,k)=>{const i=k%4,j=k>>2;return `<i class="${(b.dataset.p==='cb'?(i+j)&1:i&1)?'':'a'}"></i>`}).join('')});
+$$('.board').forEach(b=>{const rows=b.dataset.p.split('/');b.style.setProperty('--n',rows[0].length);let k=0;b.innerHTML=rows.map(r=>[...r].map(c=>`<i class="${c==='A'?'a':''}" style="--k:${k++}"></i>`).join('')).join('')});
+{let s='';for(let r=0;r<4;r++)for(let c=0;c<5;c++)s+=`<circle class="kp" cx="${35+48*c}" cy="${30+48*r}" r="9"/>`;$('#kpk').innerHTML=s}
+
+/* ---------- hero lattice ---------- */
+const lat=(()=>{
+  const cv=$('#lat'),cx=cv.getContext('2d'),NR=5,NB=3;
+  let W=0,H=0,dpr=1,cw=40,NC=0,top=[],bot=[],mode=0,sep=0,sepT=0,mx=0,mxT=0,on=false;
+  const R=[];{let s=20261210;for(let i=0;i<997;i++){s=(s*1103515245+12345)&0x7fffffff;R.push(s/0x7fffffff)}}
+  const rn=(i,j,k)=>R[((i+3)*131+(j+1)*71+k*17)%997];
+  const pat=(m,i,j,f)=>m===0?(i+j+f)&1:m===1?(i+f)&1:m===2?(rn(i,j,f)<.5?0:1):(i<NC/2?0:1);
+  const ease=u=>u*u*(3-2*u);
+  function size(){
+    dpr=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    cw=Math.max(22,Math.min(64,W/13,(H-12)/4.75));NC=Math.ceil(W/cw)+6;if(NC%2)NC++;
+    const mk=(n,f)=>Array.from({length:n},(_,j)=>Array.from({length:NC},(_,i)=>({i,j,f,c:pat(mode,i,j,f),n:-1,t0:0})));
+    top=mk(NR,0);bot=mk(NB,1);draw(performance.now());
+  }
+  function set(m,now,instant){
+    mode=m;sepT=m===3?1:0;
+    for(const row of top.concat(bot))for(const c of row){
+      if(c.n>=0){c.c=c.n;c.n=-1}
+      const t=pat(m,c.i,c.j,c.f);
+      if(instant){c.c=t}else if(t!==c.c){c.n=t;c.t0=now+c.i*15+rn(c.i,c.j,5)*170}
+    }
+    if(instant){sep=sepT;draw(now)}
+  }
+  function draw(now){
+    cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.lineWidth=1;cx.lineJoin='round';cx.strokeStyle='rgba(20,22,26,.9)';
+    const dx=cw*(.46+mx*.12),dy=cw*.3,T=cw,s=.6,o=.2,hA=cw*1.22,hB=cw*.8;
+    const X0=(W-NC*cw-(NR-1)*dx)/2,Yf=H-T-cw*1.02-8,half=NC/2,gap=sep*cw*.85;
+    const sh=i=>i<half?-gap:gap;
+    const P=(x,y,z,d)=>[X0+x*cw+y*dx+d,Yf-y*dy-z];
+    const poly=(p,fill)=>{cx.beginPath();cx.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)cx.lineTo(p[k][0],p[k][1]);cx.closePath();cx.fillStyle=fill;cx.fill();cx.stroke()};
+    const hOf=c=>{
+      let ty=c.c,k=1;
+      if(c.n>=0){const u=(now-c.t0)/520;if(u>=1){c.c=c.n;c.n=-1;ty=c.c}else if(u>0){if(u<.5){k=1-ease(u*2)}else{ty=c.n;k=ease(u*2-1)}}}
+      const b=RM?1:1+.035*Math.sin(now/650+c.i*.6+c.j*.9);
+      return [ty,(ty?hB:hA)*k*b];
+    };
+    const col=[['#17191d','#07080a','#3e434c'],['#ececec','#c6c6c6','#ffffff']];
+    // ligands of the lower face hang below the slab
+    for(let j=NB-1;j>=0;j--)for(const c of bot[j]){
+      const [ty,h0]=hOf(c),h=h0*.8;if(h<1)continue;const d=sh(c.i),xa=c.i+o,xb=xa+s,ya=j+o,yb=ya+s,C=col[ty];
+      poly([P(xb,ya,-T,d),P(xb,yb,-T,d),P(xb,yb,-T-h,d),P(xb,ya,-T-h,d)],C[1]);
+      poly([P(xa,ya,-T,d),P(xb,ya,-T,d),P(xb,ya,-T-h,d),P(xa,ya,-T-h,d)],C[0]);
+    }
+    // the inorganic layer: a red slab whose front face shows the octahedra edge-on as squares turned 45 degrees
+    // (slab thickness = one cell, so each diamond is as tall as it is wide); one piece, or two when the phases separate
+    const pieces=sep>.01?[[0,half,-gap],[half,NC,gap]]:[[0,NC,0]];
+    for(const [a,b,d] of pieces){
+      poly([P(a,0,0,d),P(b,0,0,d),P(b,NR,0,d),P(a,NR,0,d)],'#c14a34');
+      poly([P(b,0,0,d),P(b,NR,0,d),P(b,NR,-T,d),P(b,0,-T,d)],'#6c1616');
+      poly([P(a,0,0,d),P(b,0,0,d),P(b,0,-T,d),P(a,0,-T,d)],'#8f2020');
+      for(let i=a;i<b;i++){
+        poly([P(i,0,-T/2,d),P(i+.5,0,0,d),P(i+1,0,-T/2,d),P(i+.5,0,-T,d)],'#f7b76d');
+        const q=P(i+.5,0,-T/2,d);cx.beginPath();cx.arc(q[0],q[1],Math.max(2,cw*.08),0,6.3);cx.fillStyle='#14161a';cx.fill();
+      }
+    }
+    // ligands of the upper face, back row first
+    for(let j=NR-1;j>=0;j--)for(const c of top[j]){
+      const [ty,h]=hOf(c);if(h<1)continue;const d=sh(c.i),xa=c.i+o,xb=xa+s,ya=j+o,yb=ya+s,C=col[ty];
+      poly([P(xb,ya,0,d),P(xb,yb,0,d),P(xb,yb,h,d),P(xb,ya,h,d)],C[1]);
+      poly([P(xa,ya,0,d),P(xb,ya,0,d),P(xb,ya,h,d),P(xa,ya,h,d)],C[0]);
+      poly([P(xa,ya,h,d),P(xb,ya,h,d),P(xb,yb,h,d),P(xa,yb,h,d)],C[2]);
+    }
+  }
+  function loop(now){if(!on)return;mx+=(mxT-mx)*.06;sep+=(sepT-sep)*.08;draw(now);requestAnimationFrame(loop)}
+  new ResizeObserver(size).observe(cv);
+  return {set,start(){if(!on&&!RM){on=true;requestAnimationFrame(loop)}},stop(){on=false},tilt(v){mxT=v},get mode(){return mode}};
+})();
+{
+  const btns=$$('#out button'),says=$$('#say>span');let hold=0;
+  const pick=(m,user)=>{lat.set(m,performance.now(),RM);btns.forEach((b,k)=>b.setAttribute('aria-pressed',k===m));says.forEach((s,k)=>s.classList.toggle('on',k===m));if(user)hold=performance.now()+14000};
+  btns.forEach((b,k)=>b.addEventListener('click',()=>pick(k,true)));
+  const hero=$('#top');let vis=true;
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting;vis?lat.start():lat.stop()}).observe($('#lat'));
+  if(!RM)setInterval(()=>{if(vis&&!document.hidden&&performance.now()>hold)pick((lat.mode+1)%4,false)},3900);
+  hero.addEventListener('pointermove',e=>lat.tilt(e.clientX/innerWidth-.5));
+  hero.addEventListener('pointerleave',()=>lat.tilt(0));
+}
+
+/* ---------- charts ---------- */
+function mount(sel,draw){const s=$(sel);const run=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=draw(W,H)};new ResizeObserver(run).observe(s);redraws.push(run)}
+const CN={A_conf_01:'pure A',E1_003:'CB-s1',E1_005:'XL-P',E2_012:'ST-s1',E5_001:'DST-0',S4_001:'SQS-1',S4_002:'SQS-2'};
+
+mount('#par',(W,H)=>{
+  const m={l:50,r:12,t:10,b:44},[lo,hi]=D.pr,sx=v=>m.l+(v-lo)/(hi-lo)*(W-m.l-m.r),sy=v=>H-m.b-(v-lo)/(hi-lo)*(H-m.t-m.b);let s='';
+  for(let v=Math.ceil(lo/20)*20;v<=hi;v+=20){
+    s+=`<line class="gr" x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H-m.b}"/><line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${sy(v)}" y2="${sy(v)}"/>`;
+    s+=`<text class="tk" x="${sx(v)}" y="${H-m.b+18}" text-anchor="middle">${fmt(v)}</text><text class="tk" x="${m.l-8}" y="${sy(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  }
+  s+=`<line class="dg" x1="${sx(lo)}" y1="${sy(lo)}" x2="${sx(hi)}" y2="${sy(hi)}"/>`;
+  D.dft.forEach((p,i)=>{const nm=CN[p[0]]||p[0];s+=`<circle class="pt" style="--d:${i*24}ms" cx="${sx(p[1]).toFixed(1)}" cy="${sy(p[2]).toFixed(1)}" r="6" data-tip="${esc(nm)} · DFT ${fmt(p[1],1,true)} · MH-1 ${fmt(p[2],1,true)}"/>`});
+  s+=`<text class="ax" x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">DFT (PBE-D3)</text><text class="ax" transform="translate(14 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">MH-1</text>`;
+  s+=`<text class="an" x="${m.l+14}" y="${m.t+24}">${'All points lie close to the diagonal'}</text>`;
+  s+=`<text class="tk" x="${W-m.r-6}" y="${H-m.b-10}" text-anchor="end">${'dashed line: MH-1 equals DFT'}</text>`;
+  return s});
+
+mount('#rank',(W,H)=>{
+  const m={l:46,r:12,t:12,b:34},n=D.n8.length,lo=-31,hi=44,cwid=(W-m.l-m.r)/n,sx=i=>m.l+(i+.5)*cwid,sy=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);let s='';
+  for(const v of [-20,0,20,40]){s+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${sy(v)}" y2="${sy(v)}"${v===0?' style="stroke:var(--ink);stroke-width:1.5"':''}/><text class="tk" x="${m.l-8}" y="${sy(v)+4}" text-anchor="end">${fmt(v,0,true)}</text>`}
+  s+=`<text class="tk" x="${W-m.r}" y="${sy(0)-6}" text-anchor="end">${'0: mixed equals separated'}</text>`;
+  D.n8.forEach((r,i)=>{
+    const [nm,id,mean,l,h,p1,tied]=r,sqs=nm.startsWith('SQS'),c=tied?'var(--pb)':sqs?'var(--n)':'var(--c)',d=`--d:${i*38}ms`;
+    const tip=`${'rank '}${i+1}${' · '}${nm} · E_mix ${fmt(mean,1,true)} [${fmt(l,1,true)}, ${fmt(h,1,true)}]`;
+    s+=`<line class="ci" style="${d};stroke:${c}" x1="${sx(i)}" x2="${sx(i)}" y1="${sy(h).toFixed(1)}" y2="${sy(l).toFixed(1)}"/>`;
+    s+=sqs?`<circle class="dot" style="${d};fill:#fff;stroke:var(--n);stroke-width:2.5" cx="${sx(i)}" cy="${sy(mean).toFixed(1)}" r="5"/>`
+          :`<circle class="dot" style="${d};fill:${c};stroke:${tied?'var(--ink)':'#fff'};stroke-width:1.5" cx="${sx(i)}" cy="${sy(mean).toFixed(1)}" r="${tied?7.5:5}"/>`;
+    s+=`<rect x="${sx(i)-cwid/2}" y="${m.t}" width="${cwid}" height="${H-m.t-m.b}" fill="transparent" data-tip="${esc(tip)}"/>`;
+  });
+  s+=`<text class="an" x="${sx(1)}" y="${sy(5.7)-10}" text-anchor="middle" style="font-size:13px">${'expt'}</text>`;
+  const yb=sy(-20.5),br=(a,b)=>`<path d="M${sx(a)-cwid*.38} ${yb-6}V${yb}H${sx(b)+cwid*.38}V${yb-6}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  s+=br(0,1)+br(2,n-1);
+  s+=`<text class="an" x="${sx(0)-cwid*.38}" y="${yb+19}">${'The two lowest: both checkerboards'}</text>`;
+  s+=`<text class="an" x="${sx(n-1)+cwid*.38}" y="${yb+19}" text-anchor="end">${W<900?'the other 22 are higher':'The other 22 (stripes, random and others) are higher'}</text>`;
+  for(const k of [1,5,10,15,20,24])s+=`<text class="tk" x="${sx(k-1)}" y="${H-m.b+17}" text-anchor="middle">${k}</text>`;
+  s+=`<text class="ax" x="${(m.l+W-m.r)/2}" y="${H-1}" text-anchor="middle">${'ordered from lowest to highest mixing energy'}</text>`;
+  return s});
+
+mount('#fbrank',(W,H)=>{
+  const m={l:52,r:12,t:12,b:34},n=D.fb.length,lo=-150,hi=180,cwid=(W-m.l-m.r)/n,sx=i=>m.l+(i+.5)*cwid,sy=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);let s='';
+  for(const v of [-100,-50,0,50,100,150]){s+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${sy(v)}" y2="${sy(v)}"${v===0?' style="stroke:var(--ink);stroke-width:1.5"':''}/><text class="tk" x="${m.l-8}" y="${sy(v)+4}" text-anchor="end">${fmt(v,0,true)}</text>`}
+  D.fb.forEach((r,i)=>{
+    const [nm,id,mean,l,h,nf,tied]=r,c=tied?'var(--pb)':'var(--c)',d=`--d:${i*38}ms`,one=nf<8;
+    const tip=`${'rank '}${i+1}${' · '}${nm} · E_mix ${fmt(mean,1,true)} [${fmt(l,1,true)}, ${fmt(h,1,true)}] · ${nf}${' structures'}`;
+    s+=`<line class="ci" style="${d};stroke:${c}" x1="${sx(i)}" x2="${sx(i)}" y1="${sy(h).toFixed(1)}" y2="${sy(l).toFixed(1)}"/>`;
+    s+=one?`<circle class="dot" style="${d};fill:#fff;stroke:${c};stroke-width:2.5" cx="${sx(i)}" cy="${sy(mean).toFixed(1)}" r="5"/>`
+          :`<circle class="dot" style="${d};fill:${c};stroke:${tied?'var(--ink)':'#fff'};stroke-width:1.5" cx="${sx(i)}" cy="${sy(mean).toFixed(1)}" r="${tied?7.5:5}"/>`;
+    s+=`<rect x="${sx(i)-cwid/2}" y="${m.t}" width="${cwid}" height="${H-m.t-m.b}" fill="transparent" data-tip="${esc(tip)}"/>`;
+  });
+  const br=(a,b,y)=>`<path d="M${sx(a)-cwid*.38} ${y-6}V${y}H${sx(b)+cwid*.38}V${y-6}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const yb=sy(-113);
+  s+=br(0,1,yb)+br(2,5,yb);
+  s+=`<text class="an" x="${sx(0)-cwid*.38}" y="${yb+19}">${W<700?'checkerboards':'The two lowest: both checkerboards'}</text>`;
+  if(W>=560)s+=`<text class="an" x="${sx(5)+cwid*.38+10}" y="${yb-1}">${'four diagonal double stripes, one MD run each'}</text>`;
+  for(const k of [1,5,10,15,17])s+=`<text class="tk" x="${sx(k-1)}" y="${H-m.b+17}" text-anchor="middle">${k}</text>`;
+  s+=`<text class="ax" x="${(m.l+W-m.r)/2}" y="${H-1}" text-anchor="middle">${'ordered from lowest to highest mixing energy'}</text>`;
+  return s});
+
+mount('#dim',(W,H)=>{
+  const m={l:46,r:W<480?56:128,t:14,b:34},st=['built','init','298 K','anneal 1','anneal 2','anneal 3'];
+  const sx=i=>m.l+i/5*(W-m.l-m.r),sy=v=>H-m.b-v*(H-m.t-m.b),path=a=>a.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+' '+sy(v).toFixed(1)).join('');let s='';
+  for(const v of [0,.5,1])s+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tk" x="${m.l-8}" y="${sy(v)+4}" text-anchor="end">${v*100}%</text>`;
+  st.forEach((t,i)=>{if(W<430&&(i===1||i===3||i===4))return;s+=`<text class="tk" x="${sx(i)}" y="${H-m.b+18}" text-anchor="${i===0?'start':i===5&&W<430?'end':'middle'}">${t}</text>`});
+  Object.values(D.dim.t1).forEach(a=>s+=`<path class="ln" pathLength="1" d="${path(a)}" style="stroke:var(--c);stroke-width:2;opacity:.75"/>`);
+  s+=`<path class="ln" pathLength="1" d="${path(D.dim.knight)}" style="stroke:var(--hb);stroke-width:4.5"/>`;
+  D.dim.knight.forEach((v,i)=>s+=`<circle class="dot" style="--d:${.2+i*.22}s;fill:var(--hb);stroke:#fff;stroke-width:1.5" cx="${sx(i)}" cy="${sy(v)}" r="5.5" data-tip="${esc(st[i])} · ${Math.round(v*100)}%"/>`);
+  const xe=W-m.r+10;
+  s+=`<text class="an" x="${xe}" y="${sy(.906)+5}" style="fill:var(--hb)">${W<480?'91%':'paired start 91%'}</text>`;
+  s+=`<text class="an" x="${xe}" y="${sy(.19)-2}" style="fill:var(--c)">${W<480?'≤ 19%':'unmodified ≤ 19%'}</text>`;
+  return s});
+
+mount('#tprog',(W,H)=>{
+  const m={l:52,r:12,t:14,b:30},tot=2010,sx=t=>m.l+t/tot*(W-m.l-m.r),sy=T=>H-m.b-(T-275)/(415-275)*(H-m.t-m.b);
+  const pts=[[0,298],[210,298]],wins=[[40,210]];
+  for(let k=0;k<3;k++){const a=210+k*600;pts.push([a+110,400],[a+290,400],[a+400,298],[a+600,298]);wins.push([a+400,a+600])}
+  let s='';
+  wins.forEach(([a,b],i)=>{s+=`<rect class="win" style="--d:${(.5+i*.3).toFixed(2)}s" x="${sx(a)}" y="${m.t}" width="${sx(b)-sx(a)}" height="${H-m.t-m.b}" rx="4"/>`});
+  for(const T of [298,400])s+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${sy(T)}" y2="${sy(T)}"/><text class="tk" x="${m.l-8}" y="${sy(T)+4}" text-anchor="end">${T} K</text>`;
+  s+=`<path class="ln" pathLength="1" style="stroke:var(--ink);stroke-width:3" d="${pts.map((p,i)=>(i?'L':'M')+sx(p[0]).toFixed(1)+' '+sy(p[1]).toFixed(1)).join('')}"/>`;
+  wins.forEach(([a,b],i)=>{s+=`<circle class="dot" style="--d:${(.9+i*.3).toFixed(2)}s;fill:var(--pb);stroke:var(--ink);stroke-width:1.5" cx="${sx((a+b)/2)}" cy="${sy(298)}" r="6.5"/>`});
+  s+=`<text class="tk" x="${sx(105)}" y="${H-10}" text-anchor="middle">210 ps</text>`;
+  for(let k=0;k<3;k++)s+=`<text class="tk" x="${sx(210+k*600+300)}" y="${H-10}" text-anchor="middle">${'anneal '}${k+1}${W<420?'':': 600 ps'}</text>`;
+  return s});
+
+mount('#emix',(W,H)=>{
+  const x0=64,x2=W-64,x1=(x0+x2)/2,yA=H*.50,yB=H*.36,yl=x=>yA+(x-x0)/(x2-x0)*(yB-yA),off=Math.min(46,W*.1),xa=x1-off,xb=x1+off,ya=yl(xa)+58,yb=yl(xb)-52;
+  const em=(x,y,sign,anchor,col)=>`<text class="an" x="${x}" y="${y}" text-anchor="${anchor}" style="fill:${col}">E<tspan dy="4" style="font-size:10.5px">mix</tspan><tspan dy="-4"> ${sign} 0</tspan></text>`;
+  let s=`<line x1="${x0}" y1="${yA}" x2="${x2}" y2="${yB}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s+=`<line x1="22" y1="${H-34}" x2="22" y2="30" stroke="var(--mute)" stroke-width="1.5"/><path d="M17 38 22 28 27 38" fill="none" stroke="var(--mute)" stroke-width="1.5"/><text class="tk" x="10" y="18">${'energy'}</text>`;
+  s+=`<circle class="dot" cx="${x0}" cy="${yA}" r="8" style="fill:var(--ink)"/><circle class="dot" cx="${x2}" cy="${yB}" r="8" style="fill:#fff;stroke:var(--ink);stroke-width:2"/>`;
+  s+=`<text class="ax" x="${x0}" y="${H-10}" text-anchor="middle">${'pure A'}</text><text class="ax" x="${x1}" y="${H-10}" text-anchor="middle">${'half A, half B'}</text><text class="ax" x="${x2}" y="${H-10}" text-anchor="middle">${'pure B'}</text>`;
+  s+=`<text class="tk" x="${x2+14}" y="${yB+30}" text-anchor="end">${'dashed line: separated into'}</text><text class="tk" x="${x2+14}" y="${yB+47}" text-anchor="end">${'pure A and pure B'}</text>`;
+  s+=`<line class="ci" style="--d:.5s;stroke:var(--n)" x1="${xa}" x2="${xa}" y1="${yl(xa)}" y2="${ya}"/><circle class="dot" style="--d:.7s;fill:var(--n);stroke:#fff;stroke-width:1.5" cx="${xa}" cy="${ya}" r="8"/>`;
+  s+=em(xa-13,ya+5,'&lt;','end','var(--n)')+`<text class="tk" x="${xa}" y="${ya+26}" text-anchor="middle">${'mixing is more stable'}</text>`;
+  s+=`<line class="ci" style="--d:.9s;stroke:var(--br)" x1="${xb}" x2="${xb}" y1="${yb}" y2="${yl(xb)}"/><circle class="dot" style="--d:1.1s;fill:var(--br);stroke:#fff;stroke-width:1.5" cx="${xb}" cy="${yb}" r="8"/>`;
+  s+=em(xb+13,yb+5,'&gt;','start','var(--br)')+`<text class="tk" x="${xb}" y="${yb-16}" text-anchor="middle">${'separating is more stable'}</text>`;
+  return s});
+
+/* ---------- tooltip ---------- */
+{
+  const tip=$('#tip');
+  const show=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.classList.remove('on');return}
+    tip.textContent=t.dataset.tip;tip.classList.add('on');const w=tip.offsetWidth,h=tip.offsetHeight;
+    tip.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+14))+'px';tip.style.top=Math.max(8,e.clientY-h-12)+'px'};
+  document.addEventListener('pointermove',show);document.addEventListener('pointerdown',show);
+  document.addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
+}
+
+/* ---------- reveal and count-up ---------- */
+function count(el){
+  const n=+el.dataset.n,dec=+(el.dataset.dec||0),pre=el.dataset.pre||'',suf=el.dataset.suf||'',t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3);el.textContent=(n<0?'−':pre)+Math.abs(n*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+}
+if(!RM&&'IntersectionObserver' in window){
+  const seen=el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0};
+  const arm=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target._in&&!seen(e.target))e.target.classList.add('pre')}),{rootMargin:'0px 0px 45% 0px'});
+  const play=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,was=el.classList.contains('pre');el._in=1;el.classList.remove('pre');
+    if(was)$$('[data-n]',el).forEach(count);play.unobserve(el);arm.unobserve(el)}),{rootMargin:'0px 0px -7% 0px'});
+  $$('.rv').forEach(el=>{arm.observe(el);play.observe(el)});
+}
+
+/* ---------- blink comparators ---------- */
+$$('[data-blink]').forEach(f=>{
+  const bs=$$('.bl-ctl button',f),au=bs[2];let auto=!RM,vis=false,s=0;
+  const paint=()=>{f.classList.toggle('s1',s===1);bs[0].classList.toggle('cur',s===0);bs[1].classList.toggle('cur',s===1);au.setAttribute('aria-pressed',auto)};
+  bs.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.s==='auto'){auto=!auto}else{s=+b.dataset.s;auto=false}paint()}));
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting},{threshold:.35}).observe(f);
+  setInterval(()=>{if(auto&&vis&&!document.hidden){s=1-s;paint()}},1900);paint();
+});
+
+/* ---------- section navigation ---------- */
+{
+  const secs=$$('.sec'),links=$$('#nav a'),of=links.map(a=>secs.findIndex(s=>'#'+s.id===a.getAttribute('href'))),step=$('#step'),prog=$('#prog');let cur=0,tick=false;
+  const upd=()=>{tick=false;const y=scrollY+innerHeight*.38;let k=0;secs.forEach((s,i)=>{if(s.offsetTop<=y)k=i});
+    if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)k=secs.length-1;
+    cur=k;links.forEach((a,i)=>a.classList.toggle('on',of[i]===k));step.textContent=(k+1)+' / '+secs.length;
+    const max=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`;
+    const a=links[of.indexOf(k)];if(a&&a.parentNode.scrollWidth>a.parentNode.clientWidth)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2,behavior:'smooth'})};
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',upd);upd();
+  const go=k=>{k=Math.max(0,Math.min(secs.length-1,k));secs[k].scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
+  addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();const top=secs[cur].getBoundingClientRect().top;go(top<-80?cur:cur-1)}});
+}
+
+/* ---------- card tilt and copy ---------- */
+if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches)$$('.tilt').forEach(c=>{
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg) translateY(-3px)`});
+  c.addEventListener('pointerleave',()=>{c.style.transform=''});
+});
+}
+</script>
+</body>
+</html>

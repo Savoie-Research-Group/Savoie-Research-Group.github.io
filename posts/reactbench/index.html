@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReactBench: a first benchmark of ORCA and NWChem for reaction characterization</title>
+<link rel="stylesheet" href="assets/post.css">
+<!-- Preview only: the grey page behind the post. The group site supplies its own page. -->
+<style>body { margin: 0; padding: 0 12px; background: #edf2f9; }</style>
+</head>
+<body>
+
+<!-- =====================================================================================
+  HOW TO EDIT THIS FILE (Ericka)
+
+  Open it in any text editor, change the words, save, refresh the browser. No build step.
+
+    Paragraph        <p>Text.</p>
+    Section title    <h3>Text</h3>        smaller title: <h4>Text</h4>
+    Bold / italic    <strong>bold</strong>   <em>italic</em>
+    Link             <a href="https://example.org">link text</a>
+    Bullet list      <ul> <li>One</li> <li>Two</li> </ul>
+    Picture          <figure><img src="assets/my_picture.png" alt="what it shows"></figure>
+    Sub / superscript  E<sub>h</sub>   cm<sup>−1</sup>
+
+  Your two sections are marked  ✎ PART 1  and  ✎ PART 3  below. Replace each yellow
+  placeholder paragraph with your own, and delete  class="pw-todo"  from it.
+
+  Lines like  <div class="pw-widget" data-pw="..."></div>  are where a table or the
+  interactive grid appears. Move them or delete them, but leave the line itself as it is.
+
+  COPY BOUNDARY (for the group website): everything from "POST STARTS" to "POST ENDS".
+====================================================================================== -->
+
+<!-- ============================== POST STARTS ============================== -->
+<article id="pw-reactbench">
+
+<div class="pw-head">
+  <p class="pw-series">Savoie Research Group · Project Week, December 2026</p>
+  <!-- ✎ Title, one-line summary and byline: placeholders, change freely. -->
+  <h1>ReactBench: a first benchmark of ORCA and NWChem for reaction characterization</h1>
+  <p class="pw-dek">Four days, two quantum chemistry codes, 22 transition-state guesses, and a lot of AI agents.</p>
+  <p class="pw-byline">Ericka Roy Miller</p>
+</div>
+
+
+<!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     ✎ PART 1 · yours, human-written: reflections on the endeavor
+     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+<div class="pw-part">
+<p class="pw-kicker pw-human">Part 1 · Human-written</p>
+<h2>Long-winded, fully human ruminations on the work</h2>
+
+<p >Hey friends, this here is ReactBench, my contribution to the inagural Project Week of the Savoie Research Group. What is Project Week? Well I've been summarizing it as what happens when Brett Savoie asks everyone in his group to spend a week aggressively throwing AI tokens at a (hopefully) week-long research project. One goal is to produce work that will be helpful to the scientific endeavor, at least within the Savoie group, if not beyond. Brett's other goal is to train up us group members to better leverage the power of AI agents in our research endeavors.</p>
+
+<!-- <p >So let me give a brief description of where I started Project Week, as I am one of the "outcomes" of this endeavor. I am finsihing up my second year as a postdoc in Brett's group. I'm not super thrilled about the current AI revolution sweeping society right now. I have many concerns about the environmental and educational impacts of these tools, not to mention the impact that such an increase in output has on my own ability to properly vet and verify scientific findings. But I also don't think it's the "right" response to stick my head in the sand and refuse to use the tools at all. So I wasn't very excited to spend a week doing nothing but talking to agents. But I was sold on it being a good and important learning opportunity.</p> -->
+
+<h4>Reflections on using agents</h4>
+
+<p >This was not the first time I've ever used agents. I've taken advantage of LLM wiki-style workflows to help me manage research project activities, and have shifted to a fairly robust usage of agents when performing software development work (which I do quite a bit of in my day-to-day). However, I would characterize my usage as keeping a mildly anxious death grip on the wheel. Project Week was my first time turning the models on to "auto" mode within the Claude Code GUI. (And now the GUI's been updated, so I can't turn "auto" mode off, which I am SUPER unhappy about...) It was also the first time I managed to hit my 5-hour session limit.</p>
+
+<p >In short, this was a good experience with respect to training me on using these tools more effectively. It is undeniable that scientific endeavors can be done with greater efficiency by using AI agent tools. Yet I remain deeply concerned about my own ability to keep up with this increased output and provide effective review and guidance to these models. Part of my concerns will be alleviated through my own practice and skill development, I am sure. But not all.</p>
+
+<h4>Motivations for ReactBench</h4>
+
+<p >Ok, now onto the project itself. As a postdoc in the Savoie Group, I've spent a good amount of my time spearheading an effort to overhaul the Yet Another Reaction Program (YARP) code base in order to make it more accessible to users beyond (and within) the Savoie Group, and to make it more modular for future improvements and expansions. YARP is basically a glorified software coordinator. We string conformer generation softwares (CREST, RDKit) together with growing string implementations (Pysisphyus) in order to get initial guesses at transition state (TS) structures. These TS guesses are then optimized with semi-empirical methods (GFN2-xTB and g-xTB) before being refined by running density functional theory (DFT) calculations (ORCA, Gaussian).</p>
+
+<p >The refactored YARP code base -- I've been calling it YARP 3.0 -- has already allowed us to add additional software options into the YARP reaction characterization pipeline. However, when you add a new software option, it's prudent to ask what the downstream consequences of that are. If we use RDKit instead of CREST to generate conformers, will we still get comparable initial guesses for TS from growing string methods? What's the actual difference between using GFN2-xTB and g-xTB when it comes to pre-optimizing TS structures for further refinement via DFT?</p>
+
+<p >And, most relevant for this study, is there any tradeoff for substituting one quantum chemistry package for another when it comes to optimizing TS structures with DFT?</p>
+
+<p >I wanted to begin building out a systematic way to answer these questions for myself and the team of outstanding YARP developers within the Savoie Group. But I also think the scientific community could benefit from having a shared, open space to view, contest, and correct whatever benchmarking results we came up with. So that was the original ambition for ReactBench: An open-source community leaderboard for the open-to-academia software packages commonly used in chemical reactivity predictions for molecules.</p>
+
+<p >That turned out to be a bit too much to accomplish in a week. But hey, you've got to start somewhere.</p>
+
+<h4>Limitations of this study</h4>
+
+<p >It's always good to start with what you know, and expand out from there. And what I know is electronic structure theory and the ORCA software package.</p>
+
+<p >That's why ORCA serves the role of the "baseline" in this study. I have the most experience with it, and therefore felt I could guide and correct the agents about its proper use most effectively. NWChem is a software package that I've never used before, so my confidence that I've (1) set up the software's container correctly and (2) set up the input files correctly is not nearly as high as it is for ORCA.</p>
+
+<p >The maximum confidence certainty that I have in the scientific work of myself or any other human being is 85%.
+  For the ORCA results from this week, I am at 80% confidence.
+  For the NWChem results, I am only at 70% confidence.
+</p>
+
+<p >Within the YARP pipeline, I am also most familiar with the TS optimization process, notably for small organic molecules. That is why ReactBench only contains a TS optimization study, which only looks at reactions involving 3-hydroperoxypropanal (KHP or 3HP). I'd love to expand to organometallics and organic radicals in the future, but for now, we start small.</p>
+
+<div class="pw-callout">
+<p><strong>Speaking of that maximum 85% confidence level I have...</strong> I've just realized that I forgot to tell Claude to use unrestricted Kohn-Sham orbitals for all the TS optimizations. I know ORCA will default to restricted Kohn-Sham, and I assume NWChem does likewise. But that's a big "oops" on my end, so keep that in mind going forward.</p>
+</div>
+
+<p >Alrighty, hopefully y'all are now properly prepared to be underwhelmed by the following results. Many thanks to the ORCA and NWChem software developers. It is no mean feat to build out expansive electronic structure theory codes, and the scientific community benefits greatly from your efforts. And with that, I'll let Claude take over and tell you about all the work it did this week.</p>
+
+
+</div>
+
+
+<!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     PART 2 · agent-generated tour of the outcomes (first draft by Claude; edit freely)
+     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+<div class="pw-part">
+<p class="pw-kicker pw-agent">Part 2 · Agent-generated</p>
+<h2>A tour of what the week produced</h2>
+
+<p class="pw-small">This part was drafted by Claude, an AI model, from the project's notes and data.</p>
+
+<p>ReactBench is the start of a benchmark for the quantum chemistry codes that sit inside a reaction-characterization pipeline such as <a href="https://github.com/Savoie-Research-Group/yarp">YARP</a>. In its first week it compared two codes, ORCA and NWChem, on one small test set, in three steps: do the two codes give the same energy for the same structure, how well does each make use of extra cores, and how reliably does each turn a cheap transition-state (TS) guess into a DFT transition state.</p>
+
+<div class="pw-callout">
+<p><strong>Read this as a lab notebook, not a paper.</strong> Every number below came out of four build days on one molecule, one level of theory and one cluster. The calculations and analysis were carried out largely by AI agents and have not yet been audited by a human. All of it is preliminary.</p>
+</div>
+
+<div class="pw-facts">
+  <div class="pw-fact">
+    <p class="pw-label">Level of theory</p>
+    <p>PBE0-D3BJ/def2-TZVP for every calculation.</p>
+    <p class="pw-m">Electronic energies only: no zero-point or thermal terms.</p>
+  </div>
+  <div class="pw-fact">
+    <p class="pw-label">Test set</p>
+    <p>7 reactions of 3-hydroperoxypropanal (KHP, <code>O=CCCOO</code>, 12 atoms), enumerated with YARP.</p>
+    <p class="pw-m">22 GFN2-xTB TS guesses, plus each reaction's reactant and product.</p>
+  </div>
+  <div class="pw-fact">
+    <p class="pw-label">Codes</p>
+    <p><span class="pw-dot pw-orca"></span><strong>ORCA 6.0.1</strong><br><span class="pw-m">Free for academic use; not open source.</span></p>
+    <p><span class="pw-dot pw-nwchem"></span><strong>NWChem 7.3.1</strong><br><span class="pw-m">Open source (ECL-2.0).</span></p>
+  </div>
+  <div class="pw-fact">
+    <p class="pw-label">Settings</p>
+    <p><strong>Default:</strong> the code as shipped, given only the method and basis set.</p>
+    <p><strong>Tuned:</strong> ORCA tuned by us; NWChem set as close to tuned ORCA as it can go.</p>
+  </div>
+</div>
+
+<noscript><p class="pw-todo">The tables and the interactive grid on this page need JavaScript.</p></noscript>
+
+
+<!-- ───────────────────────────── STEP 1 ───────────────────────────── -->
+<h3><span class="pw-step">Step 1</span>Making sure two codes give comparable single-point energies</h3>
+
+<p>A TS optimization is hundreds of energy and gradient evaluations stacked on top of each other. If two codes disagree about the energy of one fixed structure, nothing further down can be compared. So the first step takes PBE0-D3BJ/def2-TZVP apart into its three ingredients and tests them one at a time, on 13 structures from the test set (the reactant, the 7 products and 5 TS guesses), with both codes reading identical coordinates.</p>
+
+<p>Each row in the tables below is compared with a <button type="button" class="pw-pop" data-pop="spe:orca_reference">tight ORCA reference</button>: exact integrals, a fine integration grid and very tight SCF convergence. ORCA at its default settings is a row like any other. A deviation is a distance from that reference, not an error in the other code. Each table shows the largest deviation over the 13 structures. Click a settings label to see what it means and the input files that were run.</p>
+
+<h4>Basis sets (test case 1: Hartree–Fock)</h4>
+
+<p>Hartree–Fock has no density functional, no integration grid and no dispersion correction, so it isolates the basis set, and the integrals and SCF procedure built on it.</p>
+
+<div class="pw-widget" data-pw="agree-hf"></div>
+
+<p>The two codes' def2-TZVP is the same basis set. In a first check on one TS guess, with tightened SCF settings and identical coordinates, the two Hartree–Fock energies were 6 × 10<sup>−10</sup> E<sub>h</sub> apart, and both codes reported 222 basis functions. In the table, NWChem's default row sits about 10<sup>−5</sup> E<sub>h</sub> from the reference. That gap comes from the looser default convergence threshold of NWChem's Hartree–Fock module, not from the basis: it closes to 2 × 10<sup>−9</sup> E<sub>h</sub> in the tuned row.</p>
+
+<p>One small trap turned up on the way. The two codes convert ångström to bohr with slightly different constants. Given the same ångström file, their nuclear repulsion energies differed by 1.9 × 10<sup>−5</sup> E<sub>h</sub> (the total energies by only 2.4 × 10<sup>−8</sup> E<sub>h</sub>). That is irrelevant for chemistry, but it is as large as the differences this step is trying to resolve, so from here on both codes read the same coordinates in bohr.</p>
+
+<h4>DFT grids (test case 2: PBE0 without dispersion)</h4>
+
+<p>Adding the PBE0 functional brings in numerical integration on a grid, and each code ships its own family of grids.</p>
+
+<div class="pw-widget" data-pw="agree-pbe0"></div>
+<p class="pw-caption">Barrier: E(TS guess) − E(reactant), the largest deviation over the 5 TS guesses. Gradient: the largest single component.</p>
+
+<p>The grids themselves turned out not to be the main story. On one TS-guess geometry, each code's energy was followed up its own ladder of grids to a very fine limit. ORCA's default grid (DefGrid2) is within 9 × 10<sup>−6</sup> E<sub>h</sub> of its limit and NWChem's (medium) within 6 × 10<sup>−7</sup> E<sub>h</sub>. Both defaults are within about 10<sup>−5</sup> E<sub>h</sub>, or 0.006 kcal/mol, of their own converged answer.</p>
+
+<p>What the table mostly shows are two other effects:</p>
+<ul>
+<li><strong>ORCA's default row is dominated by its RIJCOSX approximation,</strong> which ORCA switches on by default to speed up hybrid DFT, at a small cost in energy (about 3 × 10<sup>−4</sup> E<sub>h</sub> here). The shift varies a little from structure to structure, so barriers move by up to 0.04 kcal/mol.</li>
+<li><strong>NWChem sits about 5 × 10<sup>−5</sup> E<sub>h</sub> from the reference at every structure,</strong> at default and tuned settings alike. Because the offset is uniform, barriers barely notice it (0.007 and 0.001 kcal/mol). On the one geometry where it was chased down, it traced to the numerical values of two constants inside the PBE functional, which the two codes carry to a different number of digits: when ORCA was given the longer values, its gap to NWChem fell from 4.9 × 10<sup>−5</sup> to 4 × 10<sup>−7</sup> E<sub>h</sub>. Which digits are the “right” ones was not checked, and for barrier heights it does not matter.</li>
+</ul>
+
+<p>These checks set the <strong>tuned</strong> single-point settings used in the rest of the benchmark. For ORCA: RI and COSX off, the finer DefGrid3 grid and TightSCF, picked from a scan of 18 combinations. For NWChem: its xfine grid with tighter energy convergence and integral screening, matched to ORCA by how far each code is from its own grid limit rather than by the number of grid points. The two tuned rows are close, but they are never the same calculation.</p>
+
+<p>They also set a yardstick that comes back in Step 3. At a fixed geometry, default settings alone can move a barrier by about 0.04 kcal/mol, so barrier differences below 0.05 kcal/mol are treated as ties.</p>
+
+<h4>Dispersion corrections (test case 3: the D3BJ part alone)</h4>
+
+<p>The last ingredient is the D3 dispersion correction with Becke–Johnson damping. It is isolated by subtracting the PBE0 result from the PBE0-D3BJ result, at default settings only.</p>
+
+<div class="pw-widget" data-pw="agree-d3bj"></div>
+
+<p>The dispersion <em>energies</em> agree to about 10<sup>−9</sup> E<sub>h</sub>. The dispersion <em>gradients</em> do not. On the minima the two codes are within about 10<sup>−5</sup> E<sub>h</sub>/bohr of each other, but on the TS guesses they differ by up to 1.5 × 10<sup>−3</sup> E<sub>h</sub>/bohr, and the difference sits on the atoms whose bond is forming or breaking.</p>
+
+<p>To see which code the difference belonged to, each code's analytic D3BJ gradient was compared with a finite difference of that same code's D3BJ energy, along one reacting pair of atoms, on two TS-guess geometries. NWChem's gradient matched its own energy. ORCA 6.0.1's did not, by 3 × 10<sup>−4</sup> and 1.4 × 10<sup>−3</sup> E<sub>h</sub>/bohr, and an ORCA 6.0.1 installed outside our container gave the same gradients as the one inside it. For that reason, and for this one column only, the table uses NWChem's gradient as the reference.</p>
+
+<div class="pw-callout">
+<p><strong>A narrow observation, not a verdict.</strong> It rests on one ORCA version, one 12-atom molecule and finite-difference tests on two geometries. We have not tested other ORCA releases, and we did not measure how far this moves a converged transition state. In Step 3, at default settings, the two codes still agree on the lowest barrier, within 0.05 kcal/mol, for all six reactions where both found a valid TS.</p>
+</div>
+
+
+<!-- ───────────────────────────── STEP 2 ───────────────────────────── -->
+<h3><span class="pw-step">Step 2</span>Parallelization efficiency</h3>
+
+<p>How many cores should a job get? The test is one job on the KHP reactant that computes an SCF energy, a gradient and an analytic Hessian. It was run on 1, 2, 4 and 8 cores, three times at each count, with both codes at their default settings.</p>
+
+<h4>Why not just report wall times?</h4>
+
+<p>Because on a shared cluster they are slippery. Over the week, the wall time of the same job varied by 10 to 20% from one run to the next on our group's shared nodes, in ways we could only partly tie to how busy a node was, and that is on top of the expected differences between CPU models. A leaderboard built on those numbers would mostly rank node weather.</p>
+
+<p>So ReactBench keeps wall times off the leaderboard. The cost of a TS optimization is reported as counts that carry across hardware: optimization cycles, gradient calls and Hessian calls. Timing appears only in this one study, where each code was pinned to a single compute node, and even here only as a ratio of times measured on that node:</p>
+
+<p class="pw-eq">Efficiency(N) = T<sub>mean</sub>(1) / ( N × T<sub>mean</sub>(N) )</p>
+
+<p>T<sub>mean</sub>(N) is the mean time of the three repeats on N cores. An efficiency of 100% means that doubling the cores halves the time; 50% on two cores means the second core bought nothing. The dashed line on the plots marks 75%. The ± values and the error bars are one standard deviation, propagated from the scatter of the three repeat times, so they show how far a single run can be expected to wander. The two codes ran on different nodes on different days, so only efficiencies are compared, never absolute times.</p>
+
+<div class="pw-widget" data-pw="efficiency"></div>
+
+<div class="pw-figs">
+  <figure><img src="assets/efficiency_scf.svg" alt="Parallel efficiency of the SCF step against core count, ORCA and NWChem"></figure>
+  <figure><img src="assets/efficiency_gradient.svg" alt="Parallel efficiency of the gradient step against core count, ORCA and NWChem"></figure>
+  <figure><img src="assets/efficiency_hessian.svg" alt="Parallel efficiency of the analytic Hessian step against core count, ORCA and NWChem"></figure>
+  <figure><img src="assets/efficiency_composite.svg" alt="Parallel efficiency of the whole job against core count, ORCA and NWChem"></figure>
+</div>
+<p class="pw-caption">Points: efficiency from the mean of three repeat times. Bars: one standard deviation. Dashed line: 75%. The composite is the whole job (SCF + gradient + Hessian). NWChem's efficiency is counted per compute process: the NWChem build we used runs one extra helper process that takes a core of its own, so N compute processes occupied N + 1 cores.</p>
+
+<h4>A surprise: NWChem's analytic Hessian</h4>
+
+<p>For the SCF and the gradient, the two codes scale about equally well. The analytic Hessian is different. ORCA's stays at 77% efficiency on 8 cores. NWChem's, in these runs, drops to 51% on 2 compute processes and 27% on 8: eight processes finished the Hessian only 2.2 times faster than one. The Hessian is about 91% of this job's run time, so the whole job follows it.</p>
+
+<p>We want to be careful about what this does and does not show.</p>
+
+<div class="pw-callout">
+<p><strong>What was seen</strong></p>
+<ul>
+<li>More than half of NWChem's Hessian time is spent in the iterative coupled-perturbed (CPHF) solve. In the first runs its time per iteration barely changed between 1 and 8 processes, while the step just before it sped up about fourfold.</li>
+<li>Reading NWChem's source code suggested one possible mechanism: in each CPHF iteration many small contributions are added into arrays shared between the processes, each addition under a lock, so that on a single node the processes may end up waiting on one another. This is a hypothesis from reading code. It was not tested, and no profile of the Hessian step was run.</li>
+<li>Later repeats complicate even that picture. Two further 8-process runs had CPHF iterations nearly twice as fast as the first one, and a few exploratory 12-process runs on an otherwise empty node were faster again. Node load and core placement are mixed into these timings in a way we have not untangled.</li>
+</ul>
+<p><strong>What we cannot rule out</strong></p>
+<ul>
+<li><strong>That our own setup is the cause.</strong> We ran a community (conda-forge) build of NWChem inside a container, launched in a way we worked out during the week. A different build, a different MPI runtime or a different launch line may behave quite differently, and it is entirely possible that we set up or used the container in a way NWChem's developers would not recommend.</li>
+<li>That it is specific to this small molecule (12 atoms, 222 basis functions), to this basis set, or to default settings.</li>
+</ul>
+<p><strong>These are preliminary findings.</strong> They need human review and a proper investigation (a profile of the Hessian step, a second build, a quiet node) before anyone draws conclusions about NWChem from them.</p>
+</div>
+
+<h4>NWChem's wider error bars</h4>
+
+<p>The other thing the plots show is how much wider NWChem's bars are. Between the fastest and the slowest repeat of the same job, ORCA's total time differed by 4 to 5%. NWChem's differed by 24 to 61%.</p>
+
+<p>NWChem's repeats ran on a shared node that grew busier over the day, which surely contributes. But load alone does not explain the scatter: at 8 processes, the run made when the node was quietest was the slowest of the three. And since the two codes ran on different nodes on different days, this is not a controlled comparison of how sensitive each code is to its neighbours.</p>
+
+<p>This scatter is a second reason to call the NWChem scaling results preliminary. Until those runs are repeated under quiet, matched conditions, NWChem's efficiencies, and its 8-process Hessian point in particular, should be read as rough.</p>
+
+
+<!-- ───────────────────────────── STEP 3 ───────────────────────────── -->
+<h3><span class="pw-step">Step 3</span>The TS optimization leaderboard: why going beyond default settings matters</h3>
+
+<p>This is the test the benchmark was built for. Each code takes the 22 GFN2-xTB TS guesses, optimizes each one to a PBE0-D3BJ/def2-TZVP transition state, and runs a frequency calculation on the result. Both codes do this at two groups of settings:</p>
+<ul>
+<li><strong>Default:</strong> the code's own TS optimizer as shipped. The one change is a cap of 300 optimization cycles, the same in both codes.</li>
+<li><strong>Tuned:</strong> the tuned single-point settings from Step 1, plus one exact Hessian computed at the TS guess to start the search, followed by quasi-Newton updates. NWChem's tuned settings are matched to ORCA's as closely as the two programs allow.</li>
+</ul>
+
+<h4>Overall statistics</h4>
+
+<div class="pw-widget" data-pw="ts-leaderboard"></div>
+
+<dl class="pw-defs">
+<dt>Valid TS</dt><dd>Runs that converged to a structure with exactly one imaginary mode in the code's own frequency calculation, out of the 22 guesses. The count is strict: a second imaginary mode, however small, means the run is not counted.</dd>
+<dt>Intended</dt><dd>Valid TSs that connect the reaction they were guessed for, by the quick IRC check described below.</dd>
+<dt>Lowest barrier</dt><dd>Reactions, out of 7, where this row found the lowest barrier of all four rows, or came within 0.05 kcal/mol of it. Explained below.</dd>
+<dt>Optimization cycles, gradient calls, Hessian calls</dt><dd>Means over all 22 runs, failed ones included. The Hessian count includes the frequency calculation at the final structure.</dd>
+</dl>
+
+<p>Three things stand out.</p>
+<ul>
+<li><strong>At default settings the two codes look very different.</strong> ORCA delivers a valid TS from all 22 guesses, NWChem from 11. All 22 NWChem runs converged, but 11 of them ended at structures with two to four imaginary modes, which do not pass the one-imaginary-mode check.</li>
+<li><strong>At tuned settings the gap nearly closes:</strong> 22 of 22 against 21 of 22.</li>
+<li><strong>Tuning also makes both codes cheaper in steps.</strong> ORCA needs under a third of its default cycles (10.7 instead of 37.7 on average) and NWChem about half (20.6 instead of 41.7). The price, in both codes, is one extra Hessian per run.</li>
+</ul>
+
+<p>A comparison at default settings alone would have read “100% against 50%”. Most of that difference turns out to belong to the settings, not to what the two optimizers are capable of.</p>
+
+<p>There is a plausible reason for NWChem's default-settings result. Its extra imaginary modes are small (17 to 183 cm<sup>−1</sup>), and at default settings its Hessian carries numerical noise of about the same size: the six translations and rotations, which should come out at zero, sat tens of cm<sup>−1</sup> away from it, up to about 140. In the tuned-settings runs where this was checked, with their finer grid, they are within 8 cm<sup>−1</sup> of zero. So a default-settings run with extra modes is not necessarily a wrong structure. It is a structure that the run's own frequency calculation could not confirm.</p>
+
+<p>Two caveats apply to the whole table. First, the test set is easy on purpose, and it was picked from reactions where earlier DFT runs, made with ORCA, had reliably found the intended TS from these guesses. That choice may favor ORCA. Second, 22 guesses on one 12-atom molecule is a small sample.</p>
+
+<h4>The results, guess by guess</h4>
+
+<p>The grid shows all 88 optimizations. Rows are TS guesses, grouped by reaction; columns are the four combinations of software and settings. The number in a cell is the count of imaginary modes at the final structure. <strong>Click a cell</strong> to animate its imaginary mode(s) beside the bonds the reaction is supposed to break and form.</p>
+
+<div class="pw-legend">
+  <span><i class="pw-chip" style="background:var(--pw-ok)"></i>Converged, 1 imaginary mode (valid TS)</span>
+  <span><i class="pw-chip" style="background:var(--pw-multi)"></i>Converged, more than 1 imaginary mode</span>
+  <span><i class="pw-chip" style="background:var(--pw-fail)"></i>Did not converge</span>
+  <span><i class="pw-chip" style="background:var(--pw-kill)"></i>Killed or crashed</span>
+</div>
+<div class="pw-widget" data-pw="ts-grid"></div>
+
+<h4>The quick IRC: is it the right transition state?</h4>
+
+<p>A structure with one imaginary mode is a transition state, but not necessarily of the reaction it was guessed for. The standard test is an intrinsic reaction coordinate (IRC) calculation, which follows the path downhill from the TS in both directions. That is expensive at DFT cost, so the benchmark uses a cheap stand-in:</p>
+<ol>
+<li>Displace the TS by +0.5 Å and by −0.5 Å along its imaginary mode.</li>
+<li>Relax both displaced structures to minima with g-xTB, a fast semiempirical method.</li>
+<li>Compare the bonding of the two end points with the reaction's reactant and product, using YARP's rule for which atoms are bonded. Either orientation counts, since the sign of a mode is arbitrary.</li>
+</ol>
+
+<p>A valid TS whose two ends match is labelled <em>intended</em>. Every valid TS in all four rows passed: 22, 11, 22 and 21.</p>
+
+<p>The check has limits. It compares connectivity only. After the first push it is the semiempirical surface, not the DFT one, that decides where each end goes. And it has not yet been tried on a TS known to be unintended, so we do not know how often it would catch one. A label of “not intended” would be a flag to look at, not a verdict.</p>
+
+<h4>The lowest-barrier metric</h4>
+
+<p>Finding <em>a</em> transition state is not the end goal. What a kinetic model needs is the lowest barrier of each reaction. That is why the test set carries several TS guesses per reaction (2 to 5, from different conformers): different guesses can relax to different transition states, and a code that converges all of them but misses the lowest has done worse than its success rate suggests.</p>
+
+<p>For each row of the leaderboard:</p>
+<ul>
+<li>The barrier is ΔE = E(TS) − E(reactant), in electronic energies, with both structures optimized by the same software at the same settings.</li>
+<li>Only valid, intended TSs count. A reaction's barrier is the lowest ΔE over its guesses.</li>
+<li>A row is credited with a reaction if its barrier is the lowest of all four rows, or within 0.05 kcal/mol of the lowest (the tie tolerance from Step 1).</li>
+</ul>
+
+<p>In six of the seven reactions, all four rows tie. The seventh, <code>r02</code> (loss of H<sub>2</sub>), is the exception in two ways. Default NWChem found no valid TS for it at all. And tuned NWChem ended at a transition state 1.4 kcal/mol lower than either ORCA row found (94.4 against 95.8 kcal/mol), starting from the same guess. That one reaction is why tuned NWChem scores 7 of 7 and the other three rows 6 of 7. ORCA reached the same lower TS in a separate exploratory run with a more expensive optimizer setting that is not on the leaderboard; why the leaderboard settings miss it has not been looked into.</p>
+
+<p class="pw-small">Software and licences: ORCA 6.0.1 is free for academic use and not open source; NWChem 7.3.1 is open source (ECL-2.0). Anyone reproducing the ORCA rows needs their own ORCA licence.</p>
+
+</div>
+
+
+<!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     ✎ PART 3 · yours, human-written: next steps for this work
+     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+<!-- <div class="pw-part">
+<p class="pw-kicker pw-human">Part 3 · Human-written</p>
+<h2>Next steps</h2>
+
+<p class="pw-todo">✎ ERM: your discussion of next steps goes here. Replace this paragraph, add as many more as you like, and delete class="pw-todo".</p>
+
+</div> -->
+
+<script src="assets/post_data.js"></script>
+<script src="assets/post.js"></script>
+</article>
+<!-- ============================== POST ENDS ============================== -->
+
+</body>
+</html>

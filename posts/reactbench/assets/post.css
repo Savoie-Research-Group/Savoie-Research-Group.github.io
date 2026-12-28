@@ -1,0 +1,232 @@
+/* ==========================================================================
+   Styles for the ReactBench project-week post.
+
+   Everything is scoped to  #pw-reactbench  so it cannot leak into the host
+   site, and the host site's own rules for p, h2, table, nav ... cannot leak in.
+
+   TO RE-THEME FOR THE GROUP SITE: change the variables in the first block.
+   - --pw-font: inherit;   uses the host site's own font
+   - --pw-page: transparent; --pw-border: transparent;   drops the white card
+   ========================================================================== */
+
+#pw-reactbench {
+  /* ---- theme: edit these ---- */
+  --pw-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --pw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pw-max: 1060px;          /* width of the whole post */
+  --pw-measure: 46rem;       /* width of running text */
+  --pw-page: #ffffff;        /* the card the post sits on */
+  --pw-border: #deddd8;
+  --pw-ink: #1d1d1b;         /* text */
+  --pw-mut: #62625d;         /* secondary text */
+  --pw-head: #0c2340;        /* headings (ND blue) */
+  --pw-gold: #ae9142;        /* rules (ND gold) */
+  --pw-accent: #1f5fae;      /* links and buttons */
+  --pw-soft: #f6f5f1;        /* table heads, cards */
+  --pw-line: #deddd8;
+  --pw-sep: #b9b8b1;
+  --pw-orca: #1f5fa8;
+  --pw-nwchem: #c2610c;
+  /* ---- outcome colors of the grid ---- */
+  --pw-ok: #2f9e5b; --pw-multi: #e8902a; --pw-fail: #d2443b; --pw-kill: #9da1a6;
+  --pw-stay: #8a8a8a; --pw-brk: #d9730d; --pw-frm: #1f6fd0;
+
+  box-sizing: border-box;
+  max-width: var(--pw-max);
+  margin: 32px auto;
+  padding: 44px 52px 52px;
+  background: var(--pw-page);
+  border: 1px solid var(--pw-border);
+  border-radius: 12px;
+  color: var(--pw-ink);
+  font: 400 17px/1.65 var(--pw-font);
+  text-align: left;
+  -webkit-text-size-adjust: 100%;
+}
+#pw-reactbench *, #pw-reactbench *::before, #pw-reactbench *::after { box-sizing: border-box; }
+
+/* ---------- running text ---------- */
+#pw-reactbench p, #pw-reactbench ul, #pw-reactbench ol, #pw-reactbench dl,
+#pw-reactbench h1, #pw-reactbench h2, #pw-reactbench h3, #pw-reactbench h4 {
+  max-width: var(--pw-measure); margin: 0 0 1em; padding: 0; border: 0;
+  font-family: var(--pw-font); color: var(--pw-ink); text-align: left;
+  text-transform: none; letter-spacing: normal; background: none; float: none;
+}
+#pw-reactbench p { font-size: 17px; line-height: 1.65; font-weight: 400; }
+#pw-reactbench ul, #pw-reactbench ol { padding-left: 1.4em; }
+#pw-reactbench ul { list-style: disc outside; }
+#pw-reactbench ol { list-style: decimal outside; }
+#pw-reactbench li { margin: 0 0 .45em; padding: 0; font-size: 17px; line-height: 1.6; color: var(--pw-ink); display: list-item; }
+#pw-reactbench strong, #pw-reactbench b { font-weight: 650; color: inherit; }
+#pw-reactbench em, #pw-reactbench i { font-style: italic; }
+#pw-reactbench sub, #pw-reactbench sup { font-size: .72em; line-height: 0; position: relative; vertical-align: baseline; }
+#pw-reactbench sup { top: -.5em; }
+#pw-reactbench sub { bottom: -.25em; }
+#pw-reactbench a { color: var(--pw-accent); text-decoration: underline; text-underline-offset: 2px; background: none; padding: 0; border: 0; display: inline; }
+#pw-reactbench a:hover { text-decoration-thickness: 2px; }
+#pw-reactbench code { font: 400 .88em/1.4 var(--pw-mono); background: var(--pw-soft); border-radius: 4px; padding: .08em .32em; color: inherit; }
+#pw-reactbench img { max-width: 100%; height: auto; display: block; border: 0; }
+
+#pw-reactbench h1 { font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -.015em; color: var(--pw-head); margin: 0 0 .35em; max-width: 22em; }
+#pw-reactbench h2 { font-size: 27px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: var(--pw-head); margin: 0 0 .6em; }
+#pw-reactbench h3 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--pw-head); margin: 2.4em 0 .7em; padding-top: 1.1em; border-top: 1px solid var(--pw-line); max-width: none; }
+#pw-reactbench h4 { font-size: 17.5px; line-height: 1.3; font-weight: 700; color: var(--pw-head); margin: 2em 0 .5em; }
+
+/* ---------- post header ---------- */
+#pw-reactbench .pw-head { margin: 0 0 2.2em; padding: 0 0 1.4em; border-bottom: 3px solid var(--pw-gold); background: none; color: inherit; text-align: left; }
+#pw-reactbench .pw-series { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pw-mut); margin: 0 0 .9em; }
+#pw-reactbench .pw-dek { font-size: 20px; line-height: 1.45; color: var(--pw-mut); margin: 0 0 .9em; }
+#pw-reactbench .pw-byline { font-size: 15px; color: var(--pw-mut); margin: 0; }
+
+/* ---------- the three parts ---------- */
+#pw-reactbench .pw-part { margin: 0 0 3.2em; padding: 0; background: none; }
+#pw-reactbench .pw-part:last-child { margin-bottom: 0; }
+#pw-reactbench .pw-kicker { display: inline-block; max-width: none; font-size: 12px; line-height: 1.3; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; border-radius: 999px; padding: 4px 11px; margin: 0 0 .9em; }
+#pw-reactbench .pw-kicker.pw-human { color: #6d5714; background: #f6efd9; }
+#pw-reactbench .pw-kicker.pw-agent { color: #17497f; background: #e6eff9; }
+#pw-reactbench .pw-step { display: block; font-size: 12.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--pw-gold); margin: 0 0 .35em; }
+
+/* A placeholder for text that is still to be written. Delete class="pw-todo" when it is. */
+#pw-reactbench .pw-todo { border: 1.5px dashed #d0a52c; background: #fffaea; color: #6d5714; border-radius: 8px; padding: 14px 18px; font-size: 16px; }
+
+/* ---------- callouts, cards, equations ---------- */
+#pw-reactbench .pw-callout { max-width: var(--pw-measure); margin: 1.4em 0 1.6em; padding: 14px 18px; border-left: 4px solid var(--pw-gold); background: #faf7ee; border-radius: 0 8px 8px 0; }
+#pw-reactbench .pw-callout p { margin: 0 0 .6em; font-size: 16px; line-height: 1.55; }
+#pw-reactbench .pw-callout ul { margin: 0 0 .6em; }
+#pw-reactbench .pw-callout li { font-size: 16px; line-height: 1.55; }
+#pw-reactbench .pw-callout > :last-child { margin-bottom: 0; }
+#pw-reactbench .pw-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 1.5em 0 1.8em; }
+#pw-reactbench .pw-fact { background: var(--pw-soft); border: 1px solid var(--pw-line); border-radius: 10px; padding: 13px 16px; }
+#pw-reactbench .pw-fact .pw-label { font-size: 12px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--pw-mut); margin: 0 0 .4em; }
+#pw-reactbench .pw-fact p { font-size: 15px; line-height: 1.5; margin: 0 0 .4em; }
+#pw-reactbench .pw-fact p:last-child { margin: 0; }
+#pw-reactbench .pw-fact .pw-m { color: var(--pw-mut); font-size: 14px; }
+#pw-reactbench .pw-eq { max-width: var(--pw-measure); text-align: center; font-size: 19px; background: var(--pw-soft); border-radius: 10px; padding: 14px 10px; margin: 1.2em 0; }
+#pw-reactbench .pw-small { font-size: 14.5px; line-height: 1.55; color: var(--pw-mut); }
+#pw-reactbench .pw-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: baseline; }
+#pw-reactbench .pw-orca .pw-dot, #pw-reactbench .pw-dot.pw-orca { background: var(--pw-orca); }
+#pw-reactbench .pw-nwchem .pw-dot, #pw-reactbench .pw-dot.pw-nwchem { background: var(--pw-nwchem); }
+
+/* ---------- definition lists under tables ---------- */
+#pw-reactbench dl.pw-defs { font-size: 15px; line-height: 1.55; color: var(--pw-mut); margin: 1em 0 1.6em; }
+#pw-reactbench dl.pw-defs dt { font-weight: 650; color: var(--pw-ink); margin: .7em 0 0; padding: 0; float: none; }
+#pw-reactbench dl.pw-defs dd { margin: 0; padding: 0; }
+
+/* ---------- figures ---------- */
+#pw-reactbench .pw-wide { max-width: none; margin: 1.4em 0 1.6em; }
+#pw-reactbench .pw-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 12px; margin: 1.4em 0 .6em; }
+#pw-reactbench figure { margin: 0; padding: 6px; background: #fff; border: 1px solid var(--pw-line); border-radius: 10px; }
+#pw-reactbench figure img { width: 100%; }
+#pw-reactbench .pw-caption { font-size: 14.5px; line-height: 1.5; color: var(--pw-mut); max-width: var(--pw-measure); margin: .5em 0 1.6em; }
+#pw-reactbench .pw-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14.5px; margin: 0 0 14px; max-width: none; color: var(--pw-ink); }
+#pw-reactbench .pw-legend span { display: inline-flex; align-items: center; gap: 7px; }
+#pw-reactbench .pw-chip { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
+
+/* ---------- tables (filled in by post.js) ---------- */
+#pw-reactbench .pw-widget { margin: 1.3em 0 1.3em; max-width: none; }
+#pw-reactbench .pw-widget[data-pw^="agree"] { max-width: var(--pw-measure); }
+#pw-reactbench .pw-tablewrap { overflow-x: auto; background: #fff; border: 1px solid var(--pw-line); border-radius: 10px; }
+#pw-reactbench table { border-collapse: collapse; border-spacing: 0; width: 100%; margin: 0; font-size: 15px; line-height: 1.4; font-variant-numeric: tabular-nums; background: none; border: 0; }
+#pw-reactbench thead, #pw-reactbench tbody, #pw-reactbench tfoot, #pw-reactbench tr { vertical-align: middle; border: 0; background: none; }
+#pw-reactbench th, #pw-reactbench td { padding: 9px 14px; border: 0; border-bottom: 1px solid var(--pw-line); text-align: left; vertical-align: middle; font-weight: 400; color: var(--pw-ink); background: none; }
+#pw-reactbench thead th { font-size: 13px; font-weight: 650; color: var(--pw-mut); background: var(--pw-soft); }
+#pw-reactbench tbody tr:last-child > td, #pw-reactbench tbody tr:last-child > th { border-bottom: 0; }
+#pw-reactbench td.pw-n, #pw-reactbench th.pw-n { text-align: right; white-space: nowrap; }
+#pw-reactbench td.pw-c, #pw-reactbench th.pw-c { text-align: center; }
+#pw-reactbench .pw-sw { font-weight: 650; white-space: nowrap; }
+#pw-reactbench .pw-sepl { border-left: 1.5px solid var(--pw-sep); }
+#pw-reactbench tr.pw-grp th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; text-align: center; border-bottom: 0; padding-bottom: 2px; }
+#pw-reactbench tr.pw-grp th.pw-acc, #pw-reactbench thead th.pw-acc { background: #eef4fb; }
+#pw-reactbench tr.pw-grp th.pw-cost, #pw-reactbench thead th.pw-cost { background: #f6f1e9; }
+#pw-reactbench tr.pw-tier th, #pw-reactbench tr.pw-tier td { background: #fbfaf8; font-size: 13px; font-weight: 650; color: var(--pw-mut); padding: 7px 14px; }
+#pw-reactbench .pw-num { display: block; font-weight: 650; }
+#pw-reactbench .pw-pct { display: block; color: var(--pw-mut); font-size: 13.5px; }
+#pw-reactbench tr.pw-grp th.pw-codehead { font-size: 14px; padding-bottom: 6px; color: var(--pw-ink); text-transform: none; letter-spacing: 0; text-align: center; }
+#pw-reactbench .pw-role { color: var(--pw-mut); font-size: 13px; margin-left: 4px; }
+
+#pw-reactbench button { font-family: var(--pw-font); margin: 0; text-transform: none; letter-spacing: normal; box-shadow: none; }
+#pw-reactbench button.pw-pop { font-size: inherit; line-height: 1.3; color: var(--pw-accent); background: #fff; border: 1px solid var(--pw-line); border-radius: 999px; padding: 2px 12px; cursor: pointer; }
+#pw-reactbench button.pw-pop:hover, #pw-reactbench button.pw-pop:focus-visible { border-color: var(--pw-accent); }
+#pw-reactbench p button.pw-pop { padding: 0 9px; }
+
+#pw-reactbench details.pw-more { margin: .7em 0 0; font-size: 14.5px; color: var(--pw-mut); }
+#pw-reactbench details.pw-more summary { cursor: pointer; color: var(--pw-accent); display: list-item; padding: 2px 0; }
+#pw-reactbench details.pw-more .pw-tablewrap { margin-top: 8px; }
+#pw-reactbench details.pw-more table { font-size: 13px; }
+#pw-reactbench details.pw-more th, #pw-reactbench details.pw-more td { padding: 5px 10px; }
+
+/* ---------- settings popup ---------- */
+#pw-reactbench dialog { margin: auto; width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); border: 1px solid var(--pw-line); border-radius: 12px; padding: 0; background: #fff; color: var(--pw-ink); font: 400 15px/1.5 var(--pw-font); }
+#pw-reactbench dialog::backdrop { background: rgba(0, 0, 0, .35); }
+#pw-reactbench .pw-dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--pw-line); position: sticky; top: 0; background: #fff; }
+#pw-reactbench .pw-dlg-title { font-size: 17px; font-weight: 700; color: var(--pw-head); margin: 0; }
+#pw-reactbench .pw-dlg-body { padding: 14px 18px 18px; }
+#pw-reactbench .pw-dlg-body p { font-size: 15px; line-height: 1.5; margin: 0 0 8px; max-width: none; }
+#pw-reactbench .pw-dlg-sub { font-size: 12.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--pw-mut); margin: 16px 0 6px; }
+#pw-reactbench pre { margin: 0; padding: 12px 14px; background: var(--pw-soft); border: 1px solid var(--pw-line); border-radius: 8px; overflow: auto; font: 400 13px/1.45 var(--pw-mono); color: var(--pw-ink); white-space: pre; text-align: left; }
+#pw-reactbench button.pw-close { font-size: 22px; line-height: 1; background: none; border: 0; color: var(--pw-mut); cursor: pointer; padding: 4px 8px; }
+
+/* ---------- outcome grid and mode viewer ---------- */
+#pw-reactbench .pw-gridlayout { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 18px; align-items: start; }
+#pw-reactbench .pw-gridwrap { background: #fff; border: 1px solid var(--pw-line); border-radius: 10px; overflow-x: auto; }
+#pw-reactbench table.pw-grid { border-collapse: separate; border-spacing: 0; width: auto; }
+#pw-reactbench .pw-grid th, #pw-reactbench .pw-grid td { padding: 0; border: 0; }
+#pw-reactbench .pw-grid thead th { font-size: 12.5px; font-weight: 650; color: var(--pw-mut); background: var(--pw-soft); padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--pw-line); line-height: 1.25; }
+#pw-reactbench .pw-grid thead th.pw-rl { text-align: left; padding-left: 12px; }
+#pw-reactbench .pw-grid thead th span { display: block; font-weight: 500; }
+#pw-reactbench .pw-grid td.pw-rxn { font-weight: 650; font-size: 13px; padding: 7px 10px 0 12px; vertical-align: top; white-space: nowrap; }
+#pw-reactbench .pw-grid td.pw-guess { font-size: 13px; color: var(--pw-mut); padding: 0 10px 0 4px; white-space: nowrap; }
+#pw-reactbench .pw-grid tr.pw-first td { border-top: 2px solid #8f8e88; }
+#pw-reactbench .pw-grid tbody tr:first-child td { border-top: 0; }
+#pw-reactbench .pw-grid td.pw-cell { padding: 3px 4px; }
+#pw-reactbench .pw-cell button { display: block; width: 62px; height: 27px; border: 0; border-radius: 5px; font: 650 12.5px/1 var(--pw-font); cursor: pointer; color: #fff; padding: 0; }
+#pw-reactbench .pw-cell button.pw-valid { background: var(--pw-ok); }
+#pw-reactbench .pw-cell button.pw-multi { background: var(--pw-multi); color: #1d1d1b; }
+#pw-reactbench .pw-cell button.pw-failed { background: var(--pw-fail); }
+#pw-reactbench .pw-cell button.pw-killed { background: var(--pw-kill); cursor: default; }
+#pw-reactbench .pw-cell button:hover:not(.pw-killed) { filter: brightness(1.08); }
+#pw-reactbench .pw-cell button:focus-visible { outline: 2px solid var(--pw-accent); outline-offset: 2px; }
+#pw-reactbench .pw-cell button.pw-sel { outline: 3px solid var(--pw-ink); outline-offset: 1px; }
+#pw-reactbench .pw-grid tfoot td { font-size: 12.5px; color: var(--pw-mut); text-align: center; padding: 8px 4px; border-top: 2px solid #8f8e88; }
+#pw-reactbench .pw-grid tfoot td.pw-rl { text-align: left; padding-left: 12px; }
+#pw-reactbench .pw-viewer { background: #fff; border: 1px solid var(--pw-line); border-radius: 10px; padding: 14px; position: sticky; top: 12px; min-width: 0; }
+#pw-reactbench .pw-viewer .pw-empty { color: var(--pw-mut); padding: 60px 10px; text-align: center; font-size: 15px; }
+#pw-reactbench .pw-viewer .pw-vtitle { font-size: 16px; font-weight: 700; color: var(--pw-head); margin: 0; max-width: none; }
+#pw-reactbench .pw-viewer .pw-meta { color: var(--pw-mut); font-size: 13px; line-height: 1.45; margin: 2px 0 8px; overflow-wrap: anywhere; max-width: none; }
+#pw-reactbench .pw-modes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+#pw-reactbench .pw-modes button { font-size: 13px; line-height: 1.3; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--pw-line); background: var(--pw-soft); color: var(--pw-ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+#pw-reactbench .pw-modes button.pw-on { border-color: var(--pw-accent); color: var(--pw-accent); font-weight: 650; }
+#pw-reactbench canvas { width: 100%; aspect-ratio: 1 / 0.8; display: block; border: 1px solid var(--pw-line); border-radius: 8px; cursor: grab; touch-action: none; background: #f7f7f5; }
+#pw-reactbench .pw-ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 10px 0 6px; font-size: 13px; color: var(--pw-ink); }
+#pw-reactbench .pw-ctl label { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 0; font-weight: 400; }
+#pw-reactbench .pw-ctl button { font-size: 13px; line-height: 1.3; padding: 3px 12px; border-radius: 6px; border: 1px solid var(--pw-line); background: var(--pw-soft); color: var(--pw-ink); cursor: pointer; }
+#pw-reactbench .pw-bl { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--pw-mut); font-size: 12.5px; margin: 4px 0 6px; }
+#pw-reactbench .pw-swatch { display: inline-block; width: 22px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 5px; }
+#pw-reactbench .pw-swatch.pw-d { border-top-style: dashed; }
+#pw-reactbench table.pw-bonds { font-size: 13px; }
+#pw-reactbench table.pw-bonds th, #pw-reactbench table.pw-bonds td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--pw-line); background: none; }
+#pw-reactbench table.pw-bonds th:nth-child(-n+2), #pw-reactbench table.pw-bonds td:nth-child(-n+2) { text-align: left; }
+#pw-reactbench table.pw-bonds th { color: var(--pw-mut); font-weight: 650; font-size: 13px; }
+#pw-reactbench .pw-brk { color: var(--pw-brk); font-weight: 650; }
+#pw-reactbench .pw-frm { color: var(--pw-frm); font-weight: 650; }
+#pw-reactbench .pw-note { color: var(--pw-mut); font-size: 12.5px; line-height: 1.5; margin: 8px 0 0; max-width: none; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 900px) {
+  #pw-reactbench .pw-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pw-reactbench .pw-gridlayout { grid-template-columns: minmax(0, 1fr); }
+  #pw-reactbench .pw-viewer { position: static; }
+}
+@media (max-width: 640px) {
+  #pw-reactbench .pw-facts { grid-template-columns: minmax(0, 1fr); }
+  #pw-reactbench { padding: 24px 18px 30px; margin: 12px auto; border-radius: 0; border-left: 0; border-right: 0; }
+  #pw-reactbench h1 { font-size: 28px; }
+  #pw-reactbench h2 { font-size: 23px; }
+  #pw-reactbench h3 { font-size: 20px; }
+  #pw-reactbench p, #pw-reactbench li { font-size: 16px; }
+  #pw-reactbench .pw-dek { font-size: 18px; }
+}
+@media print {
+  #pw-reactbench { border: 0; margin: 0; padding: 0; }
+  #pw-reactbench .pw-todo { display: none; }
+}

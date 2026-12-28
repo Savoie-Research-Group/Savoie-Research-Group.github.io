@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask about your reaction: agentic planning on YARP</title>
+<meta name="claude:search" content="A scroll-driven blog post about running YARP reaction-network searches with an AI agent that plans, dispatches and monitors the calculations. Text fades in and out while scrolling through coloured sections, and two dark sections show interactive radial reaction networks (HBL isomerisation and sulfurous acid formation) that light up from the centre outward; dots can be clicked to trace routes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topnav" id="topnav" aria-label="Sections">
+  <div class="tn-track"><i id="progressBar"></i></div>
+  <ol id="tnList"></ol>
+</nav>
+
+<!-- ============================== 1  HERO ============================== -->
+<header class="sec hero" data-theme="ink" data-nav="Start" id="top">
+  <svg class="hero-rings" id="heroRings" viewBox="-500 -500 1000 1000" aria-hidden="true">
+    <g id="heroRingsG"></g>
+  </svg>
+  <div class="hero-inner" id="heroInner">
+    <p class="kicker">YARP 3.0 &nbsp;·&nbsp; agentic planning &nbsp;·&nbsp; job dispatch to HPC</p>
+    <h1 class="hero-title" id="heroTitle">Ask about<br>your <em>reaction</em>.</h1>
+    <div class="ask" aria-label="Example requests">
+      <span class="ask-caret">›</span><span id="askText"></span><span class="ask-cursor"></span>
+    </div>
+    <p class="byline">Yun-Ke Liou &nbsp;·&nbsp; Savoie Research Group &nbsp;·&nbsp; December 2026</p>
+  </div>
+  <div class="scroll-hint" id="scrollHint"><span>scroll</span><i></i></div>
+</header>
+
+<!-- ============================== 2  OPPORTUNITY ============================== -->
+<section class="sec scrub" data-theme="paper" data-scrub="words" data-nav="Why" style="--len:2.6" id="why">
+  <div class="pin">
+    <div class="wrap narrow">
+      <p class="kicker">The gap</p>
+      <p class="bigwords" data-words>
+        A language model can answer a generic chemistry question. A reaction-exploration code can answer
+        a specific one, with transition states and barriers, if someone who knows it sets up the search,
+        splits it into thousands of jobs and watches them for a week. Most people who have the question
+        have neither the week nor the expert.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="sec flow" data-theme="paper" id="two-sides">
+  <div class="orbs" id="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="duo">
+      <article class="duo-card glass" data-fx="left">
+        <p class="tag">Agent on a language model</p>
+        <h3>Knows a lot, computes nothing</h3>
+        <ul>
+          <li>Pretrained on curated text; can look up what is published.</li>
+          <li>Good at generic questions and at reading messy requests.</li>
+          <li>Has no barrier for <em>your</em> molecule under <em>your</em> conditions.</li>
+        </ul>
+      </article>
+      <article class="duo-card glass" data-fx="right">
+        <p class="tag">Computational chemistry tool</p>
+        <h3>Computes a lot, plans nothing</h3>
+        <ul>
+          <li>YARP enumerates reactions by graph rules and locates transition states.</li>
+          <li>Every reaction is confirmed by following the path downhill from the transition state (IRC).</li>
+          <li>Needs settings, a queue, and someone to decide what to run next.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="lede center" data-fx>Even inside the group, being asked to "just compute a set of reactions" is a little intimidating.
+      The work is not one calculation. It is a week of small decisions.</p>
+  </div>
+</section>
+
+<!-- ============================== 3  IDEA ============================== -->
+<section class="sec scrub" data-theme="clay" data-scrub="swap" data-nav="Idea" style="--len:3.4" id="idea">
+  <div class="pin">
+    <div class="wrap">
+      <p class="kicker">The idea</p>
+      <div class="swap">
+        <h2 class="swap-item"><span>Give the agent<br>the <em>question</em>.</span></h2>
+        <h2 class="swap-item"><span>It plans the search.<br>YARP does the <em>chemistry</em>.</span></h2>
+        <h2 class="swap-item"><span>You make<br>the <em>calls</em>.<small>How high a barrier to keep. How many cycles to grow. Which co-reactants join in: OH, H<sub>2</sub>O, O<sub>2</sub>, or your own.</small></span></h2>
+      </div>
+      <div class="pipeline" id="pipeline">
+        <span class="pill">plain-text request</span><b>→</b>
+        <span class="pill">plan</span><span class="pill">monitor</span><span class="pill">audit</span><span class="pill">reason</span><b>→</b>
+        <span class="pill solid">YARP</span><b>→</b>
+        <span class="pill">validated reactions</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 4  MACHINES ============================== -->
+<section class="sec scrub" data-theme="deep" data-scrub="arch" data-nav="Machines" style="--len:4.8" id="arch">
+  <div class="pin">
+    <div class="wrap arch">
+      <div class="arch-text">
+        <p class="kicker">Where it runs</p>
+        <h2 class="h2">One machine is enough.<br>Up to two are supported.</h2>
+        <ol class="arch-steps" id="archSteps">
+          <li><b>Enumerate.</b> YARP proposes reactions from bond-breaking and bond-forming rules. Seconds on one core.</li>
+          <li><b>Low level.</b> Conformers, a transition-state search and an IRC check for every reaction, with xTB or g-xTB. Minutes each.</li>
+          <li><b>DFT level.</b> The survivors are re-optimised and checked again with ORCA. Hours each, and there are hundreds.</li>
+          <li><b>One machine.</b> All three steps can run where YARP runs. Nothing else is needed.</li>
+          <li><b>Two machines.</b> Keep the light work on a laptop or a small server, and dispatch the heavy jobs to an HPC resource: a national grid, or a low-priority standby queue with plenty of cores and no promise of when.</li>
+          <li><b>Files are the protocol.</b> Job folders go out; status and results come back; a result is acknowledged only after it is checked. Jobs the queue evicts are resubmitted.</li>
+        </ol>
+        <p class="note">Every connection is opened from the light side with plain <code>ssh</code> and <code>rsync</code>, so a dropped link
+          or a reboot loses nothing. In our trial runs the low-level step stayed on the local queue and only DFT was dispatched, to an HTCondor pool.</p>
+      </div>
+      <div class="arch-fig">
+        <svg id="archSvg" viewBox="0 0 560 560" role="img" aria-label="Diagram: three calculation steps and the tools they rely on, placed on one machine or split between a light machine and an HPC resource">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0L10 5L0 10z" fill="currentColor"/>
+            </marker>
+          </defs>
+          <g class="box mA" data-on="1 2 3 4 5 6">
+            <rect x="8" y="16" width="232" height="528" rx="18"/>
+            <text class="box-t one" x="26" y="50">One machine</text>
+            <text class="box-t two" x="26" y="50">Light machine</text>
+            <text class="box-s one" x="26" y="69">everything, start to finish</text>
+            <text class="box-s two" x="26" y="69">laptop · small server</text>
+          </g>
+          <g class="box mB" data-on="5 6">
+            <rect x="320" y="16" width="232" height="528" rx="18"/>
+            <text class="box-t" x="338" y="50">HPC resource</text>
+            <text class="box-s" x="338" y="69">grid · standby queue</text>
+          </g>
+          <g class="unit" data-on="1"><rect x="24" y="88" width="200" height="84" rx="10"/><text x="38" y="114">1 · Enumerate</text><text class="s" x="38" y="133">reactions from graph rules</text>
+            <g class="chip y"><rect x="38" y="143" width="50" height="19" rx="9.5"/><text x="63" y="156.5">YARP</text></g></g>
+          <g class="unit" data-on="2"><rect x="24" y="186" width="200" height="84" rx="10"/><text x="38" y="212">2 · Low level</text><text class="s" x="38" y="231">conformers · TS · IRC</text>
+            <g class="chip"><rect x="38" y="241" width="54" height="19" rx="9.5"/><text x="65" y="254.5">CREST</text></g>
+            <g class="chip"><rect x="97" y="241" width="98" height="19" rx="9.5"/><text x="146" y="254.5">xTB · g-xTB</text></g></g>
+          <g class="unit heavy" data-on="3 5"><rect x="24" y="284" width="200" height="84" rx="10"/><text x="38" y="310">3 · DFT level</text><text class="s" x="38" y="329">TS optimisation · IRC</text>
+            <g class="chip"><rect x="38" y="339" width="50" height="19" rx="9.5"/><text x="63" y="352.5">ORCA</text></g></g>
+          <path class="wire" data-on="2" d="M124 172V184" marker-end="url(#ah)"/>
+          <path class="wire w23" data-on="3" d="M124 270V282" marker-end="url(#ah)"/>
+          <g class="unit plan" data-on="4 6"><rect x="24" y="402" width="200" height="66" rx="10"/><text x="38" y="428">YARP driver</text><text class="s" x="38" y="447">decides what runs next</text></g>
+          <g class="unit disp" data-on="5 6"><rect x="24" y="478" width="200" height="50" rx="10"/><text x="38" y="501">dispatcher</text><text class="s" x="38" y="518">ledger · status page</text></g>
+          <g class="unit agent" data-on="5 6"><rect x="336" y="402" width="200" height="126" rx="10"/><text x="350" y="428">queue agent</text><text class="s" x="350" y="447">submit · resubmit</text><text class="s" x="350" y="472">one job per TS or IRC</text><g class="workers"><circle cx="358" cy="500" r="6"/><circle cx="380" cy="500" r="6"/><circle cx="402" cy="500" r="6"/><circle cx="424" cy="500" r="6"/><circle cx="446" cy="500" r="6"/><circle cx="468" cy="500" r="6"/><circle cx="490" cy="500" r="6"/><circle cx="512" cy="500" r="6"/></g></g>
+          <g class="lane" data-on="5 6"><path d="M226 430H332" marker-end="url(#ah)"/><text x="280" y="422">jobs</text></g>
+          <g class="lane" data-on="6"><path d="M334 466H228" marker-end="url(#ah)"/><text x="280" y="458">results</text></g>
+          <g class="lane" data-on="6"><path d="M226 502H332" marker-end="url(#ah)"/><text x="280" y="494">checked</text></g>
+          <text class="gap-t" x="280" y="388">ssh · rsync</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 5  KHP ============================== -->
+<section class="sec flow" data-theme="forest" data-nav="Benchmark" id="khp">
+  <div class="wrap">
+    <p class="kicker" data-fx>Trial run 1 &nbsp;·&nbsp; a known answer</p>
+    <div class="khp">
+      <div>
+        <blockquote class="prompt" data-fx="left">
+          <span class="who">request</span>
+          Attached is the KHP benchmark our group uses to test YARP. Please do reaction enumeration, the
+          xTB-level transition-state and IRC search, then the DFT-level search. When refining at DFT level,
+          dispatch the calculations to the HPC pool.
+        </blockquote>
+        <p class="lede" data-fx>One paragraph in. The agent wrote the input files, ran the low-level search locally,
+          dispatched the survivors, and compared every barrier with the published table for this molecule.</p>
+      </div>
+      <div class="khp-num" data-fx="scale">
+        <div class="huge"><span data-count="16">0</span><small>/16</small></div>
+        <p>reference reactions recovered</p>
+      </div>
+    </div>
+    <div class="khp-stats">
+      <div data-fx><b><span data-count="10">0</span><small>/16</small></b><span>barriers within 4&nbsp;kcal/mol of the reference</span></div>
+      <div data-fx><b><span data-count="14">0</span><small>/16</small></b><span>come out <em>lower</em> than the reference; 2 are higher</span></div>
+      <div data-fx><b>+<span data-count="5">0</span></b><span>confirmed products that the reference table does not list</span></div>
+    </div>
+    <div class="khp-chart" id="khpChart" data-fx>
+      <div class="khp-legend"><span><i class="ref"></i>reference</span><span><i class="ours"></i>this run, within 4</span><span><i class="ours low"></i>lower by more than 4</span><span><i class="ours high"></i>higher by more than 4</span><span><i class="ours new"></i>not in the reference</span><span class="axis">barrier, kcal/mol</span></div>
+      <div id="khpRows"></div>
+    </div>
+    <p class="small" data-fx>Of the six that differ by more than 4&nbsp;kcal/mol, five are lower, the largest by 31.6, and one is 6.3 higher.
+      Two of the sixteen first came back without a confirmed path; the agent read why their IRC runs had stopped, proposed a longer budget, and both were recovered on the second try.
+      Reference: Zhao and Savoie, <i>Nat. Comput. Sci.</i> 2021, B3LYP/6-31+G*. This run adds D3BJ dispersion, so small shifts are expected.</p>
+  </div>
+</section>
+
+<!-- ============================== 6  HBL NETWORK ============================== -->
+<section class="sec scrub net-sec" data-theme="night" data-scrub="net" data-net="hbl" data-nav="HBL" style="--len:7.2" id="hbl">
+  <div class="pin">
+    <canvas class="net-canvas" id="netHbl"></canvas>
+    <div class="net-head"><span class="kicker">Example 1 &nbsp;·&nbsp; 3-hydroxy-γ-butyrolactone</span></div>
+    <div class="net-caps">
+      <article class="cap">
+        <p class="cap-n">The request</p>
+        <blockquote class="prompt dark"><span class="who">request</span>
+          I would like to generate the reaction network of HBL with one-bond and two-bond rearrangements,
+          up to depth 3.</blockquote>
+        <p>One molecule, the dot in the middle. Everything it can become is still dark.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">Depth 1 &nbsp;·&nbsp; the agent stops first</p>
+        <h3>"The enumeration does not converge."</h3>
+        <p>Before submitting anything the agent counted. On paper the network grows about tenfold per depth:</p>
+        <div class="grow"><span><b>72</b>depth 1</span><span><b>3,444</b>depth 2</span><span><b>56,906</b>depth 3</span></div>
+        <p>It proposed a way out and the plan changed: grow only from isomers that a <em>validated</em> reaction
+          has reached. Depth 1 became 28 reactions, 14 validated, 12 new isomers.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">Depth 2</p>
+        <h3>From twelve isomers outward</h3>
+        <p>327 reactions, each searched from three independent conformer sets. 177 passed the low-level
+          check and 72 new isomers appeared. The agent merged the survivors and dispatched 191 reactions for DFT.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">Depth 3 &nbsp;·&nbsp; a decision</p>
+        <h3>1,770 reactions is too many. It asked.</h3>
+        <p>The count crossed the limit, so the agent paused instead of submitting. Two filters were agreed:
+          start only from the 43 isomers DFT had confirmed, then keep low-level barriers of 70&nbsp;kcal/mol or less.
+          1,066 searched, 548 validated, 354 refined at DFT.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">The outer ring</p>
+        <h3>Where the molecule falls apart</h3>
+        <p>119 fragments: hydrogen, formaldehyde, carbon monoxide, water, ketene and larger pieces.
+          The search does not continue from them, so they sit outside the isomers.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">The map</p>
+        <h3><span class="acc">368</span> pathways, <span class="acc">247</span> species, <span class="acc">604</span> transition states</h3>
+        <p>All confirmed by IRC at B3LYP-D3BJ/6-31+G*. The first step out of HBL costs 74.2&nbsp;kcal/mol;
+          235 species have a route back to the centre.</p>
+        <p class="hint">Click any dot to trace its lowest route from HBL. Drag the barrier filter to see what stays reachable. Use the bar below to step through the rings.</p>
+      </article>
+    </div>
+    <div class="net-chips" id="chipsHbl"></div>
+    <div class="net-filter" id="filterHbl"></div>
+    <aside class="net-info" id="infoHbl" hidden></aside>
+    <div class="net-tip" id="tipHbl" hidden></div>
+  </div>
+</section>
+
+<div class="marquee" data-theme="night" aria-hidden="true"><div id="marquee">enumerate · conformers · transition state · IRC · refine · enumerate · conformers · transition state · IRC · refine · </div></div>
+
+<!-- ============================== 7  SULFUROUS ACID NETWORK ============================== -->
+<section class="sec scrub net-sec" data-theme="plum" data-scrub="net" data-net="sa" data-nav="H₂SO₃" style="--len:7.2" id="sa">
+  <div class="pin">
+    <canvas class="net-canvas" id="netSa"></canvas>
+    <div class="net-head"><span class="kicker">Example 2 &nbsp;·&nbsp; a search that starts from a spectrum</span></div>
+    <div class="net-caps">
+      <article class="cap">
+        <p class="cap-n">The request</p>
+        <blockquote class="prompt dark"><span class="who">request</span>
+          Run reaction enumeration on sulfurous acid formation from dimethyl sulfide, with new evidence
+          from mass spectrometry showing CH<sub>3</sub>S(O)OH as an intermediate. Enumerate up to two-bond
+          rearrangements and also consider addition of OH, H<sub>2</sub>O and O<sub>2</sub>.</blockquote>
+        <p>An observation, not a mechanism. The agent turned it into two start species (DMSO and the observed acid, MSIA), three co-reactants and one target.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">Depth 1 &nbsp;·&nbsp; a pilot before the campaign</p>
+        <h3>Three spin states, one failed method</h3>
+        <p>Closed-shell steps, OH radical steps and O<sub>2</sub> steps need different settings, so the agent
+          planned them as separate runs. A small pilot showed the standard low-level method failing on OH radical
+          complexes with sulfur. It laid out four options; a newer method was chosen and the pilot repeated.
+          Then 416 reactions, 43 validated.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">Depth 2 &nbsp;·&nbsp; a decision</p>
+        <h3>46,000 reactions, or 484</h3>
+        <p>With co-reactants, every new species can meet every partner. Unscreened, depth 2 was about 46,000 reactions.
+          The agent proposed a filter on which species may react further. 484 were run, 74 validated.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">Depths 3 and 4</p>
+        <h3>Twelve DFT runs under one quota</h3>
+        <p>827 and 887 more reactions at the low level. Each depth and spin state became its own DFT run, and the
+          agent split the account's job limit between the runs that were active at the same time.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">The outer ring</p>
+        <h3>What is left without sulfur</h3>
+        <p>Methane, methanol, formaldehyde, hydrogen peroxide. By-products of the steps inside, and a quick check
+          that mass is going somewhere sensible.</p>
+      </article>
+      <article class="cap">
+        <p class="cap-n">The answer, and the honest part</p>
+        <h3>Routes to H<sub>2</sub>SO<sub>3</sub>, not the expected ones</h3>
+        <p>208 confirmed pathways. Three different reactions form the target, and 13 routes reach them:</p>
+        <ul class="forms">
+          <li><b>32.9</b>SO<sub>2</sub> + H<sub>2</sub>O → H<sub>2</sub>SO<sub>3</sub></li>
+          <li><b>23.3</b>HS(O)<sub>2</sub>OH → H<sub>2</sub>SO<sub>3</sub>, a hydrogen shift helped by water</li>
+          <li><b>43.2</b>HOOS(O)OH + H<sub>2</sub>O → H<sub>2</sub>SO<sub>3</sub> + H<sub>2</sub>O<sub>2</sub></li>
+        </ul>
+        <p>The lowest route is CH<sub>3</sub>S(O)OH → CH<sub>4</sub> + SO<sub>2</sub> (61.9&nbsp;kcal/mol), then the first reaction.
+          The OH-driven steps proposed for the atmosphere mostly did not survive validation.</p>
+        <p class="hint">The bright line is the lowest route; the thinner ones are the others. Click H2SO3 to list the reactions that form it and the routes, or drag the barrier filter to see which survive.</p>
+      </article>
+    </div>
+    <div class="net-chips" id="chipsSa"></div>
+    <div class="net-filter" id="filterSa"></div>
+    <aside class="net-info" id="infoSa" hidden></aside>
+    <div class="net-tip" id="tipSa" hidden></div>
+  </div>
+</section>
+
+<!-- ============================== 8  PLANNING ============================== -->
+<section class="sec flow" data-theme="mustard" data-nav="Planning" id="planning">
+  <div class="wrap">
+    <p class="kicker" data-fx>What the agent actually planned</p>
+    <h2 class="h2 wide" data-fx>The hard part was never one calculation.<br>It was knowing what to run <em>next</em>.</h2>
+    <div class="decisions">
+      <article data-fx><span class="num">01</span><h4>Count before you submit</h4>
+        <p>It measured how fast each network grows and stopped when the answer was "without end", with numbers and options instead of a full queue.</p></article>
+      <article data-fx><span class="num">02</span><h4>Pilot, then campaign</h4>
+        <p>A handful of reactions first. That is where the failing method for OH radicals showed up, at a cost of minutes, not days.</p></article>
+      <article data-fx><span class="num">03</span><h4>Never compute twice</h4>
+        <p>A record of every reaction tried, validated or rejected, so a new depth only contains new chemistry.</p></article>
+      <article data-fx><span class="num">04</span><h4>Share one quota</h4>
+        <p>Up to nine DFT runs at once, each with its own job limit, the sum held under the account's cap.</p></article>
+      <article data-fx><span class="num">05</span><h4>Notice when the queue is sick</h4>
+        <p>During a two-day pool interruption it found which jobs were removed without output, proposed a longer time limit for IRC, and restarted 41 reactions after approval.</p></article>
+      <article data-fx><span class="num">06</span><h4>Say what did not work</h4>
+        <p>Every reference step is reported as validated, rejected or never reached. A missing route is a result.</p></article>
+    </div>
+
+    <div class="gate">
+      <div class="gate-text" data-fx="left">
+        <h3>It asks at the points where chemistry judgment matters</h3>
+        <p>When a depth is too large, the skill does not pick a cutoff by itself. It shows what each choice
+          costs, using this account's own run history, and waits.</p>
+        <p class="small">Three prompts are built in: too many reactions, nine in ten DFT results back with stragglers still out,
+          and an IRC that was converging when it ran out of steps or time.</p>
+      </div>
+      <div class="term" data-fx="right" aria-label="Example of a gate prompt">
+        <div class="term-bar"><i></i><i></i><i></i><span>barrier filter · HBL depth 3</span></div>
+<pre>Depth 3 enumerates <b>1,770</b> reactions.
+Estimate on 28 slots, from your past runs:
+
+ filter         search   low level   then DFT
+ ────────────────────────────────────────────
+ none            1,770      28 h      ~910 rxn
+ barrier ≤ 80    1,347      21 h      ~690
+ <mark>barrier ≤ 70    1,143      18 h      ~590</mark>
+ barrier ≤ 60      872      14 h      ~450
+ barrier ≤ 50      556       9 h      ~290
+
+About 100 reactions return from DFT in 12 h.
+Apply a filter?  <u>[ ≤ 70 ]</u>  [ ≤ 60 ]  [ none ]  [ other ]</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 9  NUMBERS + TOKENS ============================== -->
+<section class="sec flow" data-theme="paper" data-nav="Cost" id="cost">
+  <div class="wrap">
+    <p class="kicker" data-fx>Three trial runs, in numbers</p>
+    <div class="stats">
+      <div data-fx><b data-count="576">0</b><span>reaction pathways confirmed by DFT and IRC</span></div>
+      <div data-fx><b data-count="341">0</b><span>species on the two maps</span></div>
+      <div data-fx><b data-count="3024">0</b><span>dispatched jobs tracked across 15 DFT runs</span></div>
+      <div data-fx><b data-count="217">0</b><span>removed jobs noticed and resubmitted without a person</span></div>
+    </div>
+    <div class="turn" data-fx>
+      <p class="tag">Median time for a dispatched job to come back</p>
+      <div class="turn-row"><span>reactant or product optimisation</span><i style="--w:12%"></i><b>&lt; 1 h</b></div>
+      <div class="turn-row"><span>transition-state optimisation</span><i style="--w:28%"></i><b>1.9 h</b></div>
+      <div class="turn-row"><span>IRC</span><i style="--w:100%"></i><b>6.8 h</b></div>
+    </div>
+
+    <h2 class="h2 wide" data-fx>What does the agent itself cost?</h2>
+    <div class="tokens">
+      <p class="lede" data-fx="left">A rough budget, drawn up for the project.
+        Running two targets for five days was estimated at about <b>12 million input tokens</b>, most of them
+        cheap re-reads of context the model had already seen.</p>
+      <ul class="tok" data-fx="right">
+        <li><b>30–60</b><span>planning cycles in a campaign: check status, read results, decide, write the next input</span></li>
+        <li><b>0.15–0.3 M</b><span>input tokens per planning cycle</span></li>
+        <li><b>5–15 k</b><span>input tokens per reaction characterised</span></li>
+        <li><b>~15 %</b><span>of jobs need a failure looked at</span></li>
+      </ul>
+    </div>
+    <p class="small center" data-fx>Building the dispatcher and the project scripts was a one-time cost a few times larger.
+      These are planning estimates, not a bill.</p>
+  </div>
+</section>
+
+<!-- ============================== 10  CLOSING ============================== -->
+<section class="sec flow closing" data-theme="ink" data-nav="Try it" id="try">
+  <div class="wrap">
+    <p class="kicker" data-fx>Where it lives</p>
+    <h2 class="hero-title small" data-fx>Now ask about<br><em>yours</em>.</h2>
+    <div class="cols3">
+      <article data-fx><h4>YARP</h4>
+        <p>The reaction-exploration package. A high-throughput scheduler, the two-machine dispatcher and a new-user guide
+          are on a branch headed for a pull request.</p>
+        <a href="https://github.com/Savoie-Research-Group/yarp">github.com/Savoie-Research-Group/yarp</a></article>
+      <article data-fx><h4>yarp-ent</h4>
+        <p>The skill: how to turn a plain-text request into a plan, when to prompt, how to estimate run time
+          from your own history. For Claude, with a Codex version beside it.</p>
+        <a href="https://github.com/ykliou37/yarp-ent">github.com/ykliou37/yarp-ent</a></article>
+      <article data-fx><h4>Future implementation</h4>
+        <p>An implicit solvent model after the conformer step. Charged species, so ions can take part.
+          Recovery of long IRC jobs that a low-priority queue evicts. Until then the skill states these limits before it plans.</p></article>
+    </div>
+    <p class="fine" data-fx>Calculations: B3LYP-D3BJ/6-31+G* in ORCA for refinement, GFN2-xTB or g-xTB with CREST for the low level.
+      Network data as exported on 21 December 2026; five HBL reactions were still running at that time.</p>
+  </div>
+</section>
+
+<script src="data/hbl.js"></script>
+<script src="data/sa.js"></script>
+<script src="js/network.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

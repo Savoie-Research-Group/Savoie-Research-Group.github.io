@@ -48,9 +48,10 @@ function wireEditor(){$$('[data-cmd]').forEach(b=>{b.onmousedown=e=>e.preventDef
  $('#submit').onclick=e=>e.target.textContent='A reviewer would now get this'}
 
 let SITE;
-function render(){let v=(location.hash.slice(1)||'home');if(!SITE.views[v]&&v!=='edit')v='home';gen++;pokes=[];
- document.title=(v==='home'?'':(PAGES.find(p=>p[0]===v)||['',v==='post'?D.post.title:'Editor'])[1]+', ')+'Savoie Research Group';document.body.dataset.view=v;const c=ACC[v];root.style.setProperty('--acc',`var(--${c})`);root.style.setProperty('--fill',`var(--f${c})`);cols={};
- $('#app').innerHTML=v==='edit'?editor():SITE.views[v]();
+// #post-<id> is one blog post. #post alone was the address of the first one.
+function render(){let v=(location.hash.slice(1)||'home'),id='';if(/^post(-|$)/.test(v)){id=v.slice(5)||'cyclic-peptides';v=D.posts.some(p=>p.id===id)?'post':'blog'}if(!SITE.views[v]&&v!=='edit')v='home';gen++;pokes=[];
+ document.title=(v==='home'?'':(PAGES.find(p=>p[0]===v)||['',v==='post'?D.posts.find(p=>p.id===id).t:'Editor'])[1]+', ')+'Savoie Research Group';document.body.dataset.view=v;const c=ACC[v];root.style.setProperty('--acc',`var(--${c})`);root.style.setProperty('--fill',`var(--f${c})`);cols={};
+ $('#app').innerHTML=v==='edit'?editor():SITE.views[v](id);
  $$('[data-p]').forEach(a=>{const on=a.dataset.p===v||(a.dataset.p==='blog'&&(v==='post'||v==='edit'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  if(v==='edit')wireEditor();SITE.each?.(v);SITE.after?.[v]?.();
  scrollTo(0,0);if(parent!==self)parent.postMessage({srg:1,view:v},'*')}
