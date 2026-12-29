@@ -265,8 +265,9 @@ const next=(id,n)=>{const s=turn(id,n);s.set=1;change(s)},ITEMS=()=>SV==='code'?
 let SV='home',hits=null,shown=[];const SET=()=>SETS[SV]||[];
 let hStop=0,hi=0,hAuto=0,swap=null;
 // where the pictures are, in page coordinates, limited to those near the window
-const slots=b=>$$('.art').map(e=>{let r=e.getBoundingClientRect();const y=scrollY;if(SV==='home'&&innerWidth>=TWO){const T=$('.ft svg')?.getBoundingClientRect().top;if(T)r={left:r.left,width:r.width,top:T,bottom:r.bottom,height:r.bottom-T}}return{S:e.dataset.j?ITEMS()[+e.dataset.j]:0,k:+e.dataset.k,r:{left:r.left,top:r.top+y,width:r.width,height:r.height,bottom:r.bottom+y}}}).filter(s=>s.r.width&&(!b||s.r.bottom>b.j0*b.ch&&s.r.top<b.j1*b.ch));
-const shape=(S,r)=>SV!=='home'&&S.wide&&(NAR()&&(SV!=='people'||innerWidth>520)||r.width>r.height*2.3)?{...S,...S.wide,wideNow:1}:S;
+const slots=b=>$$('.art').map(e=>{let r=e.getBoundingClientRect();const y=scrollY;if(SV==='home'&&innerWidth>=TWO){const T=$('.ft svg')?.getBoundingClientRect().top;if(T)r={left:r.left,width:r.width,top:T,bottom:r.bottom,height:r.bottom-T}}return{S:e.dataset.j?ITEMS()[+e.dataset.j]:0,k:+e.dataset.k,r:{entry:!!e.dataset.j,left:r.left,top:r.top+y,width:r.width,height:r.height,bottom:r.bottom+y}}}).filter(s=>s.r.width&&(!b||s.r.bottom>b.j0*b.ch&&s.r.top<b.j1*b.ch));
+// the low wide version is for the band at the head of a page; the picture beside an entry has the height for the full one
+const shape=(S,r)=>SV!=='home'&&S.wide&&!r.entry&&(NAR()&&(SV!=='people'||innerWidth>520)||r.width>r.height*2.3)?{...S,...S.wide,wideNow:1}:S;
 function heroStart(v){rmK=null;SV=SETS[v]?v:'';hi=0;swap=null;hStop=0;hAuto=wt;hot=-1;shown=[];parts=[];press=[]}
 function heroCap(){const c=$('#cap');if(!c)return;const S=SET()[hi];c.textContent='Show the next picture';c.setAttribute('aria-label',`${S.n}. ${S.d} Show the next picture`);c.onclick=()=>{const r=$('.art').getBoundingClientRect();hStop=SV!=='home';heroNext(r.left+r.width/2,r.top+scrollY+r.height/2);rmDraw()}}
 function heroNext(X,Y){swap={i:hi,X,Y,t:wt,on:new Map};hi=(hi+1)%SET().length;hAuto=wt;hot=-1;heroCap()}
