@@ -13,7 +13,7 @@ Working with an AI agent? Its instructions for posts, profiles and the site's st
 - `hero.js`, `model.js`, `scenes.js`: the research pictures.
 - `wall.js`, `flip.js`: the wall of discs that draws them.
 - `core.js`: page switching, and day and night.
-- `game.js`: the hidden game.
+- `game.js`: the hidden game. `foes.js` holds its enemies, which are molecules.
 - `*.css`: styles. `layout.css` has the page layout.
 - `people.html`, `publications.html`, `research.html`, `data+code.html`, `contact.html`: send old links to the matching page of this site.
 - `assets/`: pictures from the previous site. This site does not use them.

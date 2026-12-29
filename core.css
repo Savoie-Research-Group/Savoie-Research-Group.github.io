@@ -1,7 +1,7 @@
 /* Color tokens and resets. Page layout lives in the other style sheets. */
 :root{color-scheme:light dark;
 --blue:light-dark(#1c3faa,#9db4ff);--green:light-dark(#1d5a3b,#86cfa5);--orange:light-dark(#a73e09,#ff9d63);--purple:light-dark(#5a2a88,#cbaaf2);--gray:light-dark(#3b3e44,#c0c4cb);
---fblue:light-dark(#2148c0,#4a6cf0);--fgreen:light-dark(#22663f,#2f8f5b);--forange:light-dark(#dd5f1a,#ec7a33);--fpurple:light-dark(#64309a,#9160d0);--fgray:light-dark(#43474e,#7a808a);
+--fblue:light-dark(#2148c0,#4a6cf0);--fgreen:light-dark(#22663f,#2f8f5b);--forange:light-dark(#dd5f1a,#ec7a33);--fpurple:light-dark(#64309a,#9160d0);--fgray:light-dark(#43474e,#7a808a);--fink:light-dark(#2a2d33,#e6e9ec);
 --acc:var(--blue);--fill:var(--fblue)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
