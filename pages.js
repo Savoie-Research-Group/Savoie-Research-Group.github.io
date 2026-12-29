@@ -88,7 +88,7 @@ function rmDraw(){if(RM.matches)requestAnimationFrame(n=>{tick(n);tick(n+40)})}
 
 // The sidebar. Its tiles rest off the left edge with only their rounded ends showing. They come in when the pointer comes
 // near those ends, on a tap, or when a key moves the focus there, and leave as soon as the page itself is used. The day
-// and night button in the corner does the same by itself, and also comes in with the tiles.
+// and night button in the corner does the same by itself, and has nothing to do with the tiles. On phones and tablets it is always out.
 // On phones and tablets a Menu button in the corner opens it as well. While it is open there, a shade covers the page, so a
 // tap beside the tiles only closes the menu, and a page still gliding from a flick does not close it.
 {const B=document.body.classList,all=[];
@@ -96,7 +96,7 @@ function rmDraw(){if(RM.matches)requestAnimationFrame(n=>{tick(n);tick(n+40)})}
   const sync=()=>show(out=hov||foc||opn,opn),P={e,toggle(){const o=!out;clearTimeout(z);hov=foc=false;opn=o;sync()},shut(){clearTimeout(z);if(out){hov=opn=foc=false;sync()}},hov:()=>hov,hold(){held=true}};
   e.addEventListener('pointermove',v=>{if(v.pointerType==='mouse'&&!held&&(v.movementX||v.movementY)){clearTimeout(z);if(!hov){hov=true;sync()}}});
   e.addEventListener('pointerleave',v=>{held=false;if(v.pointerType==='mouse'){clearTimeout(z);z=setTimeout(()=>{hov=opn=false;sync()},90)}});
-  e.addEventListener('pointerdown',()=>{eat=!out&&B.contains('fold')},true);
+  e.addEventListener('pointerdown',()=>{eat=!out&&!(e.id==='dn'?TOUCH.matches:B.contains('over'))},true);
   e.addEventListener('click',v=>{if(!eat)return;eat=false;v.preventDefault();v.stopPropagation();opn=true;sync()},true);
   e.addEventListener('focusin',v=>{if(v.target.matches(':focus-visible')){foc=true;sync()}});e.addEventListener('focusout',()=>{foc=false;sync()});
   sync();all.push(P);return P};

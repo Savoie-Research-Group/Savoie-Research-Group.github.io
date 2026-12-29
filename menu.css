@@ -10,24 +10,24 @@
 /* the page you are on reaches furthest and has a line around it */
 .tb{--b:var(--c);--f:#f3f4f5}.tb[data-p=home]{--f:light-dark(#f3f4f5,#17181a)}
 .tb[aria-current]{width:158px;box-shadow:0 0 0 2px var(--board),0 0 0 4px var(--ink)}
-/* day and night: the other mode's colors, so the button shows what it leads to */
-#dn{position:fixed;z-index:7;left:0;bottom:18px;width:104px;gap:10px;--b:light-dark(#17181b,#eceeef);--f:light-dark(#eceeef,#17181b)}#dn:hover{width:112px}
+/* day and night: the other mode's colors, so the button shows what it leads to. It is not part of the menu, and goes dim with the page behind it */
+#dn{position:fixed;z-index:5;left:0;bottom:18px;width:104px;gap:10px;--b:light-dark(#17181b,#eceeef);--f:light-dark(#eceeef,#17181b)}#dn:hover{width:112px}
 #dn i{flex:none;width:16px;height:16px;border-radius:50%;background:light-dark(transparent,#dd5f1a);box-shadow:light-dark(#eceeef,transparent) inset -5px -3px 0 0}
 #dn{justify-content:space-between}#dn i{order:2}
 /* folded */
 body:not(.fold) .tb:nth-child(2){transition-delay:.015s}body:not(.fold) .tb:nth-child(3){transition-delay:.03s}body:not(.fold) .tb:nth-child(4){transition-delay:.045s}body:not(.fold) .tb:nth-child(5){transition-delay:.06s}body:not(.fold) .tb:nth-child(6){transition-delay:.075s}
 /* the area that brings the tiles in: a narrow strip beside their ends, no taller than the tiles. Once they are in, it covers them */
 #menu nav::before{content:'';position:absolute;z-index:-1;left:0;top:-14px;bottom:-14px;width:30px;pointer-events:auto}.over #menu nav::before{width:176px}
-.brand{background:var(--bg);border-radius:0 14px 14px 0}.over .brand,.over .tb:not([aria-current]),.over #dn,.dnx #dn{box-shadow:0 3px 16px rgb(0 0 0/.26)}.over .tb[aria-current]{box-shadow:0 0 0 2px var(--board),0 0 0 4px var(--ink),0 5px 18px rgb(0 0 0/.3)}
+.brand{background:var(--bg);border-radius:0 14px 14px 0}.over .brand,.over .tb:not([aria-current]),.dnx #dn{box-shadow:0 3px 16px rgb(0 0 0/.26)}.over .tb[aria-current]{box-shadow:0 0 0 2px var(--board),0 0 0 4px var(--ink),0 5px 18px rgb(0 0 0/.3)}
 .fold #menu .brand{opacity:0;pointer-events:none}.fold .tb{transform:translateX(calc(-100% + var(--gone)))}.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 10px))}
 /* the day and night button keeps its sun or moon in sight where the margin has room for it */
-.fold:not(.dnx) #dn{transform:translateX(calc(-100% + 35px))}
+body:not(.dnx) #dn{transform:translateX(calc(-100% + 35px))}
 @media(max-width:860px){.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 6px))}}
-/* while the menu is out, the page behind it goes dim, and the menu and its buttons keep their full brightness */
+/* while the menu is out, the page behind it goes dim, and the menu keeps its full brightness */
 #scrim{position:fixed;inset:0;z-index:6;background:light-dark(rgb(18 21 25/.38),rgb(0 0 0/.5));opacity:0;pointer-events:none;transition:opacity .2s}.over #scrim{opacity:1;transition:opacity .28s .04s}
 @media(prefers-reduced-motion:reduce){.tb,#dn,.brand,#scrim,.over #scrim{transition:none}}
 /* Phones and tablets. The tiles' ends reach further in and answer to a finger anywhere in the margin beside them. A Menu button
-   stands in the corner nearest the thumb, clear of the edge, and the day and night button joins it when the menu is open. */
+   stands in the corner nearest the thumb, clear of the edge, with a round day and night button beside it. */
 #mb{display:none}
 @media(max-width:860px),(hover:none) and (pointer:coarse){:root{--gone:13px;--low:calc(14px + env(safe-area-inset-bottom))}
 #menu,#mb,#dn,#scrim{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -38,9 +38,9 @@ body:not(.fold) .tb:nth-child(2){transition-delay:.015s}body:not(.fold) .tb:nth-
 #mb i{position:relative;display:grid;grid-template-columns:7px 7px;gap:3px;width:17px}#mb b{width:7px;height:7px;border-radius:50%;background:light-dark(var(--k2),var(--k))}
 #mb b:nth-child(1){--k:#2f3237;--k2:#d5d9dc}#mb b:nth-child(2){--k:#2148c0;--k2:#6d8bf0}#mb b:nth-child(3){--k:#22663f;--k2:#4fa877}#mb b:nth-child(4){--k:#bb480c;--k2:#f07f3c}#mb b:nth-child(5){--k:#64309a;--k2:#ab82dd}#mb b:nth-child(6){--k:#646a73;--k2:#8f969f}
 .over #mb i{height:27px}.over #mb b{display:none}.over #mb i::before,.over #mb i::after{content:"";position:absolute;left:0;top:12px;width:18px;height:3px;border-radius:2px;background:currentColor;transform:rotate(45deg)}.over #mb i::after{transform:rotate(-45deg)}
-#dn,#dn:hover{left:132px;bottom:var(--low);z-index:8;height:52px;width:auto;padding:0 20px;border-radius:26px;font-size:17px}.fold #dn,.fold:not(.dnx) #dn,.fold.dnx #dn{transform:none;visibility:hidden}
+#dn,#dn:hover{left:131px;bottom:var(--low);height:52px;width:52px;padding:0;justify-content:center;border-radius:26px;box-shadow:0 2px 14px rgb(0 0 0/.3)}body:not(.dnx) #dn{transform:none}#dn i{width:19px;height:19px}#dn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tap #scrim{pointer-events:auto;touch-action:none}
 [data-view=post] #mb{display:none}body footer{padding-bottom:calc(var(--low) + 74px)}}
 /* a phone held sideways has room for the tiles but not for the name above them */
 @media(max-width:860px) and (max-height:560px),(hover:none) and (pointer:coarse) and (max-height:560px){.brand{display:none}.tb,.tb:hover{min-height:44px}#menu nav{gap:5px}#menu{padding-bottom:calc(var(--low) + 60px)}}
-@media(max-width:860px) and (max-height:390px),(hover:none) and (pointer:coarse) and (max-height:390px){:root{--low:calc(9px + env(safe-area-inset-bottom))}.tb,.tb:hover{min-height:40px}#menu nav{gap:4px}#mb,#dn,#dn:hover{height:44px}#menu{padding-bottom:calc(var(--low) + 52px)}}
+@media(max-width:860px) and (max-height:390px),(hover:none) and (pointer:coarse) and (max-height:390px){:root{--low:calc(9px + env(safe-area-inset-bottom))}.tb,.tb:hover{min-height:40px}#menu nav{gap:4px}#mb,#dn,#dn:hover{height:44px}#dn,#dn:hover{width:44px}#menu{padding-bottom:calc(var(--low) + 52px)}}
