@@ -32,7 +32,7 @@ You are updating the public website of the Savoie Research Group for one of its 
    | `l`, `d` | The summary line and the preview, described below. Plain text, no HTML |
    | `m` | Only for a page that has its own day and night button: the `localStorage` key it uses, if it stores `dark` or `light` there. A page made from the template does not need it |
 
-4. **Picture.** The Blog page draws a plain picture in the post's color by itself, so a post needs nothing here. To give it its own, add an entry with the post's `id` to `SETS.posts` in `hero.js`, and follow the ones already there. Offer this to the member as an extra.
+4. **Picture.** The Blog page draws a plain picture in the post's color by itself, so a post needs nothing here. To give it its own, add an entry with the post's `id` to `SETS.posts` in `hero.js`, and follow the ones already there. Set `w` and `h` to the width and height of the drawing itself, because the page widens it to fill its place. Offer this to the member as an extra.
 5. **Check it**, as described at the end.
 
 ### Pages made from the template
