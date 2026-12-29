@@ -4,7 +4,6 @@
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process'),root=path.join(__dirname,'..'),at=(...p)=>path.join(root,...p);
 const D=new Function(fs.readFileSync(at('content.js'),'utf8')+'\nreturn D')(),hero=fs.readFileSync(at('hero.js'),'utf8');
 const wrong=[],look=[],words=s=>s.trim().split(/\s+/).length,has=(o,k)=>typeof o[k]==='string'&&o[k].trim();
-const MONTH='January|February|March|April|May|June|July|August|September|October|November|December';
 const prose=(who,s)=>{if(/[\u2013\u2014]/.test(s))wrong.push(`${who}: use a comma or a period, not a long dash`);if(/<|>|&(?!amp;)/.test(s))wrong.push(`${who}: plain text only, no HTML, and write & as "and"`);if(/!/.test(s))wrong.push(`${who}: no exclamation marks`)};
 
 // posts
@@ -15,7 +14,7 @@ for(const p of D.posts){const w=`post ${p.id}`;
  if(ids.filter(i=>i===p.id).length>1)wrong.push(`${w}: listed twice`);
  if(!fs.existsSync(at('posts',p.id,'index.html')))wrong.push(`${w}: posts/${p.id}/index.html does not exist`);
  if(!['blue','green','orange','purple'].includes(p.c))wrong.push(`${w}: the color must be blue, green, orange or purple`);
- if(!new RegExp(`^(${MONTH}) 20\\d\\d$`).test(p.date||''))wrong.push(`${w}: write the date as "December 2026"`);
+ if(!/^20\d\d-\d\d-\d\d$/.test(p.date||'')||isNaN(Date.parse(p.date))||new Date(p.date).toISOString().slice(0,10)!==p.date)wrong.push(`${w}: write the date as year-month-day, such as "2026-12-28"`);
  if(words(p.l||'')>20)wrong.push(`${w}: the summary line has ${words(p.l)} words, and 20 is the most`);
  if(words(p.d||'')<25||words(p.d||'')>75)wrong.push(`${w}: the preview has ${words(p.d||'')} words, and it should have 25 to 75`);
  for(const k of['l','d'])prose(`${w}, "${k}"`,p[k]||'')}

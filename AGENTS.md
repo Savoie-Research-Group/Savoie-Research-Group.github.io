@@ -17,7 +17,7 @@ You are updating the public website of the Savoie Research Group for one of its 
 3. **List it** at the top of `D.posts` in `content.js`, and keep the order of the others. The first two posts also appear under "Latest" on the home page.
 
    ```js
-   {id:'my-post',c:'blue',t:'Title of the post',by:'First Last and First Last',date:'December 2026',
+   {id:'my-post',c:'blue',t:'Title of the post',by:'First Last and First Last',date:'2026-12-28',
      l:"One line that says what was done.",
      d:"The preview, in three or four sentences."},
    ```
@@ -28,7 +28,7 @@ You are updating the public website of the Savoie Research Group for one of its 
    | `c` | `blue`, `green`, `orange` or `purple`. Pick one that the next post in the list does not use |
    | `t` | The title, as on the page |
    | `by` | The authors, with names spelled as on the People page |
-   | `date` | Month and year |
+   | `date` | The day the post is added to the site, as year-month-day. The site writes it out and lists the newest first |
    | `l`, `d` | The summary line and the preview, described below. Plain text, no HTML |
    | `m` | Only for a page that has its own day and night button: the `localStorage` key it uses, if it stores `dark` or `light` there. A page made from the template does not need it |
 
