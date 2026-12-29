@@ -9,11 +9,12 @@ Working with an AI agent? Its instructions for posts, profiles and the site's st
 - `img/`: portraits, named as in `content.js` (for example `img/bryan-piguave.jpg`).
 - `posts/`: the blog posts, one folder each, as their authors made them.
 - `pages.js`: the layout of each page, and the text on the home page.
+- `blog.js`, `blog.css`: the Blog page, with its list, search and years. The year buttons appear by themselves once there are posts from two years.
 - `hero.js`, `model.js`, `scenes.js`: the research pictures.
 - `wall.js`, `flip.js`: the wall of discs that draws them.
 - `core.js`: page switching, day and night, and the mock-up of the blog editor.
 - `game.js`: the hidden game.
-- `*.css`: styles. `layout.css` loads last and has the page layout.
+- `*.css`: styles. `layout.css` has the page layout.
 - `people.html`, `publications.html`, `research.html`, `data+code.html`, `contact.html`: send old links to the matching page of this site.
 - `assets/`: pictures from the previous site. This site does not use them.
 

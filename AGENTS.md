@@ -99,6 +99,6 @@ Fix everything under "To fix". Then go through "To look at" with the member, bec
 - **Unpublished work.** Ask whether the results may be public now, and whether a planned paper, a collaborator or a sponsor changes that. All authors should have agreed to the post.
 - **Private details.** Look for passwords, keys, paths from someone's computer, internal notes, and data about people.
 
-Then open the site as `README.md` describes. Look at the Blog or People page and at the post itself, in day and night, at a desktop width and at 390 pixels. If you can install Playwright, run the browser tests as well.
+Then open the site as `README.md` describes. Look at the People page, or pick the post in the list on the Blog page and open it, in day and night, at a desktop width and at 390 pixels. If you can install Playwright, run the browser tests as well.
 
 When you report back, tell the member what changed, what you checked, and what you could not check.
