@@ -91,7 +91,7 @@ const FIT={'Advanced plastics':[-8.1,9.4,-6.4,6.4],'Reaction discovery':[-3.55,3
  tall=()=>{const s=turn('ligand',3),H=[3.74,3.98,4.62],h=lerp(H[s.was],H[s.i],RM.matches?1:smooth(clamp((wt-s.t-.3)/1.5,0,1)));return[-5.05,5.05,-h,h+.1]},
  // On the Blog page a picture is drawn wider when its place is wider than it is: its parts keep their size and move apart, or, with
  // `own`, there are more of them. This says by how much.
- SIDE={ReactBench:.88,'Process design':.86,Unmixing:.91,'Pocket Chess':.93,'Glucose binder':.92,'Network weights':.95},
+ SIDE={ReactBench:.88,'Process design':.86,Unmixing:.91,'Pocket Chess':.93,'Glucose binder':.92,'Network weights':.95,YARP:.79,EGAT:.97},
  edges=S=>{const e=FIT[S.n]||[-S.w/2,S.w/2,-S.h/2,S.h/2],k=SIDE[S.n]||1;return[e[0]*k,e[1]*k,e[2],e[3]]},
  widen=(S,r)=>{const e=edges(S);return clamp(r.width/r.height*(e[3]-e[2])/(e[1]-e[0]),1,1.8)},
  fit=(S,r)=>{let e=S.f===hybrid?tall():S.wideNow?(NAR()||S.n==='Cyclic peptides')&&FITW[S.n]:FIT[S.n];if(S.sx){e=edges(S);const k=S.own?S.own(S.sx):S.sx;e=[e[0]*k,e[1]*k,e[2],e[3]];const u=Math.min(r.height/(e[3]-e[2]),r.width/(e[1]-e[0]));return{u,x:-(e[0]+e[1])/2*u,y:-(e[2]+e[3])/2*u,o:0}}if(!e)return;const u=Math.min(r.height/(e[3]-e[2]),r.width*(SV==='home'&&innerWidth>=TWO?1.3:SV==='research'&&S.wideNow?1.7:S.f===spectrum?1:1.16)/(e[1]-e[0]));return{u,x:-(e[0]+e[1])/2*u,y:-(e[2]+e[3])/2*u,o:Math.max(0,(e[1]-e[0])*u-r.width)/2}};
@@ -240,9 +240,10 @@ function yarp(t){const S=turn('yarp',3),T=wt-S.t,a=[];if(!RM.matches&&!S.set&&T>
  return a}
 // EGAT: one atom looks at its bonds, then at the bonds beyond them, and each bond passes on as much as it is weighted
 const HOP=on=>{const d=CAF.a.map(()=>9),Q=[on];d[on]=0;while(Q.length){const i=Q.shift();for(const[p,q]of CAF.b)for(const[x,y]of[[p,q],[q,p]])if(x===i&&d[y]>8){d[y]=d[i]+1;Q.push(y)}}return d},PICK=[0,7,3,10,5,12],HOPS=PICK.map(HOP);
-function egat(t){const S=turn('egat',PICK.length),T=wt-S.t,a=[];if(!RM.matches&&!S.set&&T>5.6)change(S);const d=HOPS[S.i],g=RM.matches?2:Math.min(3.4,T*.85),at=CAF.a.map((p,i)=>[(p[0]-.35)*1.32,(p[1]+.1)*1.32,.16*Math.sin(t*.9+i*1.4)]);
+// on the stage there are two copies side by side, each with an atom of its own, since a molecule should not be drawn wider than it is
+function egat(t,s){if(s)return[...shift(egat(t),-4.72),...shift(egat(t,0),4.72)];const S=turn('egat',PICK.length),T=wt-S.t,a=[];if(!RM.matches&&!S.set&&T>5.6)change(S);const I=s===0?(S.i+3)%PICK.length:S.i,d=HOPS[I],g=RM.matches?2:Math.min(3.4,T*.85),at=CAF.a.map((p,i)=>[(p[0]-.35)*1.32,(p[1]+.1)*1.32,.16*Math.sin(t*.9+i*1.4)]);
  at.forEach((v,i)=>{const e=smooth(clamp(g-d[i]+.55,0,1));a.push(A(v,d[i]?.46+.1*e:.68,!d[i]||e>.5?G:CAF.a[i][2]))});
- CAF.b.forEach(([i,j,o],n)=>{const k=Math.max(d[i],d[j]),e=smooth(clamp(g-k+.8,0,1)),w=.25+.75*hs(n+S.i*17,61);a.push(L(at[i],at[j],lerp(.2,.16+.3*w,e),K,{o:o||1}));if(e<.5||d[i]===d[j])return;
+ CAF.b.forEach(([i,j,o],n)=>{const k=Math.max(d[i],d[j]),e=smooth(clamp(g-k+.8,0,1)),w=.25+.75*hs(n+I*17,61);a.push(L(at[i],at[j],lerp(.2,.16+.3*w,e),K,{o:o||1}));if(e<.5||d[i]===d[j])return;
   const[p,q]=d[i]>d[j]?[i,j]:[j,i];for(let z=0;z<2;z++){const f=(t*.75+z*.5+hs(n,62))%1,v=at[p].map((c,y)=>lerp(c,at[q][y],f));v[2]+=1.3;a.push(A(v,.13+.14*w,o===2?O:B))}});return a}
 // Delta squared: a cheap profile in front. Each of its points is moved back to better theory, up or down by a learned correction.
 function delta(t){const a=[],c=t*.115,n=Math.floor(c),f=c-n,N=15,X=i=>-5.6+i*.8,h=3.4+1.4*hs(n,71),x0=-.5+1.2*(hs(n,72)-.5),dE=(hs(n,73)-.65)*2.4,E=(x,k)=>(h+[-1.3,.7,1.1][k])*Math.exp(-((x-x0-[.35,0,-.1][k])**2)/(2.1+[.9,0,-.2][k]))+(dE+[.8,-.1,-.4][k])*smooth((x-x0+1.8)/3.6)-2.2,out=smooth((f-.93)/.07),Z=[2.9,0,-2.9],col1=[K,O,P];
@@ -269,8 +270,8 @@ const SETS={get home(){return[STRUCT[2],STRUCT[0],STRUCT[3],SETS.projects[1]]},r
   {id:'force-field-finder',n:'Force Field Finder',d:'Simulation setups come into view as the library is searched',c:G,f:finder,own:s=>(6.05+(cols(s)-12)*.525)/6.05,w:12,h:9,yaw:0,am:.1,tilt:.08}],
  code:[{n:'Reaction energies',d:'Reactants, transition states and products along many reactions',c:O,wide:{f:profilesW,w:25.4,h:9.9,yaw:.5,am:.12,tilt:.42},f:profiles,w:17,h:13,yaw:.5,am:.12,tilt:.42},{n:'Graph attention',d:'Each atom of a molecule gathers information along its bonds',c:G,wide:{f:attentionW,w:25,h:8.9,am:.08,tilt:.08},f:attention,w:9.8,h:8.8,yaw:0,am:.16,tilt:.2}],
  // the pictures beside each entry of the data and code page, in the order of the entries
- tools:[{n:'YARP',get d(){return`3-Hydroperoxypropanal breaks two bonds, makes two and becomes ${KHP.n[turn('yarp',3).i]}. Click for another outcome`},c:B,f:yarp,w:9.6,h:5.4,yaw:0,am:.3,tilt:.16,tap:()=>next('yarp',3)},
-  {n:'EGAT',d:'One atom of caffeine gathers information from further and further along its bonds. Click to choose another atom',c:G,f:egat,w:10,h:9,yaw:0,am:.26,tilt:.2,tap:()=>next('egat',PICK.length)},
+ tools:[{n:'YARP',get d(){return`3-Hydroperoxypropanal breaks two bonds, makes two and becomes ${KHP.n[turn('yarp',3).i]}. Click for another outcome`},c:B,f:yarp,own:()=>1,w:9.6,h:5.4,yaw:0,am:.3,tilt:.16,tap:()=>next('yarp',3)},
+  {n:'EGAT',d:'Each copy of caffeine shows one atom gathering information from further and further along its bonds. Click to choose other atoms',c:G,f:egat,own:()=>2.04,w:10,h:9,yaw:0,am:.26,tilt:.2,tap:()=>next('egat',PICK.length)},
   {n:'RGD1',d:'Each line is one reaction, from its reactant over the transition state to its product',c:O,f:profiles,w:17,h:13,yaw:.5,am:.12,tilt:.42},
   {n:'∆2',d:'A fast calculation, in front, is corrected point by point to two better levels of theory',c:P,f:delta,w:15,h:11,yaw:.42,am:.1,tilt:.42}]};
 const next=(id,n)=>{const s=turn(id,n);s.set=1;change(s)},ITEMS=()=>SV==='code'?SETS.tools:SV==='blog'?D.posts.map(p=>SETS.posts.find(q=>q.id===p.id)||plainFor(p)):SETS.projects;

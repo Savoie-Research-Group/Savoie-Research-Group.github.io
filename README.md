@@ -9,7 +9,7 @@ Working with an AI agent? Its instructions for posts, profiles and the site's st
 - `img/`: portraits, named as in `content.js` (for example `img/bryan-piguave.jpg`).
 - `posts/`: the blog posts, one folder each, as their authors made them.
 - `pages.js`: the layout of each page, and the text on the home page.
-- `blog.js`, `blog.css`: the Blog page, with its list, search and years. The year buttons appear by themselves once there are posts from two years.
+- `stage.js`, `stage.css`: the Blog and the Data + Code pages, a list beside a stage that shows the entry that is picked. The Blog page's year buttons appear by themselves once there are posts from two years.
 - `hero.js`, `model.js`, `scenes.js`: the research pictures.
 - `wall.js`, `flip.js`: the wall of discs that draws them.
 - `core.js`: page switching, day and night, and the mock-up of the blog editor.

@@ -46,7 +46,7 @@ function afterHome(){let lastA=-1;Q.subs=[()=>{if(Q.a!==lastA){lastA=Q.a;fillHom
 const ref=r=>{const p=typeof r==='string'?D.pub(r):r;return`<li>${link(p.u,esc(p.t))}<small>${esc(p.v||p.j)}</small></li>`};
 const refs=r=>`<ul class="refs" aria-label="Papers">${r.map(ref).join('')}</ul>`,drop=(t,b)=>`<details><summary>${t}</summary>${b}</details>`;
 const prob=i=>{const p=D.problems[i];return drop(esc(p.t),`<p>${esc(p.p)}</p>${p.r?refs(p.r):''}`)};
-// one entry of the research page or of the data and code page: its picture on one side, and its name, subtitle and the rest on the other.
+// one entry of the research page: its picture on one side, and its name, subtitle and the rest on the other.
 // tap names what a press on the picture does, for pictures that answer to one
 const entry=(i,{n,c,q,tap,name},rest)=>`<section class="pj" style="--c:var(--f${c});--ct:var(--${c})"><div class="fig"><div class="art" data-j="${i}" ${tap?`role="button" tabindex="0" aria-label="${tap}"`:`role="img" aria-label="${n}"`}></div></div><div><h2>${name||n}</h2><p class="big">${q}</p>${rest}</div></section>`;
 // Edited from the research statement on brettsavoie.com/about, for the whole group.
@@ -72,8 +72,7 @@ const VIEWS={home:landing,
  publications:()=>head('Publications','wide')+`<section class="sec"><div class="yrs" role="group" aria-label="Year"><button data-y="" aria-pressed="true">All</button>${years.map(y=>`<button data-y="${y}" aria-pressed="false">${y}</button>`).join('')}</div><ul class="papers" id="pl"></ul></section>`,
  // a post keeps its author's own design, so it is shown whole, under a bar that leads back to the blog. Posts that keep their
  // own day or night setting (m names where they store it) open in the one the site is in
- post:id=>{const p=D.posts.find(p=>p.id===id),u=`posts/${p.id}/index.html`;if(p.m)store.set(p.m,isDark()?'dark':'light');return`<section class="read"><p class="rb"><a href="#blog">All posts</a><span><b>${p.t}</b> ${p.by}</span>${parent===self?`<a href="${u}" target="_blank">Open on its own</a>`:''}</p><iframe src="${u}" title="${p.t}, by ${p.by}"></iframe></section>`},
- code:()=>head('Data + Code')+D.code.map((c,i)=>entry(i,{...c,q:c.l,name:link(c.u,c.n),tap:['Show another reaction','Choose another atom'][i]},`<p class="what">${c.d}</p><p class="get">${link(c.u,`${c.n} on ${c.at}`)}</p>${c.files?drop('More files',`<ul class="files">${c.files.map(f=>`<li>${link(f[2],f[0])}<span>${f[1]}</span></li>`).join('')}</ul>`):''}${c.note?drop('A correction to early versions',`<p>${c.note}</p>`):''}${drop(c.r.length>1?'Papers':'Paper',refs(c.r))}`)).join('')};
+ post:id=>{const p=D.posts.find(p=>p.id===id),u=`posts/${p.id}/index.html`;if(p.m)store.set(p.m,isDark()?'dark':'light');return`<section class="read"><p class="rb"><a href="#blog">All posts</a><span><b>${p.t}</b> ${p.by}</span>${parent===self?`<a href="${u}" target="_blank">Open on its own</a>`:''}</p><iframe src="${u}" title="${p.t}, by ${p.by}"></iframe></section>`}};
 const AFTER={
  // links to other sites open beside the post, since most sites refuse to be shown inside another page
  post(){const f=$('.read iframe');f.onload=()=>{try{f.contentDocument.querySelectorAll('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'})}catch{}f.focus()}},
