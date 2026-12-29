@@ -86,16 +86,16 @@ let last=performance.now(),wt=0;
 function tick(n){if(!RM.matches)requestAnimationFrame(tick);const dt=Math.min(.05,(n-last)/1000);last=n;if(!document.hidden&&!$('#game')?.open){wt+=dt;ptr.v*=Math.exp(-dt*2.5);SITE.paint(dt,RM.matches?9:wt);flaps.forEach(f=>f.el.isConnected?f.draw(dt):flaps.delete(f))}}
 function rmDraw(){if(RM.matches)requestAnimationFrame(n=>{tick(n);tick(n+40)})}
 
-// The sidebar. Its tiles rest off the left edge with only their rounded ends showing. They come in when the pointer comes
+// The sidebar. On a full screen its tiles rest off the left edge with only their rounded ends showing. They come in when the pointer comes
 // near those ends, on a tap, or when a key moves the focus there, and leave as soon as the page itself is used. The day
 // and night button in the corner does the same by itself, and has nothing to do with the tiles. On phones and tablets it is always out.
-// On phones and tablets a Menu button in the corner opens it as well. While it is open there, a shade covers the page, so a
-// tap beside the tiles only closes the menu, and a page still gliding from a flick does not close it.
+// On phones, tablets and narrow windows nothing of it shows, and only the Menu button in the corner opens it. While it is open
+// there, a shade covers the page, so a tap beside the tiles only closes the menu, and a page still gliding from a flick does not.
 {const B=document.body.classList,all=[];
  const part=(e,show)=>{let hov=false,foc=false,opn=false,eat=false,held=false,out=false,z;
   const sync=()=>show(out=hov||foc||opn,opn),P={e,toggle(){const o=!out;clearTimeout(z);hov=foc=false;opn=o;sync()},shut(){clearTimeout(z);if(out){hov=opn=foc=false;sync()}},hov:()=>hov,hold(){held=true}};
-  e.addEventListener('pointermove',v=>{if(v.pointerType==='mouse'&&!held&&(v.movementX||v.movementY)){clearTimeout(z);if(!hov){hov=true;sync()}}});
-  e.addEventListener('pointerleave',v=>{held=false;if(v.pointerType==='mouse'){clearTimeout(z);z=setTimeout(()=>{hov=opn=false;sync()},90)}});
+  e.addEventListener('pointermove',v=>{if(v.pointerType==='mouse'&&!TOUCH.matches&&!held&&(v.movementX||v.movementY)){clearTimeout(z);if(!hov){hov=true;sync()}}});
+  e.addEventListener('pointerleave',v=>{held=false;if(v.pointerType==='mouse'&&!TOUCH.matches){clearTimeout(z);z=setTimeout(()=>{hov=opn=false;sync()},90)}});
   e.addEventListener('pointerdown',()=>{eat=!out&&!(e.id==='dn'?TOUCH.matches:B.contains('over'))},true);
   e.addEventListener('click',v=>{if(!eat)return;eat=false;v.preventDefault();v.stopPropagation();opn=true;sync()},true);
   e.addEventListener('focusin',v=>{if(v.target.matches(':focus-visible')){foc=true;sync()}});e.addEventListener('focusout',()=>{foc=false;sync()});
@@ -103,7 +103,7 @@ function rmDraw(){if(RM.matches)requestAnimationFrame(n=>{tick(n);tick(n+40)})}
  const mb=$('#mb'),shade=$('#scrim'),TOUCH=matchMedia('(max-width:860px),(hover:none) and (pointer:coarse)');
  const menu=part($('#menu'),(o,tap)=>{B.toggle('fold',!o);B.toggle('over',o);B.toggle('tap',tap);mb.setAttribute('aria-expanded',o);mb.lastChild.textContent=o?'Close':'Menu'});
  mb.addEventListener('click',()=>menu.toggle());shade.addEventListener('click',()=>menu.shut());
- // a sideways swipe works too: out from the tiles' ends, and back again over the open menu or the shade
+ // a sideways swipe over the open menu or the shade puts it away. On a wide touch screen a swipe from the tiles' ends brings it out
  {let x0=0,y0=0,on=false,done=false;for(const e of[$('#menu'),shade]){e.addEventListener('touchstart',v=>{const t=v.touches[0];x0=t.clientX;y0=t.clientY;on=v.touches.length===1;done=false},{passive:true});
   e.addEventListener('touchmove',v=>{const t=v.touches[0],dx=t.clientX-x0;if(!on||Math.abs(dx)<24||Math.abs(dx)<1.5*Math.abs(t.clientY-y0))return;on=false;if(dx>0===B.contains('fold')){done=true;menu.toggle()}},{passive:true});
   // the finger that swiped does not also press what it lifts from

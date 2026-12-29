@@ -22,17 +22,17 @@ body:not(.fold) .tb:nth-child(2){transition-delay:.015s}body:not(.fold) .tb:nth-
 .fold #menu .brand{opacity:0;pointer-events:none}.fold .tb{transform:translateX(calc(-100% + var(--gone)))}.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 10px))}
 /* the day and night button keeps its sun or moon in sight where the margin has room for it */
 body:not(.dnx) #dn{transform:translateX(calc(-100% + 35px))}
-@media(max-width:860px){.fold .tb[aria-current]{transform:translateX(calc(-100% + var(--gone) + 6px))}}
 /* while the menu is out, the page behind it goes dim, and the menu keeps its full brightness */
 #scrim{position:fixed;inset:0;z-index:6;background:light-dark(rgb(18 21 25/.38),rgb(0 0 0/.5));opacity:0;pointer-events:none;transition:opacity .2s}.over #scrim{opacity:1;transition:opacity .28s .04s}
 @media(prefers-reduced-motion:reduce){.tb,#dn,.brand,#scrim,.over #scrim{transition:none}}
-/* Phones and tablets. The tiles' ends reach further in and answer to a finger anywhere in the margin beside them. A Menu button
+/* Phones, tablets and narrow windows. Nothing of the tiles shows until the Menu button is pressed. It
    stands in the corner nearest the thumb, clear of the edge, with a round day and night button beside it. */
 #mb{display:none}
-@media(max-width:860px),(hover:none) and (pointer:coarse){:root{--gone:13px;--low:calc(14px + env(safe-area-inset-bottom))}
+@media(max-width:860px),(hover:none) and (pointer:coarse){:root{--low:calc(14px + env(safe-area-inset-bottom))}
 #menu,#mb,#dn,#scrim{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-#menu a,#mb,#dn{touch-action:manipulation}#menu nav::before,.fold #menu a{touch-action:pan-y}
-#menu{justify-content:flex-end;padding-bottom:calc(var(--low) + 68px)}#menu nav{gap:8px}#menu nav::before{width:44px}.over #menu nav::before{width:206px}
+#menu a,#mb,#dn{touch-action:manipulation}#menu nav::before{touch-action:pan-y}
+.fold .tb,.fold .tb[aria-current]{transform:translateX(calc(-100% - 8px))}.fold #menu{visibility:hidden;transition:visibility 0s .3s}
+#menu{justify-content:flex-end;padding-bottom:calc(var(--low) + 68px)}#menu nav{gap:8px}#menu nav::before,.over #menu nav::before{width:206px}
 .tb,.tb:hover{min-height:52px;width:172px;padding-left:24px;border-radius:0 26px 26px 0;font-size:18.5px}.tb[aria-current]{width:196px}
 #mb{display:flex;position:fixed;z-index:8;left:14px;bottom:var(--low);align-items:center;gap:11px;height:52px;padding:0 20px 0 17px;border-radius:26px;background:light-dark(#17181b,#eceeef);color:light-dark(#eceeef,#17181b);font-weight:650;font-stretch:88%;font-size:17px;box-shadow:0 2px 14px rgb(0 0 0/.3)}
 #mb i{position:relative;display:grid;grid-template-columns:7px 7px;gap:3px;width:17px}#mb b{width:7px;height:7px;border-radius:50%;background:light-dark(var(--k2),var(--k))}
