@@ -12,7 +12,7 @@ Working with an AI agent? Its instructions for posts, profiles and the site's st
 - `stage.js`, `stage.css`: the Blog and the Data + Code pages, a list beside a stage that shows the entry that is picked. The Blog page's year buttons appear by themselves once there are posts from two years.
 - `hero.js`, `model.js`, `scenes.js`: the research pictures.
 - `wall.js`, `flip.js`: the wall of discs that draws them.
-- `core.js`: page switching, day and night, and the mock-up of the blog editor.
+- `core.js`: page switching, and day and night.
 - `game.js`: the hidden game.
 - `*.css`: styles. `layout.css` has the page layout.
 - `people.html`, `publications.html`, `research.html`, `data+code.html`, `contact.html`: send old links to the matching page of this site.
@@ -25,8 +25,6 @@ Working with an AI agent? Its instructions for posts, profiles and the site's st
 4. Run `node tests/content.js`, which checks the entry and lists what to look at before the post is public.
 
 `AGENTS.md` describes each field, how profiles are written, and the style of the text.
-
-The blog's sign-in and editor are mock-ups: nothing typed there is saved.
 
 ## Look at it locally
 ```bash

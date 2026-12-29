@@ -1,10 +1,10 @@
-// Shared plumbing: routing, day and night, animation loop and the mock editor.
+// Shared plumbing: routing, day and night, and the animation loop.
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const lerp=(a,b,k)=>a+(b-a)*k,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const PAGES=[['home','Home'],['research','Research'],['people','People'],['publications','Publications'],['blog','Blog'],['code','Data + Code']];
-const ACC={home:'blue',research:'blue',people:'green',publications:'orange',blog:'purple',post:'purple',edit:'purple',code:'gray'};
+const ACC={home:'blue',research:'blue',people:'green',publications:'orange',blog:'purple',post:'purple',code:'gray'};
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
 // Resolved colours for canvas and script drawing; refreshed when the theme flips.
@@ -41,21 +41,13 @@ const years=[...new Set(D.pubs.map(p=>p.y))].sort((a,b)=>b-a);
 const link=(u,t,c='')=>u?`<a ${c&&`class="${c}"`} href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:t;
 const nav=(cls='')=>PAGES.map(([k,n])=>`<a class="${cls}" data-p="${k}" href="#${k}">${n}</a>`).join('');
 
-// Mock editor: shows the working feel of the group's writing screen. Nothing is stored or sent.
-const editor=()=>`<section class="ed"><p class="ednote">Mock-up of the group editor. In the real site this screen sits behind a sign-in; nothing typed here is saved.</p>
-<div class="edbar" role="toolbar" aria-label="Formatting"><button data-cmd="bold"><b>Bold</b></button><button data-cmd="italic"><i>Italic</i></button><button data-cmd="formatBlock" data-v="h2">Heading</button><button data-cmd="insertUnorderedList">List</button><button data-cmd="undo">Undo</button><button class="go" id="submit">Submit for review</button></div>
-<h1 contenteditable="true" spellcheck="false" aria-label="Post title">${D.post.title}</h1><p class="by">${D.post.by} · Draft</p>
-<div class="edbody" contenteditable="true" aria-label="Post body">${D.post.body.map(p=>`<p>${p}</p>`).join('')}</div></section>`;
-function wireEditor(){$$('[data-cmd]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>document.execCommand(b.dataset.cmd,false,b.dataset.v)});
- $('#submit').onclick=e=>e.target.textContent='A reviewer would now get this'}
-
 let SITE;
 // #post-<id> is one blog post. #post alone was the address of the first one.
-function render(){let v=(location.hash.slice(1)||'home'),id='';if(/^post(-|$)/.test(v)){id=v.slice(5)||'cyclic-peptides';v=D.posts.some(p=>p.id===id)?'post':'blog'}if(!SITE.views[v]&&v!=='edit')v='home';gen++;pokes=[];
- document.title=(v==='home'?'':(PAGES.find(p=>p[0]===v)||['',v==='post'?D.posts.find(p=>p.id===id).t:'Editor'])[1]+', ')+'Savoie Research Group';document.body.dataset.view=v;const c=ACC[v];root.style.setProperty('--acc',`var(--${c})`);root.style.setProperty('--fill',`var(--f${c})`);cols={};
- $('#app').innerHTML=v==='edit'?editor():SITE.views[v](id);
- $$('[data-p]').forEach(a=>{const on=a.dataset.p===v||(a.dataset.p==='blog'&&(v==='post'||v==='edit'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
- if(v==='edit')wireEditor();SITE.each?.(v);SITE.after?.[v]?.();
+function render(){let v=(location.hash.slice(1)||'home'),id='';if(/^post(-|$)/.test(v)){id=v.slice(5)||'cyclic-peptides';v=D.posts.some(p=>p.id===id)?'post':'blog'}if(!SITE.views[v])v=v==='edit'?'blog':'home';gen++;pokes=[];
+ document.title=(v==='home'?'':(PAGES.find(p=>p[0]===v)||['',v==='post'?D.posts.find(p=>p.id===id).t:''])[1]+', ')+'Savoie Research Group';document.body.dataset.view=v;const c=ACC[v];root.style.setProperty('--acc',`var(--${c})`);root.style.setProperty('--fill',`var(--f${c})`);cols={};
+ $('#app').innerHTML=SITE.views[v](id);
+ $$('[data-p]').forEach(a=>{const on=a.dataset.p===v||(a.dataset.p==='blog'&&v==='post');on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ SITE.each?.(v);SITE.after?.[v]?.();
  scrollTo(0,0);if(parent!==self)parent.postMessage({srg:1,view:v},'*')}
 function boot(s){SITE=s;$('.skip')?.addEventListener('click',e=>{e.preventDefault();const m=$('#app');m.tabIndex=-1;m.focus();m.scrollIntoView()});addEventListener('hashchange',render);
  // some preview tools hold back links inside a page, so page links set the address themselves

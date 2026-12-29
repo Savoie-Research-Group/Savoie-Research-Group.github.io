@@ -8,7 +8,7 @@ function siteChecks(view){const bad=[],q=s=>document.querySelector(s),vis=e=>{co
  // the wall: discs drawn, and in more than one color
  const cs=[...document.querySelectorAll('#wall canvas')].filter(vis);no(!cs.length,'no wall');const seen=new Set;
  for(const c of cs){const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;const x=c.getContext('2d');try{const d=x.getImageData(0,0,c.width,c.height).data;for(let i=0;i<d.length;i+=4*7)if(d[i+3]>200){const a=Math.max(d[i],d[i+1],d[i+2]),b=Math.min(d[i],d[i+1],d[i+2]);if(a-b>70)seen.add(d[i]>d[i+1]&&d[i]>d[i+2]?'orange':d[i+1]>d[i+2]?'green':d[i]>d[i+1]+10?'purple':'blue')}}catch(e){bad.push('wall unreadable '+e.message)}}
- if(!['post','edit','login'].includes(view))no(!seen.size,'no picture on the wall');
+ if(!['post','login'].includes(view))no(!seen.size,'no picture on the wall');
  no(getComputedStyle(q('#menu')).position!=='fixed','menu not fixed');no(document.querySelectorAll('#menu a').length<6,'menu incomplete');
  no(!/Archivo/.test(getComputedStyle(document.body).fontFamily),'font family');
  const bg=getComputedStyle(document.body).backgroundColor;no(!bg,'no background');

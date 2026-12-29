@@ -1370,7 +1370,7 @@ D.posts=[
   d:"The agent designed, simulated, and costed a complete plant in each of twelve independent trials. Ten designs passed review, and five of those cost less than the expert design under the same cost model. The typical design that passed costs the same as the expert's."},
  {id:'force-field-finder',m:'fff-theme',c:'green',t:'Force Field Finder',by:'Kaden Hubler',date:'2026-12-28',l:"A searchable library of molecular dynamics setups drawn from the literature.",
   d:"An AI agent read 61,440 open-access papers and preprints and recorded the simulation setup for 47,426 of them. In a hand check of 25 records, five contained an error, and almost all of the errors were omissions. Coding agents can query the library through a local tool."}];
-// The text shown in the mock-up of the editor
+// The text of the mock-up of the editor, which is off for now
 D.post={title:'Which cyclic peptides deserve an expensive conformer search?',by:'Soumi Haldar',date:'December 2026',
  sum:'A cheap surrogate model that picks likely glucose binders before the expensive sampling is run.',
  body:['You can afford the expensive calculation on 50 of these 500 molecules. Which 50?',
