@@ -202,6 +202,11 @@ function unmix(t){const a=[],c=RM.matches?.8:t*.07,n=Math.floor(c),f=c-n,N=64,X=
  const row=(y,H,k,g,w)=>{let p=null;for(let i=0;i<=N;i++){const q=[X(i),y+H*g(X(i),i)*up,0];if(p)a.push(L(p,q,w,k));p=q}a.push(L([X(0),y-.32,0],[X(N),y-.32,0],.08,K))},
   out=(P,s)=>(x,i)=>lerp(.12+.5*hs(i+z*3,s),S(P,x),clean);
  row(1.75,2.5,K,x=>(.7*S(one,x)+.45*S(two,x)),.2);row(-1.35,1.95,B,out(one,141),.2);row(-4.1,1.95,G,out(two,143),.2);return a}
+// The plain picture: a ball of linked points in the post's color, for a post without a picture of its own
+const BALL=Array.from({length:26},(_,i)=>{const y=1-(i+.5)/13,q=Math.sqrt(1-y*y);return[4*q*Math.cos(i*2.39996),4*y,4*q*Math.sin(i*2.39996)]}),
+ LINKS=BALL.flatMap((p,i)=>BALL.map((q,j)=>[i,j,Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])]).filter(e=>e[1]!==i).sort((a,b)=>a[2]-b[2]).slice(0,3)).filter(([i,j],n,a)=>i<j||!a.some(e=>e[0]===j&&e[1]===i));
+function ball(k,t){const v=BALL.map((p,i)=>p.map(x=>x*(1+.05*Math.sin(t*.8+i))));return[...v.map((p,i)=>A(p,i%4?.42:.62,i%4?K:k)),...LINKS.map(([i,j])=>L(v[i],v[j],.13,i%4&&j%4?K:k))]}
+const plains=new Map,plainFor=p=>{if(!plains.has(p.id)){const k={blue:B,green:G,orange:O,purple:P}[p.c]||B;plains.set(p.id,{n:p.t,d:p.l,c:k,f:t=>ball(k,t),w:10.6,h:9.6,yaw:0,am:0,spin:.14,tilt:.2})}return plains.get(p.id)};
 // Data and code
 function profiles(t){const a=[],n=7;for(let j=0;j<n;j++){const z=(j-3)*1.75,H=3+3.2*hs(j,21),x0=-.6+1.6*(hs(j,22)-.5),dE=(hs(j,23)-.55)*3.4,E=x=>H*Math.exp(-((x-x0)**2)/1.9)+dE*smooth((x-x0+1.8)/3.6)-2.4,p=zig(19,i=>{const x=-5.4+i*.6;return[x,E(x),z]});p.forEach((v,i)=>i&&a.push(L(p[i-1],v,.17,K)));a.push(A(p[0],.36,B),A([x0,E(x0),z],.42,O),A(p[18],.36,G));const f=(t*.16+hs(j,5))%1,x=-5.4+10.8*smooth(f);a.push(A([x,E(x)+.38,z],.26,O))}return a}
 // the same on a wide page: longer routes, one behind the other, each set back up and to the right of the one in front
@@ -246,22 +251,22 @@ const SETS={get home(){return[STRUCT[2],STRUCT[0],STRUCT[3],SETS.projects[1]]},r
  people:[{n:'The group',d:'Point at or tap anyone for a name',c:G,wide:{f:moleculeW,w:26,h:7.6,spin:0,tilt:.08},f:molecule,w:11.4,h:9.4,yaw:0,am:0,spin:.09,tilt:.18},{n:'By year',d:'From the earliest to join, at left, to the newest',c:G,wide:{f:yearsW,w:24,h:5.2,am:.05},f:years5,w:13.4,h:9.8,yaw:0,am:.16,tilt:.06}],
  publications:[{n:'Papers by year',d:'',c:O,f:columns,get w(){return NAR()?36:yearsWide()},get h(){return NAR()?12.4:10.2},yaw:0,am:.03,tilt:.04},{n:'Knowledge graph',d:'',c:O,f:knowledge,get w(){return room().w},get h(){return room().h},yaw:0,am:0,tilt:0}],
  blog:[{n:'Ligand patterns',get d(){return`Two ligands share a perovskite layer, here in ${PAT[turn('chess',4).i][0]}`},c:P,wide:{f:t=>chess(t,17,4),w:26,h:6,yaw:.42,am:.05,tilt:.62},f:chess,w:12,h:9,yaw:.5,am:.08,tilt:.66},{n:'Cyclic peptides',d:'A ring of amino acids moving between shapes',c:P,wide:{f:peptideW,w:21.5,h:8.8,am:.06,tilt:.1},f:peptide,w:14.2,h:11.4,yaw:0,am:.2,tilt:.3}],
- // the pictures beside each blog post, in the order of the posts
- posts:[{n:'ReactBench',d:'Two programs step from the same guess to a transition state. With tuned settings ORCA averaged 11 steps and NWChem 21',c:G,f:pass,w:12,h:9,yaw:.5,am:.16,tilt:.5},
-  {n:'Network weights',d:'New weights are written over the random ones a network starts from. Blue ones are positive and orange ones negative',c:P,f:weights,w:15,h:9.6,yaw:0,am:.16,tilt:.1},
-  {n:'Unmixing',d:'The spectrum of a mixture, at the top, is separated into the spectra of its two components',c:O,f:unmix,w:13.4,h:9.6,yaw:0,am:.12,tilt:.06},
-  {n:'Agentic planning',d:'A reaction search grows ring by ring. Most proposals are set aside before the next ring, until a route is found',c:B,f:rings,w:12,h:10,yaw:0,am:.22,tilt:.22},
-  {n:'Pocket Chess',get d(){return`Two ligands in the pockets of a layered perovskite: ${PAT[turn('chess',4).i][0]}. Click for another pattern`},c:O,f:chess,w:12,h:9,yaw:.5,am:.08,tilt:.66,tap:()=>next('chess',4)},
-  {n:'Glucose binder',d:'A cyclic peptide closes around glucose, in green',c:P,f:host,w:14.2,h:11.4,yaw:0,am:.2,tilt:.3},
-  {n:'Process design',get d(){return`A dimethyl ether plant ${['uses its reactor heat to warm the feed','gains a second catalyst bed','gains a side reactor on the recycle'][turn('plant',3).i]}. Click for another change`},c:O,f:plant,w:15,h:11,yaw:0,am:.08,tilt:.06,tap:()=>next('plant',3)},
-  {n:'Force Field Finder',d:'Simulation setups come into view as the library is searched',c:G,f:finder,w:12,h:9,yaw:0,am:.1,tilt:.08}],
+ // the pictures beside each blog post, matched to it by id. A post that has none here gets the plain one below
+ posts:[{id:'reactbench',n:'ReactBench',d:'Two programs step from the same guess to a transition state. With tuned settings ORCA averaged 11 steps and NWChem 21',c:G,f:pass,w:12,h:9,yaw:.5,am:.16,tilt:.5},
+  {id:'weight-space-programming',n:'Network weights',d:'New weights are written over the random ones a network starts from. Blue ones are positive and orange ones negative',c:P,f:weights,w:15,h:9.6,yaw:0,am:.16,tilt:.1},
+  {id:'digital-chromatography',n:'Unmixing',d:'The spectrum of a mixture, at the top, is separated into the spectra of its two components',c:O,f:unmix,w:13.4,h:9.6,yaw:0,am:.12,tilt:.06},
+  {id:'agentic-yarp',n:'Agentic planning',d:'A reaction search grows ring by ring. Most proposals are set aside before the next ring, until a route is found',c:B,f:rings,w:12,h:10,yaw:0,am:.22,tilt:.22},
+  {id:'pocket-chess',n:'Pocket Chess',get d(){return`Two ligands in the pockets of a layered perovskite: ${PAT[turn('chess',4).i][0]}. Click for another pattern`},c:O,f:chess,w:12,h:9,yaw:.5,am:.08,tilt:.66,tap:()=>next('chess',4)},
+  {id:'cyclic-peptides',n:'Glucose binder',d:'A cyclic peptide closes around glucose, in green',c:P,f:host,w:14.2,h:11.4,yaw:0,am:.2,tilt:.3},
+  {id:'process-intensification',n:'Process design',get d(){return`A dimethyl ether plant ${['uses its reactor heat to warm the feed','gains a second catalyst bed','gains a side reactor on the recycle'][turn('plant',3).i]}. Click for another change`},c:O,f:plant,w:15,h:11,yaw:0,am:.08,tilt:.06,tap:()=>next('plant',3)},
+  {id:'force-field-finder',n:'Force Field Finder',d:'Simulation setups come into view as the library is searched',c:G,f:finder,w:12,h:9,yaw:0,am:.1,tilt:.08}],
  code:[{n:'Reaction energies',d:'Reactants, transition states and products along many reactions',c:O,wide:{f:profilesW,w:25.4,h:9.9,yaw:.5,am:.12,tilt:.42},f:profiles,w:17,h:13,yaw:.5,am:.12,tilt:.42},{n:'Graph attention',d:'Each atom of a molecule gathers information along its bonds',c:G,wide:{f:attentionW,w:25,h:8.9,am:.08,tilt:.08},f:attention,w:9.8,h:8.8,yaw:0,am:.16,tilt:.2}],
  // the pictures beside each entry of the data and code page, in the order of the entries
  tools:[{n:'YARP',get d(){return`3-Hydroperoxypropanal breaks two bonds, makes two and becomes ${KHP.n[turn('yarp',3).i]}. Click for another outcome`},c:B,f:yarp,w:9.6,h:5.4,yaw:0,am:.3,tilt:.16,tap:()=>next('yarp',3)},
   {n:'EGAT',d:'One atom of caffeine gathers information from further and further along its bonds. Click to choose another atom',c:G,f:egat,w:10,h:9,yaw:0,am:.26,tilt:.2,tap:()=>next('egat',PICK.length)},
   {n:'RGD1',d:'Each line is one reaction, from its reactant over the transition state to its product',c:O,f:profiles,w:17,h:13,yaw:.5,am:.12,tilt:.42},
   {n:'∆2',d:'A fast calculation, in front, is corrected point by point to two better levels of theory',c:P,f:delta,w:15,h:11,yaw:.42,am:.1,tilt:.42}]};
-const next=(id,n)=>{const s=turn(id,n);s.set=1;change(s)},ITEMS=()=>SV==='code'?SETS.tools:SV==='blog'?SETS.posts:SETS.projects;
+const next=(id,n)=>{const s=turn(id,n);s.set=1;change(s)},ITEMS=()=>SV==='code'?SETS.tools:SV==='blog'?D.posts.map(p=>SETS.posts.find(q=>q.id===p.id)||plainFor(p)):SETS.projects;
 let SV='home',hits=null,shown=[];const SET=()=>SETS[SV]||[];
 let hStop=0,hi=0,hAuto=0,swap=null;
 // where the pictures are, in page coordinates, limited to those near the window

@@ -2,6 +2,8 @@
 
 The group's site at <https://savoie-research-group.github.io>. Plain HTML, CSS and JavaScript with nothing to build. A push to `main` deploys it through `.github/workflows/static.yml`.
 
+Working with an AI agent? Its instructions for posts, profiles and the site's style are in `AGENTS.md`. Most agents read that file by themselves, and `CLAUDE.md` points Claude to it. If yours does not, ask it to read `AGENTS.md` first.
+
 ## Where things are
 - `content.js`: people, alumni, publications, code and research text. Most updates only need this file.
 - `img/`: portraits, named as in `content.js` (for example `img/bryan-piguave.jpg`).
@@ -18,7 +20,10 @@ The group's site at <https://savoie-research-group.github.io>. Plain HTML, CSS a
 ## Adding a blog post
 1. Put the post in `posts/<name>/` with an `index.html`. Everything it needs should be in that folder. To start from the group's template, copy `posts/template/`, which has Drew's Digital Chromatography design and follows the site's day and night setting. A page with its own design works too: the blog shows every post exactly as its author made it.
 2. Add it to the top of `D.posts` in `content.js`. If the page has its own day and night button, `m` names the storage key it uses, so that it opens in the one the site is in.
-3. Give it a picture in the same place in `SETS.posts` in `hero.js`. The pictures there follow the order of the posts.
+3. It gets a plain picture in its color by itself. For its own picture, add one with the post's `id` to `SETS.posts` in `hero.js`.
+4. Run `node tests/content.js`, which checks the entry and lists what to look at before the post is public.
+
+`AGENTS.md` describes each field, how profiles are written, and the style of the text.
 
 The blog's sign-in and editor are mock-ups: nothing typed there is saved.
 
@@ -29,7 +34,7 @@ python3 -m http.server 8123
 ```
 
 ## Checks
-With the server above running:
+`node tests/content.js` checks the posts and profiles and needs nothing installed. For the browser tests, with the server above running:
 ```bash
 npm install --no-save playwright && npx playwright install
 npx playwright test -c tests
