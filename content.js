@@ -1354,6 +1354,8 @@ D.maps=[
 // Blog posts, newest first. Each is a page of its own in posts/, made by its author. c is the color of its entry.
 // date is the day a post was added to this site, as year-month-day. The newest come first, and those of one day keep the order below.
 D.posts=[
+ {id:'inside-mace-off',c:'blue',t:'Inside a machine-learned force field',by:'Tanveer Islam',date:'2027-01-01',l:"One internal feature of the MACE-OFF23 small potential for rotation about a bond to an aromatic ring, tested by deletion.",
+  d:"A sparse autoencoder was fitted to the internal atom features of MACE-OFF23 small on torsion scans from TorsionNet-500. Claims were fixed on 254 of the 500 molecules and tested once on the other 246. Deleting one latent, active on aromatic carbons of the scanned bond, changes a typical energy curve by 22%. Layer 2 cancels half of what layer 1 writes. The control used the first 254 molecules only."},
  {id:'reactbench',c:'green',t:'ReactBench',by:'Ericka Miller',date:'2026-12-28',l:"A comparison of ORCA and NWChem for locating transition states.",
   d:"The two quantum chemistry packages were tested on 22 transition state guesses from seven reactions of a 12-atom molecule. With tuned settings, ORCA reached a valid transition state from all 22 guesses and NWChem from 21. The results are preliminary and have not yet been audited."},
  {id:'weight-space-programming',m:'wsp-theme',c:'purple',t:'Weight-space programming on molecular property models',by:'Kevin Greenman and Brett Savoie',date:'2026-12-28',l:"Reading, writing, and editing the weights of a Chemprop network with a language model.",
